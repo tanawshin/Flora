@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flora/app.dart';
 import 'package:flora/core/constants/app_constants.dart';
 import 'package:flora/core/security/secure_storage_service.dart';
+import 'package:flora/core/theme/flora_theme.dart';
 import 'package:flora/data/database/app_database.dart';
 import 'package:flora/data/repositories/period_repository.dart';
 import 'package:flora/data/repositories/prediction_repository.dart';
 import 'package:flora/data/repositories/profile_repository.dart';
+import 'package:flora/features/symptom_tracking/symptom_mood_screen.dart';
 import 'package:flora/shared/providers/app_providers.dart';
 
 void main() {
@@ -158,8 +161,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Settings & Privacy'), findsOneWidget);
+    expect(find.text('Google Account'), findsOneWidget);
+    final settingsScrollable = find.descendant(
+      of: find.byType(ListView).last,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Twilight Violet (Dark)'),
+      200,
+      scrollable: settingsScrollable,
+    );
     expect(find.text('Twilight Violet (Dark)'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Period Reminders'),
+      200,
+      scrollable: settingsScrollable,
+    );
     expect(find.text('Period Reminders'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Google Drive Sync'),
+      200,
+      scrollable: settingsScrollable,
+    );
     expect(find.text('Google Drive Sync'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -244,6 +267,159 @@ void main() {
     );
     expect(find.text('Export History (JSON)'), findsOneWidget);
     expect(find.text('Import History (JSON)'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Light mode uses dark status bar icons, compact Android navbar, and expandable Cycle Length History',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    final predRepo = PredictionRepository(db);
+    final periodRepo = PeriodRepository(db, profileRepo, predRepo);
+
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    // 8 confirmed periods => 7 cycle intervals
+    final now = DateTime.now();
+    for (var i = 7; i >= 0; i--) {
+      final start = DateTime(now.year, now.month, now.day - (i * 28 + 5));
+      await periodRepo.logDateRange(
+        startDate: start,
+        endDate: DateTime(start.year, start.month, start.day + 4),
+      );
+    }
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/insights'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Light mode enforces dark status bar icons
+    expect(
+      FloraTheme.overlayStyleFor(Brightness.light).statusBarIconBrightness,
+      Brightness.dark,
+    );
+    final annotated = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+    );
+    expect(annotated.value.statusBarIconBrightness, Brightness.dark);
+
+    // Compact Android bottom NavigationBar height (54)
+    final navBarSize = tester.getSize(find.byType(NavigationBar));
+    expect(navBarSize.height, 54);
+
+    // Initial Cycle Length History limits plotted points and provides Expand toggle
+    await tester.scrollUntilVisible(find.text('Cycle Length History'), 200);
+    expect(find.text('Cycle Length History'), findsOneWidget);
+    expect(find.text('Showing latest 5 of 7 cycles'), findsOneWidget);
+    expect(find.text('Expand'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Expand'));
+    await tester.tap(find.text('Expand'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Showing all 7 cycles'), findsOneWidget);
+    expect(find.text('Collapse'), findsOneWidget);
+
+    // Navigate to Track and select multiple symptoms + multiple daily moods
+    await tester.tap(find.text('Track'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Fatigue'));
+    await tester.pump();
+    final trackScrollable = find
+        .descendant(
+          of: find.byType(SymptomMoodScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Add Symptoms (2)'),
+      150,
+      scrollable: trackScrollable,
+    );
+    await tester.ensureVisible(find.text('Add Symptoms (2)'));
+    await tester.pump();
+    expect(find.text('Add Symptoms (2)'), findsOneWidget);
+    await tester.tap(find.text('Add Symptoms (2)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    ScaffoldMessenger.of(
+      tester.element(find.byType(SymptomMoodScreen)),
+    ).removeCurrentSnackBar();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.scrollUntilVisible(
+      find.text('Fatigue • Severity 3/5'),
+      150,
+      scrollable: trackScrollable,
+    );
+    expect(find.text('Cramps • Severity 3/5'), findsOneWidget);
+    expect(find.text('Fatigue • Severity 3/5'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Tired'),
+      150,
+      scrollable: trackScrollable,
+    );
+    await tester.ensureVisible(find.text('Happy'));
+    await tester.tap(find.text('Happy'));
+    await tester.ensureVisible(find.text('Tired'));
+    await tester.tap(find.text('Tired'));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Save Moods (3)'),
+      150,
+      scrollable: trackScrollable,
+    );
+    await tester.ensureVisible(find.text('Save Moods (3)'));
+    await tester.pump();
+    expect(find.text('Save Moods (3)'), findsOneWidget);
+    await tester.tap(find.text('Save Moods (3)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.scrollUntilVisible(
+      find.text('Tired (3/5)'),
+      150,
+      scrollable: trackScrollable,
+    );
+    expect(find.text('Calm (3/5)'), findsOneWidget);
+    expect(find.text('Happy (3/5)'), findsOneWidget);
+    expect(find.text('Tired (3/5)'), findsOneWidget);
+
+    // Navigate to Settings and verify Google Account sign-in & compact Profile card
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Maya'), findsOneWidget);
+    expect(find.text('Google Account'), findsOneWidget);
+    expect(find.text('Sign in with Google'), findsAtLeastNWidgets(1));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

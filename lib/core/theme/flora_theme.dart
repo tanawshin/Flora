@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,24 @@ import '../constants/flora_colors.dart';
 
 /// Material 3 theme configuration for Flora.
 abstract final class FloraTheme {
+  static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) {
+    if (brightness == Brightness.dark) {
+      return SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: FloraColors.eveningSurface,
+        systemNavigationBarIconBrightness: Brightness.light,
+      );
+    }
+    return SystemUiOverlayStyle.dark.copyWith(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: FloraColors.warmWhite,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    );
+  }
   static TextTheme _buildTextTheme(TextTheme base, Color primary, Color muted) {
     // Use Nunito for gentle, rounded, readable typography.
     // Disable runtime HTTP fetching if offline so fonts degrade gracefully.
@@ -94,12 +113,13 @@ abstract final class FloraTheme {
         FloraColors.darkText,
         FloraColors.secondaryText,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: FloraColors.darkText,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        systemOverlayStyle: overlayStyleFor(Brightness.light),
       ),
       cardTheme: CardThemeData(
         color: FloraColors.paleLilac,
@@ -138,6 +158,7 @@ abstract final class FloraTheme {
       chipTheme: ChipThemeData(
         backgroundColor: FloraColors.warmWhite,
         selectedColor: FloraColors.deepViolet,
+        checkmarkColor: FloraColors.warmWhite,
         labelStyle: const TextStyle(color: FloraColors.darkText),
         secondaryLabelStyle: const TextStyle(color: FloraColors.warmWhite),
         shape: RoundedRectangleBorder(
@@ -169,14 +190,15 @@ abstract final class FloraTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 68,
+        height: 54,
+        labelPadding: const EdgeInsets.only(top: 1),
         backgroundColor: FloraColors.warmWhite,
         indicatorColor: FloraColors.lightLavender,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: FloraColors.deepViolet, size: 22);
+            return const IconThemeData(color: FloraColors.deepViolet, size: 20);
           }
-          return const IconThemeData(color: FloraColors.secondaryText, size: 22);
+          return const IconThemeData(color: FloraColors.secondaryText, size: 20);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -257,11 +279,12 @@ abstract final class FloraTheme {
         FloraColors.eveningText,
         FloraColors.eveningSecondaryText,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: FloraColors.eveningText,
         elevation: 0,
         scrolledUnderElevation: 0,
+        systemOverlayStyle: overlayStyleFor(Brightness.dark),
       ),
       cardTheme: CardThemeData(
         color: FloraColors.eveningCard,
@@ -302,16 +325,17 @@ abstract final class FloraTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 68,
+        height: 54,
+        labelPadding: const EdgeInsets.only(top: 1),
         backgroundColor: FloraColors.eveningSurface,
         indicatorColor: FloraColors.deepViolet,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: FloraColors.paleLilac, size: 22);
+            return const IconThemeData(color: FloraColors.paleLilac, size: 20);
           }
           return const IconThemeData(
             color: FloraColors.eveningSecondaryText,
-            size: 22,
+            size: 20,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {

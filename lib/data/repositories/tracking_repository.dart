@@ -34,19 +34,49 @@ class TrackingRepository {
     required SymptomType symptomType,
     int severity = 3,
     String? notes,
+  }) {
+    return addSymptoms(
+      date: date,
+      symptomTypes: [symptomType],
+      severity: severity,
+      notes: notes,
+    );
+  }
+
+  Future<void> addSymptoms({
+    required DateTime date,
+    required Iterable<SymptomType> symptomTypes,
+    int severity = 3,
+    String? notes,
   }) async {
+    final types = symptomTypes.toSet();
+    if (types.isEmpty) return;
+
     final now = DateTime.now().toUtc();
-    await _db.into(_db.dailySymptoms).insert(
-          DailySymptomsCompanion.insert(
-            id: _uuid.v4(),
-            date: FloraDateUtils.toIsoDate(date),
-            symptomType: symptomType.storageKey,
-            severity: Value(severity.clamp(1, 5)),
-            notes: Value(notes?.trim().isEmpty == true ? null : notes?.trim()),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    final iso = FloraDateUtils.toIsoDate(date);
+    final trimmedNotes = notes?.trim();
+    final effectiveNotes =
+        (trimmedNotes == null || trimmedNotes.isEmpty) ? null : trimmedNotes;
+    final clampedSeverity = severity.clamp(1, 5);
+
+    await _db.batch((batch) {
+      batch.insertAll(
+        _db.dailySymptoms,
+        types
+            .map(
+              (symptomType) => DailySymptomsCompanion.insert(
+                id: _uuid.v4(),
+                date: iso,
+                symptomType: symptomType.storageKey,
+                severity: Value(clampedSeverity),
+                notes: Value(effectiveNotes),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            )
+            .toList(),
+      );
+    });
     await _profileRepo.bumpLocalRevision();
   }
 
@@ -104,19 +134,49 @@ class TrackingRepository {
     required MoodType mood,
     int intensity = 3,
     String? notes,
+  }) {
+    return logMoods(
+      date: date,
+      moods: [mood],
+      intensity: intensity,
+      notes: notes,
+    );
+  }
+
+  Future<void> logMoods({
+    required DateTime date,
+    required Iterable<MoodType> moods,
+    int intensity = 3,
+    String? notes,
   }) async {
+    final selected = moods.toSet();
+    if (selected.isEmpty) return;
+
     final now = DateTime.now().toUtc();
-    await _db.into(_db.moodRecords).insert(
-          MoodRecordsCompanion.insert(
-            id: _uuid.v4(),
-            date: FloraDateUtils.toIsoDate(date),
-            mood: mood.storageKey,
-            intensity: Value(intensity.clamp(1, 5)),
-            notes: Value(notes?.trim().isEmpty == true ? null : notes?.trim()),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    final iso = FloraDateUtils.toIsoDate(date);
+    final trimmedNotes = notes?.trim();
+    final effectiveNotes =
+        (trimmedNotes == null || trimmedNotes.isEmpty) ? null : trimmedNotes;
+    final clampedIntensity = intensity.clamp(1, 5);
+
+    await _db.batch((batch) {
+      batch.insertAll(
+        _db.moodRecords,
+        selected
+            .map(
+              (mood) => MoodRecordsCompanion.insert(
+                id: _uuid.v4(),
+                date: iso,
+                mood: mood.storageKey,
+                intensity: Value(clampedIntensity),
+                notes: Value(effectiveNotes),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            )
+            .toList(),
+      );
+    });
     await _profileRepo.bumpLocalRevision();
   }
 

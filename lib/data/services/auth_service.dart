@@ -41,18 +41,85 @@ class GoogleAuthService {
   static const _keyDisplayName = 'flora_oauth_display_name';
   static const _keyCustomClientId = 'flora_windows_oauth_client_id';
   static const _keyCustomClientSecret = 'flora_windows_oauth_client_secret';
+  static const _keyAndroidServerClientId = 'flora_android_server_client_id';
 
   bool _androidInitialized = false;
   GoogleSignInAccount? _androidAccount;
 
-  Future<void> _ensureAndroidInitialized() async {
+  /// Returns the Web/Server OAuth Client ID used by Android Credential Manager.
+  Future<String?> getAndroidServerClientId() async {
+    final stored = await _secureStorage.read(_keyAndroidServerClientId);
+    if (stored != null && stored.trim().isNotEmpty) return stored.trim();
+    if (AppConstants.androidServerClientId.isNotEmpty) {
+      return AppConstants.androidServerClientId;
+    }
+    return null;
+  }
+
+  Future<void> saveAndroidServerClientId(String? serverClientId) async {
+    final trimmed = serverClientId?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      await _secureStorage.delete(_keyAndroidServerClientId);
+      return;
+    }
+    await _secureStorage.write(_keyAndroidServerClientId, trimmed);
+  }
+
+  Future<void> _ensureAndroidInitialized({String? serverClientId}) async {
     if (_androidInitialized) return;
-    await GoogleSignIn.instance.initialize(
-      serverClientId: AppConstants.androidServerClientId.isEmpty
-          ? null
-          : AppConstants.androidServerClientId,
-    );
+    final resolved = (serverClientId != null && serverClientId.trim().isNotEmpty)
+        ? serverClientId.trim()
+        : await getAndroidServerClientId();
+    await GoogleSignIn.instance.initialize(serverClientId: resolved);
     _androidInitialized = true;
+  }
+
+  /// Imports a downloaded Google Cloud `client_secret_*.json` (`installed` or `web`)
+  /// into local secure storage so Google sign-in works without bundling secrets.
+  Future<String> importOAuthClientJson(String jsonContent) async {
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(jsonContent);
+    } catch (e) {
+      throw AuthException('Invalid OAuth JSON file: $e');
+    }
+    if (decoded is! Map<String, dynamic>) {
+      throw const AuthException('Expected a Google OAuth JSON object.');
+    }
+
+    final installed = decoded['installed'];
+    final web = decoded['web'];
+    var imported = <String>[];
+
+    if (installed is Map<String, dynamic>) {
+      final clientId = (installed['client_id'] as String?)?.trim() ?? '';
+      final clientSecret = (installed['client_secret'] as String?)?.trim();
+      if (clientId.isEmpty) {
+        throw const AuthException('OAuth JSON is missing installed.client_id.');
+      }
+      await saveWindowsOAuthConfig(
+        clientId: clientId,
+        clientSecret: clientSecret,
+      );
+      imported.add('Desktop/Loopback OAuth client');
+    }
+
+    if (web is Map<String, dynamic>) {
+      final webClientId = (web['client_id'] as String?)?.trim() ?? '';
+      if (webClientId.isEmpty) {
+        throw const AuthException('OAuth JSON is missing web.client_id.');
+      }
+      await saveAndroidServerClientId(webClientId);
+      imported.add('Android Web Server Client ID');
+    }
+
+    if (imported.isEmpty) {
+      throw const AuthException(
+        'OAuth JSON must contain an "installed" or "web" client section.',
+      );
+    }
+
+    return 'Configured ${imported.join(' and ')}.';
   }
 
   /// Returns the Windows OAuth Client ID (build-time define or user-configured).
@@ -104,19 +171,25 @@ class GoogleAuthService {
   Future<GoogleAccountInfo?> restoreSessionIfAvailable() async {
     if (!kIsWeb && Platform.isAndroid) {
       try {
-        await _ensureAndroidInitialized();
-        final account =
-            await GoogleSignIn.instance.attemptLightweightAuthentication();
-        if (account != null) {
-          _androidAccount = account;
-          await _secureStorage.write(_keyEmail, account.email);
-          if (account.displayName != null) {
-            await _secureStorage.write(_keyDisplayName, account.displayName!);
+        final serverClientId = await getAndroidServerClientId();
+        if (serverClientId != null && serverClientId.isNotEmpty) {
+          await _ensureAndroidInitialized(serverClientId: serverClientId);
+          final account =
+              await GoogleSignIn.instance.attemptLightweightAuthentication();
+          if (account != null) {
+            _androidAccount = account;
+            await _secureStorage.write(_keyEmail, account.email);
+            if (account.displayName != null) {
+              await _secureStorage.write(
+                _keyDisplayName,
+                account.displayName!,
+              );
+            }
+            return GoogleAccountInfo(
+              email: account.email,
+              displayName: account.displayName,
+            );
           }
-          return GoogleAccountInfo(
-            email: account.email,
-            displayName: account.displayName,
-          );
         }
       } catch (_) {
         // Offline or lightweight sign-in unavailable; keep stored identity metadata.
@@ -130,7 +203,7 @@ class GoogleAuthService {
       return _signInAndroid();
     }
     if (!kIsWeb && Platform.isWindows) {
-      return _signInWindows();
+      return _signInViaLoopbackBrowser();
     }
     throw const AuthException(
       'Google sign-in is configured for Android and Windows desktop.',
@@ -138,22 +211,36 @@ class GoogleAuthService {
   }
 
   Future<GoogleAccountInfo> _signInAndroid() async {
+    final serverClientId = await getAndroidServerClientId();
+    final loopbackClientId = await getWindowsClientId();
+
+    // If only an `installed` OAuth client is configured (no Web Client ID), use
+    // RFC 8252 loopback OAuth in the browser so Google Account sign-in works cleanly.
+    if ((serverClientId == null || serverClientId.isEmpty) &&
+        loopbackClientId != null &&
+        loopbackClientId.isNotEmpty) {
+      return _signInViaLoopbackBrowser();
+    }
+
     try {
-      await _ensureAndroidInitialized();
+      await _ensureAndroidInitialized(serverClientId: serverClientId);
       final account = await GoogleSignIn.instance.authenticate(
-        scopeHint: const [AppConstants.driveAppDataScope],
+        scopeHint: const ['email', 'profile', AppConstants.driveAppDataScope],
       );
       _androidAccount = account;
-
-      // Request Drive AppData authorization immediately while interactive.
-      await account.authorizationClient.authorizeScopes(
-        const [AppConstants.driveAppDataScope],
-      );
 
       await _secureStorage.write(_keyEmail, account.email);
       if (account.displayName != null) {
         await _secureStorage.write(_keyDisplayName, account.displayName!);
       }
+
+      // Best-effort Drive AppData authorization; Sync Now re-prompts if needed.
+      try {
+        await account.authorizationClient.authorizeScopes(
+          const [AppConstants.driveAppDataScope],
+        );
+      } catch (_) {}
+
       return GoogleAccountInfo(
         email: account.email,
         displayName: account.displayName,
@@ -162,17 +249,26 @@ class GoogleAuthService {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthException('Google sign-in was cancelled.');
       }
+      final desc = (e.description ?? '${e.code}').toLowerCase();
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+          desc.contains('serverclientid')) {
+        throw const AuthException(
+          'Google Sign-In needs a Web Client ID (or an imported Google OAuth client_secret JSON file).',
+          needsConfiguration: true,
+        );
+      }
       throw AuthException('Google sign-in failed: ${e.description ?? e.code}');
     } catch (e) {
       throw AuthException('Google sign-in failed: $e');
     }
   }
 
-  Future<GoogleAccountInfo> _signInWindows() async {
+  Future<GoogleAccountInfo> _signInViaLoopbackBrowser() async {
     final clientId = await getWindowsClientId();
     if (clientId == null || clientId.isEmpty) {
       throw const AuthException(
-        'Windows OAuth Client ID is not configured. Add your Google Desktop OAuth Client ID in Settings > Cloud Sync Configuration or via --dart-define=FLORA_WINDOWS_OAUTH_CLIENT_ID. Offline tracking remains fully available.',
+        'Google OAuth Client ID is not configured yet. Import your Google OAuth JSON or enter a Client ID.',
+        needsConfiguration: true,
       );
     }
     final clientSecret = await getWindowsClientSecret();
@@ -192,7 +288,7 @@ class GoogleAuthService {
         'client_id': clientId,
         'redirect_uri': redirectUri,
         'response_type': 'code',
-        'scope': '${AppConstants.driveAppDataScope} email profile',
+        'scope': 'openid email profile ${AppConstants.driveAppDataScope}',
         'code_challenge': challenge,
         'code_challenge_method': 'S256',
         'access_type': 'offline',
@@ -304,39 +400,36 @@ class GoogleAuthService {
   /// automatically when expired.
   Future<String> getValidAccessToken({bool promptIfUnauthorized = false}) async {
     if (!kIsWeb && Platform.isAndroid) {
-      await _ensureAndroidInitialized();
-      _androidAccount ??=
-          await GoogleSignIn.instance.attemptLightweightAuthentication();
-      if (_androidAccount == null) {
-        if (!promptIfUnauthorized) {
+      final serverClientId = await getAndroidServerClientId();
+      if (_androidAccount == null &&
+          serverClientId != null &&
+          serverClientId.isNotEmpty) {
+        await _ensureAndroidInitialized(serverClientId: serverClientId);
+        _androidAccount =
+            await GoogleSignIn.instance.attemptLightweightAuthentication();
+      }
+      if (_androidAccount != null) {
+        final authz = await _androidAccount!.authorizationClient
+                .authorizationForScopes(
+              const [AppConstants.driveAppDataScope],
+            ) ??
+            (promptIfUnauthorized
+                ? await _androidAccount!.authorizationClient.authorizeScopes(
+                    const [AppConstants.driveAppDataScope],
+                  )
+                : null);
+
+        if (authz == null) {
           throw const AuthException(
-            'Sign-in required to sync with Google Drive.',
+            'Google Drive authorization required. Please sign in again.',
             requiresReauth: true,
           );
         }
-        await _signInAndroid();
+        return authz.accessToken;
       }
-
-      final authz = await _androidAccount!.authorizationClient
-              .authorizationForScopes(
-            const [AppConstants.driveAppDataScope],
-          ) ??
-          (promptIfUnauthorized
-              ? await _androidAccount!.authorizationClient.authorizeScopes(
-                  const [AppConstants.driveAppDataScope],
-                )
-              : null);
-
-      if (authz == null) {
-        throw const AuthException(
-          'Google Drive authorization required. Please sign in again.',
-          requiresReauth: true,
-        );
-      }
-      return authz.accessToken;
     }
 
-    // Windows token check + refresh
+    // Stored OAuth bearer check + refresh (Windows or Android loopback fallback)
     final accessToken = await _secureStorage.read(_keyAccessToken);
     final expiryStr = await _secureStorage.read(_keyTokenExpiry);
     final expiry = expiryStr != null ? DateTime.tryParse(expiryStr) : null;

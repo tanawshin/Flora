@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,6 +135,14 @@ class _FloraAppState extends ConsumerState<FloraApp> {
       darkTheme: FloraTheme.dark(),
       themeMode: themeMode,
       routerConfig: _router,
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: FloraTheme.overlayStyleFor(brightness),
+          sized: false,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

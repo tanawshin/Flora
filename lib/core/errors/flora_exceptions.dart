@@ -55,8 +55,14 @@ class InvalidDateRangeException extends FloraException {
 }
 
 class AuthException extends FloraException {
-  const AuthException(super.message, {this.requiresReauth = false});
+  const AuthException(
+    super.message, {
+    this.requiresReauth = false,
+    this.needsConfiguration = false,
+  });
+
   final bool requiresReauth;
+  final bool needsConfiguration;
 }
 
 class SyncException extends FloraException {

@@ -204,4 +204,32 @@ void main() {
       await dbB.close();
     }
   });
+
+  test('GoogleAuthService imports installed and web OAuth JSON credentials',
+      () async {
+    final storage = InMemorySecureStorageService();
+    final auth = GoogleAuthService(storage);
+
+    await auth.importOAuthClientJson(
+      jsonEncode({
+        'installed': {
+          'client_id': '123-desktop.apps.googleusercontent.com',
+          'client_secret': 'test-secret',
+        },
+        'web': {
+          'client_id': '123-web.apps.googleusercontent.com',
+        },
+      }),
+    );
+
+    expect(
+      await auth.getWindowsClientId(),
+      '123-desktop.apps.googleusercontent.com',
+    );
+    expect(await auth.getWindowsClientSecret(), 'test-secret');
+    expect(
+      await auth.getAndroidServerClientId(),
+      '123-web.apps.googleusercontent.com',
+    );
+  });
 }

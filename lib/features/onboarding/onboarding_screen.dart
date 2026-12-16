@@ -10,6 +10,7 @@ import '../../core/utils/date_utils.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
+import '../../shared/widgets/google_sign_in_dialogs.dart';
 import '../../shared/widgets/legacy_material_bridge.dart';
 
 class _ImportedRangeDraft {
@@ -54,29 +55,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _connectGoogle() async {
-    try {
-      final account = await ref.read(googleAuthServiceProvider).signIn();
-      await ref.read(profileRepositoryProvider).updateProfile(
-            email: account.email,
-            displayName: _nameController.text.trim().isEmpty
-                ? account.displayName
-                : null,
-          );
-      if (_nameController.text.trim().isEmpty && account.displayName != null) {
-        _nameController.text = account.displayName!;
-      }
-      ref.invalidate(googleAccountProvider);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Connected to ${account.email}')),
-        );
-      }
-    } on AuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
-      }
+    final account = await signInWithGoogleAccount(
+      context,
+      ref,
+      updateDisplayNameIfEmpty: true,
+    );
+    if (account != null &&
+        _nameController.text.trim().isEmpty &&
+        account.displayName != null) {
+      _nameController.text = account.displayName!;
     }
   }
 
@@ -414,11 +401,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: account == null ? _connectGoogle : null,
-              icon: const Icon(Icons.cloud_outlined),
+              icon: const Icon(Icons.account_circle_outlined),
               label: Text(
                 account != null
-                    ? 'Connected: ${account.email}'
-                    : 'Connect Google Account (Optional)',
+                    ? 'Signed in: ${account.email}'
+                    : 'Sign in with Google Account (Optional)',
               ),
             ),
           ),

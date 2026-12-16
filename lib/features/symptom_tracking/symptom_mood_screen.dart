@@ -18,11 +18,11 @@ class SymptomMoodScreen extends ConsumerStatefulWidget {
 
 class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
   late DateTime _selectedDate;
-  SymptomType _selectedSymptom = SymptomType.cramps;
+  final Set<SymptomType> _selectedSymptoms = {SymptomType.cramps};
   int _symptomSeverity = 3;
   final _symptomNotesController = TextEditingController();
 
-  MoodType _selectedMood = MoodType.calm;
+  final Set<MoodType> _selectedMoods = {MoodType.calm};
   int _moodIntensity = 3;
   final _moodNotesController = TextEditingController();
 
@@ -113,15 +113,27 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
                   'Symptoms',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose one or more symptoms for this day.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: SymptomType.values.map((s) {
-                    return ChoiceChip(
+                    final selected = _selectedSymptoms.contains(s);
+                    return FilterChip(
                       label: Text(s.label),
-                      selected: _selectedSymptom == s,
-                      onSelected: (_) => setState(() => _selectedSymptom = s),
+                      selected: selected,
+                      onSelected: (isSelected) => setState(() {
+                        if (isSelected) {
+                          _selectedSymptoms.add(s);
+                        } else {
+                          _selectedSymptoms.remove(s);
+                        }
+                      }),
                     );
                   }).toList(),
                 ),
@@ -153,24 +165,34 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.tonalIcon(
-                    onPressed: () async {
-                      await ref.read(trackingRepositoryProvider).addSymptom(
-                            date: _selectedDate,
-                            symptomType: _selectedSymptom,
-                            severity: _symptomSeverity,
-                            notes: _symptomNotesController.text,
-                          );
-                      _symptomNotesController.clear();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Added ${_selectedSymptom.label}'),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: _selectedSymptoms.isEmpty
+                        ? null
+                        : () async {
+                            final chosen = _selectedSymptoms.toList();
+                            await ref
+                                .read(trackingRepositoryProvider)
+                                .addSymptoms(
+                                  date: _selectedDate,
+                                  symptomTypes: chosen,
+                                  severity: _symptomSeverity,
+                                  notes: _symptomNotesController.text,
+                                );
+                            _symptomNotesController.clear();
+                            if (context.mounted) {
+                              final labelText = chosen
+                                  .map((s) => s.label)
+                                  .join(', ');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Added $labelText')),
+                              );
+                            }
+                          },
                     icon: const Icon(Icons.add),
-                    label: const Text('Add Symptom'),
+                    label: Text(
+                      _selectedSymptoms.length > 1
+                          ? 'Add Symptoms (${_selectedSymptoms.length})'
+                          : 'Add Symptom',
+                    ),
                   ),
                 ),
                 if (daySymptoms.isNotEmpty) ...[
@@ -202,19 +224,31 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Daily Mood',
+                  'Daily Moods',
                   style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose one or more moods for this day.',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: MoodType.values.map((m) {
-                    return ChoiceChip(
+                    final selected = _selectedMoods.contains(m);
+                    return FilterChip(
                       avatar: Icon(_moodFloralIcon(m), size: 16),
                       label: Text(m.label),
-                      selected: _selectedMood == m,
-                      onSelected: (_) => setState(() => _selectedMood = m),
+                      selected: selected,
+                      onSelected: (isSelected) => setState(() {
+                        if (isSelected) {
+                          _selectedMoods.add(m);
+                        } else {
+                          _selectedMoods.remove(m);
+                        }
+                      }),
                     );
                   }).toList(),
                 ),
@@ -246,24 +280,33 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.tonalIcon(
-                    onPressed: () async {
-                      await ref.read(trackingRepositoryProvider).logMood(
-                            date: _selectedDate,
-                            mood: _selectedMood,
-                            intensity: _moodIntensity,
-                            notes: _moodNotesController.text,
-                          );
-                      _moodNotesController.clear();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Logged ${_selectedMood.label} mood'),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: _selectedMoods.isEmpty
+                        ? null
+                        : () async {
+                            final chosen = _selectedMoods.toList();
+                            await ref.read(trackingRepositoryProvider).logMoods(
+                                  date: _selectedDate,
+                                  moods: chosen,
+                                  intensity: _moodIntensity,
+                                  notes: _moodNotesController.text,
+                                );
+                            _moodNotesController.clear();
+                            if (context.mounted) {
+                              final labelText =
+                                  chosen.map((m) => m.label).join(', ');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Logged mood: $labelText'),
+                                ),
+                              );
+                            }
+                          },
                     icon: const Icon(Icons.local_florist_outlined),
-                    label: const Text('Save Mood'),
+                    label: Text(
+                      _selectedMoods.length > 1
+                          ? 'Save Moods (${_selectedMoods.length})'
+                          : 'Save Mood',
+                    ),
                   ),
                 ),
                 if (dayMoods.isNotEmpty) ...[

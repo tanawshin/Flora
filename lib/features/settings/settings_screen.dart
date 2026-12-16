@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +12,7 @@ import '../../core/errors/flora_exceptions.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
+import '../../shared/widgets/google_sign_in_dialogs.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -128,73 +128,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     nameCtrl.dispose();
     cycleCtrl.dispose();
     bleedCtrl.dispose();
-  }
-
-  Future<void> _configureWindowsOAuthDialog() async {
-    final auth = ref.read(googleAuthServiceProvider);
-    final existingId = await auth.getWindowsClientId();
-    final existingSecret = await auth.getWindowsClientSecret();
-    if (!mounted) return;
-
-    final idCtrl = TextEditingController(text: existingId ?? '');
-    final secretCtrl = TextEditingController(text: existingSecret ?? '');
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Windows Google OAuth Setup'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Provide your own Google Cloud Desktop OAuth 2.0 Client ID (never hardcoded in Flora). Requests only drive.appdata scope.',
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: idCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Google Desktop OAuth Client ID',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: secretCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Client Secret (if required by your Google client)',
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-
-    if (saved == true) {
-      await auth.saveWindowsOAuthConfig(
-        clientId: idCtrl.text,
-        clientSecret: secretCtrl.text,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('OAuth configuration updated.')),
-        );
-      }
-    }
-    idCtrl.dispose();
-    secretCtrl.dispose();
   }
 
   Future<void> _syncNow() async {
@@ -326,30 +259,131 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         children: [
           // Profile
           FloraCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                const FloraBotanicalLogo(size: 32, showBadge: false),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        profile?.displayName ?? 'Flora User',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              height: 1.15,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          if (profile?.preferredCycleLength != null)
+                            'Cycle ~${profile!.preferredCycleLength}d',
+                          if (profile?.preferredBleedingDuration != null)
+                            'Bleeding ~${profile!.preferredBleedingDuration}d',
+                          if (profile?.preferredCycleLength == null &&
+                              profile?.preferredBleedingDuration == null)
+                            'Local-first private profile',
+                        ].join(' • '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              height: 1.2,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: _editProfileDialog,
+                  child: const Text('Edit'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Google Account Sign-In
+          FloraCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Profile', style: Theme.of(context).textTheme.titleMedium),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Google Account',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Chip(
+                      label: Text(account != null ? 'Signed in' : 'Not signed in'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const FloraBotanicalLogo(size: 36, showBadge: false),
-                  title: Text(profile?.displayName ?? 'Flora User'),
-                  subtitle: Text(
-                    [
-                      if (profile?.preferredCycleLength != null)
-                        'Cycle ~${profile!.preferredCycleLength}d',
-                      if (profile?.preferredBleedingDuration != null)
-                        'Bleeding ~${profile!.preferredBleedingDuration}d',
-                      if (profile?.preferredCycleLength == null &&
-                          profile?.preferredBleedingDuration == null)
-                        'Local-first private profile',
-                    ].join(' • '),
+                if (account != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: FloraColors.deepViolet,
+                      foregroundColor: FloraColors.warmWhite,
+                      child: Text(
+                        (account.displayName?.trim().isNotEmpty == true
+                                ? account.displayName!.trim()[0]
+                                : account.email[0])
+                            .toUpperCase(),
+                      ),
+                    ),
+                    title: Text(account.displayName ?? 'Google Account'),
+                    subtitle: Text(account.email),
+                  )
+                else
+                  Text(
+                    'Sign in with your Google account to link your identity and enable private Google Drive backups.',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  trailing: OutlinedButton(
-                    onPressed: _editProfileDialog,
-                    child: const Text('Edit'),
-                  ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    if (account == null)
+                      FilledButton.icon(
+                        onPressed: () => signInWithGoogleAccount(
+                          context,
+                          ref,
+                          updateDisplayNameIfEmpty: true,
+                        ),
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('Sign in with Google'),
+                      )
+                    else
+                      OutlinedButton.icon(
+                        onPressed: () => signOutGoogleAccount(context, ref),
+                        icon: const Icon(Icons.logout_rounded),
+                        label: const Text('Sign out'),
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: () => showGoogleOAuthSetupDialog(context, ref),
+                      icon: const Icon(Icons.vpn_key_outlined),
+                      label: const Text('OAuth Setup'),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -472,28 +506,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     if (account == null)
                       FilledButton.icon(
-                        onPressed: () async {
-                          try {
-                            final acc = await ref
-                                .read(googleAuthServiceProvider)
-                                .signIn();
-                            await ref
-                                .read(profileRepositoryProvider)
-                                .updateProfile(email: acc.email);
-                            await ref
-                                .read(syncRepositoryProvider)
-                                .updateSyncState(status: SyncStatus.connected);
-                            ref.invalidate(googleAccountProvider);
-                          } on FloraException catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(e.message)),
-                              );
-                            }
-                          }
-                        },
+                        onPressed: () => signInWithGoogleAccount(
+                          context,
+                          ref,
+                          updateDisplayNameIfEmpty: true,
+                        ),
                         icon: const Icon(Icons.login_rounded),
-                        label: const Text('Connect Google'),
+                        label: const Text('Sign in with Google'),
                       )
                     else ...[
                       FilledButton.icon(
@@ -502,26 +521,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
                       ),
                       OutlinedButton.icon(
-                        onPressed: () async {
-                          await ref.read(googleAuthServiceProvider).signOut();
-                          await ref
-                              .read(profileRepositoryProvider)
-                              .updateProfile(clearEmail: true);
-                          await ref
-                              .read(syncRepositoryProvider)
-                              .updateSyncState(status: SyncStatus.notConnected);
-                          ref.invalidate(googleAccountProvider);
-                        },
+                        onPressed: () => signOutGoogleAccount(context, ref),
                         icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Disconnect'),
+                        label: const Text('Sign out'),
                       ),
                     ],
-                    if (!kIsWeb && Platform.isWindows)
-                      OutlinedButton.icon(
-                        onPressed: _configureWindowsOAuthDialog,
-                        icon: const Icon(Icons.vpn_key_outlined),
-                        label: const Text('OAuth Client ID'),
-                      ),
+                    OutlinedButton.icon(
+                      onPressed: () => showGoogleOAuthSetupDialog(context, ref),
+                      icon: const Icon(Icons.vpn_key_outlined),
+                      label: const Text('OAuth Setup'),
+                    ),
                   ],
                 ),
               ],

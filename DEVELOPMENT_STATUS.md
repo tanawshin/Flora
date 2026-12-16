@@ -21,14 +21,14 @@ Last Updated: 2026-12-16
 - **Phase 5 — Onboarding, Dashboard, Trackers & Insights:**
   - Welcome & onboarding flow with multi-period Historical Data Import (both Individual Days and Date Ranges) (`lib/features/onboarding/onboarding_screen.dart`).
   - Home Dashboard with flower-themed prediction card and honest empty states (`lib/features/dashboard/dashboard_screen.dart`).
-  - Multi-symptom, 9-mood floral tracker, and daily notes (`lib/features/symptom_tracking/symptom_mood_screen.dart`).
-  - Cycle Insights with `fl_chart` cycle length & bleeding duration charts, variability stats, and prediction-vs-actual comparisons (`lib/features/cycle_insights/cycle_insights_screen.dart`).
-- **Phase 6 & 7 — Security, History JSON Import/Export, Reminders & Google Drive Sync:**
+  - Multi-select daily symptoms & 9-mood floral tracker with batch save and daily notes (`lib/features/symptom_tracking/symptom_mood_screen.dart`, `lib/data/repositories/tracking_repository.dart`).
+  - Cycle Insights with expandable Cycle Length History chart (defaulting to latest 5 cycles with full expand/scroll), bleeding duration chart, variability stats, and prediction-vs-actual comparisons (`lib/features/cycle_insights/cycle_insights_screen.dart`).
+- **Phase 6 & 7 — Security, Google Account Sign-In, History JSON Import/Export & Reminders:**
   - Plain JSON history export and import without manual encryption/decryption (`exportPlaintextJson`, `importHistoryJson` in `lib/data/services/drive_sync_service.dart`, `lib/features/settings/settings_screen.dart`).
-  - Optional AES-256-GCM encryption + PBKDF2-HMAC-SHA256 for Google Drive `appDataFolder` sync (`lib/core/security/encryption_service.dart`, `lib/data/services/auth_service.dart`).
+  - Interactive Google Account sign-in + OAuth JSON / Client ID setup dialog (`lib/data/services/auth_service.dart`, `lib/shared/widgets/google_sign_in_dialogs.dart`) alongside optional AES-256-GCM Google Drive `appDataFolder` sync.
   - Daily local reminder notifications scheduled 3, 2, and 1 days before predicted periods (`lib/data/services/notification_service.dart`).
-- **Phase 8 — Automated Tests & Releases (`flora_v1.2`):**
-  - Comprehensive unit, repository, sync, reminder, widget, and timezone tests (`test/period_tracking_test.dart`, `test/prediction_engine_test.dart`, `test/sync_encryption_timezone_test.dart`, `test/widget_test.dart`) — 24/24 passing.
+- **Phase 8 — Automated Tests & Releases:**
+  - Comprehensive unit, repository, sync, reminder, widget, and timezone tests (`test/period_tracking_test.dart`, `test/prediction_engine_test.dart`, `test/sync_encryption_timezone_test.dart`, `test/widget_test.dart`) — 26/26 passing.
   - `flutter analyze` — 0 issues.
   - **Android Release APK:** Built and verified at `build/app/outputs/flutter-apk/app-release.apk` (63.0 MB).
   - **Windows Release Executable:** Built and verified at `build/windows/x64/runner/Release/flora.exe`.

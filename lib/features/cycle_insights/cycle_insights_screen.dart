@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +9,33 @@ import '../../core/utils/date_utils.dart';
 import '../../data/models/cycle_summary.dart';
 import '../../data/models/period_with_days.dart';
 import '../../prediction/cycle_calculator.dart';
+import '../../prediction/prediction_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_card.dart';
 
-class CycleInsightsScreen extends ConsumerWidget {
+class CycleInsightsScreen extends ConsumerStatefulWidget {
   const CycleInsightsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CycleInsightsScreen> createState() => _CycleInsightsScreenState();
+}
+
+class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
+  static const int _initialVisibleCycles = 5;
+  static const int _initialVisiblePeriods = 5;
+
+  bool _cycleHistoryExpanded = false;
+  bool _periodEntriesExpanded = false;
+  final ScrollController _cycleChartScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _cycleChartScrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final periods =
         ref.watch(periodsWithDaysProvider).asData?.value ?? const <PeriodWithDays>[];
     final prediction = ref.watch(currentPredictionProvider);
@@ -166,82 +187,7 @@ class CycleInsightsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // Cycle History Chart
-          FloraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Cycle Length History',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 12),
-                if (processed.validIntervals.isEmpty)
-                  Text(
-                    'Log at least two confirmed periods to view cycle length trends.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  )
-                else
-                  SizedBox(
-                    height: 200,
-                    child: LineChart(
-                      LineChartData(
-                        gridData: const FlGridData(show: true),
-                        titlesData: FlTitlesData(
-                          rightTitles: const AxisTitles(),
-                          topTitles: const AxisTitles(),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              interval: 1,
-                              getTitlesWidget: (value, meta) {
-                                final idx = value.toInt();
-                                if (idx < 0 ||
-                                    idx >= processed.validIntervals.length) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    FloraDateUtils.formatShort(
-                                      processed.validIntervals[idx].currentStart,
-                                    ),
-                                    style: const TextStyle(fontSize: 10),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        borderData: FlBorderData(show: false),
-                        lineBarsData: [
-                          LineChartBarData(
-                            isCurved: true,
-                            color: FloraColors.deepViolet,
-                            barWidth: 3,
-                            dotData: const FlDotData(show: true),
-                            belowBarData: BarAreaData(
-                              show: true,
-                              color:
-                                  FloraColors.lavender.withValues(alpha: 0.25),
-                            ),
-                            spots: processed.validIntervals
-                                .asMap()
-                                .entries
-                                .map(
-                                  (e) => FlSpot(
-                                    e.key.toDouble(),
-                                    e.value.lengthDays.toDouble(),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          _buildCycleHistoryCard(context, processed.validIntervals),
           const SizedBox(height: 16),
 
           // Bleeding Duration Chart
@@ -334,9 +280,26 @@ class CycleInsightsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'All Historical Period Entries (${periods.length})',
-                  style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'All Historical Period Entries (${periods.length})',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    if (periods.length > _initialVisiblePeriods)
+                      TextButton(
+                        onPressed: () => setState(
+                          () => _periodEntriesExpanded = !_periodEntriesExpanded,
+                        ),
+                        child: Text(
+                          _periodEntriesExpanded
+                              ? 'Show less'
+                              : 'Show all (${periods.length})',
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 if (periods.isEmpty)
@@ -345,7 +308,10 @@ class CycleInsightsScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.bodySmall,
                   )
                 else
-                  ...periods.map((p) {
+                  ...(_periodEntriesExpanded
+                          ? periods
+                          : periods.take(_initialVisiblePeriods))
+                      .map((p) {
                     final dur = p.completedBleedingDurationDays;
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -364,6 +330,191 @@ class CycleInsightsScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCycleHistoryCard(
+    BuildContext context,
+    List<CycleInterval> intervals,
+  ) {
+    final hasHidden = intervals.length > _initialVisibleCycles;
+    final displayed = (_cycleHistoryExpanded || !hasHidden)
+        ? intervals
+        : intervals.sublist(intervals.length - _initialVisibleCycles);
+
+    final subtitle = intervals.isEmpty
+        ? null
+        : _cycleHistoryExpanded
+            ? 'Showing all ${intervals.length} cycles'
+            : hasHidden
+                ? 'Showing latest $_initialVisibleCycles of ${intervals.length} cycles'
+                : '${intervals.length} recorded ${intervals.length == 1 ? 'cycle' : 'cycles'}';
+
+    return FloraCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Cycle Length History',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (intervals.isNotEmpty)
+                TextButton.icon(
+                  onPressed: () => setState(
+                    () => _cycleHistoryExpanded = !_cycleHistoryExpanded,
+                  ),
+                  icon: Icon(
+                    _cycleHistoryExpanded
+                        ? Icons.close_fullscreen_rounded
+                        : Icons.open_in_full_rounded,
+                    size: 16,
+                  ),
+                  label: Text(_cycleHistoryExpanded ? 'Collapse' : 'Expand'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (intervals.isEmpty)
+            Text(
+              'Log at least two confirmed periods to view cycle length trends.',
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final chartHeight = _cycleHistoryExpanded ? 260.0 : 190.0;
+                final needsScroll =
+                    _cycleHistoryExpanded && displayed.length > _initialVisibleCycles;
+                final chartWidth = needsScroll
+                    ? math.max(constraints.maxWidth, displayed.length * 64.0)
+                    : constraints.maxWidth;
+
+                final chart = SizedBox(
+                  width: chartWidth,
+                  height: chartHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 12, top: 8),
+                    child: LineChart(
+                      LineChartData(
+                        gridData: const FlGridData(show: true),
+                        lineTouchData: LineTouchData(
+                          touchTooltipData: LineTouchTooltipData(
+                            getTooltipItems: (touchedSpots) => touchedSpots
+                                .map((spot) {
+                                  final idx = spot.x.toInt();
+                                  final dateLabel = (idx >= 0 &&
+                                          idx < displayed.length)
+                                      ? FloraDateUtils.formatShort(
+                                          displayed[idx].currentStart,
+                                        )
+                                      : '';
+                                  return LineTooltipItem(
+                                    '$dateLabel\n${spot.y.round()} days',
+                                    const TextStyle(
+                                      color: FloraColors.warmWhite,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  );
+                                })
+                                .toList(),
+                          ),
+                        ),
+                        titlesData: FlTitlesData(
+                          rightTitles: const AxisTitles(),
+                          topTitles: const AxisTitles(),
+                          leftTitles: const AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 34,
+                            ),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 28,
+                              interval: 1,
+                              getTitlesWidget: (value, meta) {
+                                final idx = value.toInt();
+                                if (value != idx.toDouble() ||
+                                    idx < 0 ||
+                                    idx >= displayed.length) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    FloraDateUtils.formatShort(
+                                      displayed[idx].currentStart,
+                                    ),
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        lineBarsData: [
+                          LineChartBarData(
+                            isCurved: true,
+                            color: FloraColors.deepViolet,
+                            barWidth: 3,
+                            dotData: const FlDotData(show: true),
+                            belowBarData: BarAreaData(
+                              show: true,
+                              color:
+                                  FloraColors.lavender.withValues(alpha: 0.25),
+                            ),
+                            spots: displayed
+                                .asMap()
+                                .entries
+                                .map(
+                                  (e) => FlSpot(
+                                    e.key.toDouble(),
+                                    e.value.lengthDays.toDouble(),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+
+                if (needsScroll) {
+                  return Scrollbar(
+                    controller: _cycleChartScrollController,
+                    thumbVisibility: true,
+                    child: SingleChildScrollView(
+                      controller: _cycleChartScrollController,
+                      scrollDirection: Axis.horizontal,
+                      child: chart,
+                    ),
+                  );
+                }
+                return chart;
+              },
+            ),
         ],
       ),
     );
