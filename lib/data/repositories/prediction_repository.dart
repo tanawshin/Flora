@@ -9,9 +9,13 @@ import '../database/app_database.dart';
 import '../models/period_with_days.dart';
 
 class PredictionRepository {
-  PredictionRepository(this._db);
+  PredictionRepository(
+    this._db, {
+    this._onPredictionUpdated,
+  });
 
   final AppDatabase _db;
+  final Future<void> Function(PredictionResult result)? _onPredictionUpdated;
   static const _uuid = Uuid();
 
   /// Computes a live [PredictionResult] from current active menstrual periods
@@ -37,6 +41,10 @@ class PredictionRepository {
 
     if (persistHistory && activePeriods.isNotEmpty) {
       await _savePredictionSnapshotIfChanged(result);
+    }
+
+    if (_onPredictionUpdated != null) {
+      await _onPredictionUpdated(result);
     }
 
     return result;

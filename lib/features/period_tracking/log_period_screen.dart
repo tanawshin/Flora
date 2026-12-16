@@ -153,7 +153,6 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
       await repo.logDateRange(
         startDate: _rangeStart,
         endDate: _isOngoing ? null : _rangeEnd,
-        flowIntensity: _flowIntensity,
         notes: _notesController.text,
         isOngoing: _isOngoing,
       );
@@ -182,7 +181,6 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
           overlappingPeriodIds: e.overlappingPeriodIds,
           startDate: _rangeStart,
           endDate: _isOngoing ? null : _rangeEnd,
-          flowIntensity: _flowIntensity,
           notes: _notesController.text,
           isOngoing: _isOngoing,
         );
@@ -215,7 +213,6 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
     var start = item.startDate;
     var end = item.endDate ?? item.startDate;
     var ongoing = item.isOngoing;
-    var flow = item.flowIntensity ?? FlowIntensity.medium;
     final notesCtrl = TextEditingController(text: item.period.notes ?? '');
 
     final saved = await showDialog<bool>(
@@ -275,17 +272,6 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                       }
                     },
                   ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<FlowIntensity>(
-                  initialValue: flow,
-                  decoration: const InputDecoration(labelText: 'Flow Intensity'),
-                  items: FlowIntensity.values
-                      .map((f) => DropdownMenuItem(value: f, child: Text(f.label)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setDialogState(() => flow = v);
-                  },
-                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
@@ -315,7 +301,7 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
               periodId: item.period.id,
               startDate: start,
               endDate: ongoing ? null : end,
-              flowIntensity: flow,
+              flowIntensity: item.flowIntensity,
               notes: notesCtrl.text,
               isOngoing: ongoing,
             );
@@ -518,8 +504,8 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                if (_bleedingStatus == BleedingStatus.actualBleeding ||
-                    _mode == EntryMethod.dateRange) ...[
+                if (_mode == EntryMethod.individual &&
+                    _bleedingStatus == BleedingStatus.actualBleeding) ...[
                   Text(
                     'Flow Intensity',
                     style: Theme.of(context).textTheme.titleSmall,
@@ -534,6 +520,12 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                         onSelected: (_) => setState(() => _flowIntensity = flow),
                       );
                     }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                ] else if (_mode == EntryMethod.dateRange) ...[
+                  Text(
+                    'Tip: To record daily blood flow, select individual dates on the Calendar after saving.',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
                 ],

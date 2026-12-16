@@ -226,53 +226,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _manualEncryptedBackup() async {
-    final passphrase = await _askPassphraseDialog(
-      title: 'Encrypt Backup File',
-    );
-    if (passphrase == null) return;
-
-    final encrypted = await ref
-        .read(driveSyncServiceProvider)
-        .exportEncryptedBackup(
-          passphrase: passphrase.isEmpty ? null : passphrase,
-        );
-
-    final savedUri = await FilePicker.saveFile(
-      dialogTitle: 'Save Encrypted Flora Backup',
-      fileName: AppConstants.backupFileName,
-      bytes: Uint8List.fromList(utf8.encode(encrypted)),
-    );
-    if (savedUri != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Encrypted backup saved: $savedUri')),
-      );
-    }
-  }
-
-  Future<void> _manualRestoreBackup() async {
+  Future<void> _importHistoryJson() async {
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Select Flora Encrypted Backup',
-      type: FileType.any,
+      dialogTitle: 'Import Flora History (JSON)',
+      type: FileType.custom,
+      allowedExtensions: ['json'],
     );
     if (picked == null) return;
-    if (!mounted) return;
-
-    final passphrase = await _askPassphraseDialog(
-      title: 'Decrypt Backup File',
-    );
-    if (passphrase == null) return;
 
     try {
       final content = utf8.decode(await picked.readAsBytes());
-      await ref.read(driveSyncServiceProvider).restoreEncryptedBackup(
-            content,
-            passphrase: passphrase.isEmpty ? null : passphrase,
-          );
+      await ref.read(driveSyncServiceProvider).importHistoryJson(content);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Backup decrypted and merged into Flora.'),
+            content: Text('History imported and merged into Flora.'),
           ),
         );
       }
@@ -282,21 +250,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           SnackBar(content: Text(e.message)),
         );
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not read JSON file: $e')),
+        );
+      }
     }
   }
 
-  Future<void> _exportJson() async {
+  Future<void> _exportHistoryJson() async {
     final jsonText =
         await ref.read(driveSyncServiceProvider).exportPlaintextJson();
     final savedUri = await FilePicker.saveFile(
-      dialogTitle: 'Export Flora Data (JSON)',
-      fileName: 'flora_export.json',
+      dialogTitle: 'Export Flora History (JSON)',
+      fileName: 'flora_history.json',
       mimeType: 'application/json',
       bytes: Uint8List.fromList(utf8.encode(jsonText)),
     );
     if (savedUri != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Personal data exported: $savedUri')),
+        SnackBar(content: Text('History exported: $savedUri')),
       );
     }
   }
@@ -394,11 +368,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<ThemePreference>(
                   initialValue: themePref,
+                  isExpanded: true,
+                  dropdownColor: Theme.of(context).brightness == Brightness.dark
+                      ? FloraColors.eveningCard
+                      : FloraColors.warmWhite,
                   items: ThemePreference.values
                       .map(
                         (t) => DropdownMenuItem(
                           value: t,
-                          child: Text(t.label),
+                          child: Text(
+                            t.label,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                       .toList(),
@@ -415,18 +396,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 16),
 
+          // Period Notifications
+          FloraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Period Reminders',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Flora sends daily reminders for 3 days before your predicted period: "Your period will arrive after {number} days."',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await ref
+                        .read(notificationServiceProvider)
+                        .showTestReminder(daysRemaining: 3);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Test reminder sent: "Your period will arrive after 3 days."',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label: const Text('Send Test Reminder'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Google Drive Cloud Sync
           FloraCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Encrypted Google Drive Sync',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Expanded(
+                      child: Text(
+                        'Google Drive Sync',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Chip(label: Text(syncStatus.label)),
                   ],
                 ),
@@ -520,24 +541,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: 8),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.enhanced_encryption_outlined),
-                  title: const Text('Manual Encrypted Backup (.enc)'),
-                  subtitle: const Text('AES-256-GCM encrypted file'),
-                  onTap: _manualEncryptedBackup,
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.restore_outlined),
-                  title: const Text('Restore Encrypted Backup'),
-                  subtitle: const Text('Verify tag, decrypt & merge safely'),
-                  onTap: _manualRestoreBackup,
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.download_outlined),
-                  title: const Text('Export Personal Data (JSON)'),
-                  subtitle: const Text('Human-readable personal export'),
-                  onTap: _exportJson,
+                  title: const Text('Export History (JSON)'),
+                  subtitle: const Text('Plain JSON export (no encryption)'),
+                  onTap: _exportHistoryJson,
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: const Text('Import History (JSON)'),
+                  subtitle: const Text('Import & merge from plain JSON'),
+                  onTap: _importHistoryJson,
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,

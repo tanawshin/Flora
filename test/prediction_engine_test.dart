@@ -4,6 +4,7 @@ import 'package:flora/data/database/app_database.dart';
 import 'package:flora/data/repositories/period_repository.dart';
 import 'package:flora/data/repositories/prediction_repository.dart';
 import 'package:flora/data/repositories/profile_repository.dart';
+import 'package:flora/data/services/notification_service.dart';
 import 'package:flora/prediction/prediction_engine.dart';
 import 'package:flora/prediction/prediction_models.dart';
 
@@ -182,6 +183,30 @@ void main() {
       } finally {
         await db.close();
       }
+    });
+
+    test('Period reminder schedule creates 3 daily messages before predicted period',
+        () {
+      final plans = PeriodNotificationService.buildReminderPlans(
+        predictedNextPeriodDate: DateTime(2026, 12, 25),
+        now: DateTime(2026, 12, 20, 10, 0),
+      );
+
+      expect(plans.length, 3);
+      expect(plans[0].scheduledDate, DateTime(2026, 12, 22, 9, 0));
+      expect(plans[0].body, 'Your period will arrive after 3 days.');
+      expect(plans[1].scheduledDate, DateTime(2026, 12, 23, 9, 0));
+      expect(plans[1].body, 'Your period will arrive after 2 days.');
+      expect(plans[2].scheduledDate, DateTime(2026, 12, 24, 9, 0));
+      expect(plans[2].body, 'Your period will arrive after 1 days.');
+
+      expect(
+        PeriodNotificationService.buildReminderPlans(
+          predictedNextPeriodDate: null,
+          now: DateTime(2026, 12, 20),
+        ),
+        isEmpty,
+      );
     });
   });
 }

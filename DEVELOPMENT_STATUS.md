@@ -23,24 +23,23 @@ Last Updated: 2026-12-16
   - Home Dashboard with flower-themed prediction card and honest empty states (`lib/features/dashboard/dashboard_screen.dart`).
   - Multi-symptom, 9-mood floral tracker, and daily notes (`lib/features/symptom_tracking/symptom_mood_screen.dart`).
   - Cycle Insights with `fl_chart` cycle length & bleeding duration charts, variability stats, and prediction-vs-actual comparisons (`lib/features/cycle_insights/cycle_insights_screen.dart`).
-- **Phase 6 & 7 — Security, Encryption & Google Drive Sync:**
-  - AES-256-GCM encryption with unique nonces, authentication tag verification, and PBKDF2-HMAC-SHA256 recovery passphrases (`lib/core/security/encryption_service.dart`).
-  - Platform-aware secure storage (`lib/core/security/secure_storage_service.dart`).
-  - Android (`google_sign_in`) and Windows (loopback PKCE OAuth 2.0) authentication (`lib/data/services/auth_service.dart`) and Drive v3 `appDataFolder` sync (`lib/data/services/drive_sync_service.dart`).
-  - Manual encrypted backup/restore, JSON export, and full local deletion (`lib/features/settings/settings_screen.dart`).
-- **Phase 8 — Automated Tests & Releases:**
-  - Comprehensive unit, repository, sync, encryption, timezone, and widget tests (`test/period_tracking_test.dart`, `test/prediction_engine_test.dart`, `test/sync_encryption_timezone_test.dart`, `test/widget_test.dart`) — 21/21 passing.
+- **Phase 6 & 7 — Security, History JSON Import/Export, Reminders & Google Drive Sync:**
+  - Plain JSON history export and import without manual encryption/decryption (`exportPlaintextJson`, `importHistoryJson` in `lib/data/services/drive_sync_service.dart`, `lib/features/settings/settings_screen.dart`).
+  - Optional AES-256-GCM encryption + PBKDF2-HMAC-SHA256 for Google Drive `appDataFolder` sync (`lib/core/security/encryption_service.dart`, `lib/data/services/auth_service.dart`).
+  - Daily local reminder notifications scheduled 3, 2, and 1 days before predicted periods (`lib/data/services/notification_service.dart`).
+- **Phase 8 — Automated Tests & Releases (`flora_v1.2`):**
+  - Comprehensive unit, repository, sync, reminder, widget, and timezone tests (`test/period_tracking_test.dart`, `test/prediction_engine_test.dart`, `test/sync_encryption_timezone_test.dart`, `test/widget_test.dart`) — 24/24 passing.
   - `flutter analyze` — 0 issues.
-  - **Android Release APK:** Built and verified at `build/app/outputs/flutter-apk/app-release.apk` (62.2 MB).
+  - **Android Release APK:** Built and verified at `build/app/outputs/flutter-apk/app-release.apk` (63.0 MB).
+  - **Windows Release Executable:** Built and verified at `build/windows/x64/runner/Release/flora.exe`.
 
 ## Configuration Requirements
 
 - **Google Drive Cloud Sync:** Requires user-provided OAuth Client IDs (no OAuth secrets are hardcoded). App operates fully offline without them.
 - **Windows Desktop Release Compilation (`.exe`):** Requires:
-  1. Visual Studio 2022 with the "Desktop development with C++" (`VCTools`) workload installed from an elevated Administrator session.
+  1. Visual Studio 2022 with the "Desktop development with C++" (`VCTools`) and `Microsoft.VisualStudio.Component.VC.ATL` components.
   2. Windows **Developer Mode** enabled (`Settings > System > For developers`) for Flutter plugin symlink support.
 
 ## Known Limitations
 
-- **Windows `.exe` Build Blocked in Non-Elevated Session:** Installing Visual Studio 2022 Build Tools failed with `winget` exit code `1602` (`ERROR_INSTALL_USEREXIT`) and `Start-Process -Verb RunAs` returned `The request is not supported` because this environment runs without Administrator UAC elevation, and Windows Developer Mode is disabled. Once Visual Studio 2022 Build Tools (`VCTools`) and Developer Mode are enabled on the machine, run `flutter build windows --release` to generate `build\windows\x64\runner\Release\flora.exe`.
-- **Live Google Drive Sync Verification:** Live Google Drive upload/download against Google servers requires valid OAuth client credentials and interactive sign-in; sync merge, tombstones, and AES-256-GCM encryption are verified offline via automated tests.
+- **Live Google Drive Sync Verification:** Live Google Drive upload/download against Google servers requires valid OAuth client credentials and interactive sign-in; sync merge, tombstones, plain JSON import/export, and reminder scheduling are verified offline via automated tests.

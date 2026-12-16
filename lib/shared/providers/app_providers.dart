@@ -13,6 +13,7 @@ import '../../data/repositories/tracking_repository.dart';
 import '../../data/services/auth_service.dart';
 import '../../data/services/demo_data_service.dart';
 import '../../data/services/drive_sync_service.dart';
+import '../../data/services/notification_service.dart';
 import '../../prediction/prediction_models.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -33,8 +34,16 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   return ProfileRepository(ref.watch(appDatabaseProvider));
 });
 
+final notificationServiceProvider = Provider<PeriodNotificationService>((ref) {
+  return PeriodNotificationService();
+});
+
 final predictionRepositoryProvider = Provider<PredictionRepository>((ref) {
-  return PredictionRepository(ref.watch(appDatabaseProvider));
+  final notifications = ref.watch(notificationServiceProvider);
+  return PredictionRepository(
+    ref.watch(appDatabaseProvider),
+    onPredictionUpdated: notifications.syncPeriodReminders,
+  );
 });
 
 final periodRepositoryProvider = Provider<PeriodRepository>((ref) {

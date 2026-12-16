@@ -156,6 +156,9 @@ class _BootRouterScreenState extends ConsumerState<_BootRouterScreen> {
     final profileRepo = ref.read(profileRepositoryProvider);
     final profile = await profileRepo.ensureProfile();
     await profileRepo.ensureSyncMetadata();
+    await ref.read(predictionRepositoryProvider).recalculateAndSave(
+          persistHistory: false,
+        );
     if (!mounted) return;
     if (profile.onboardingCompleted) {
       context.go('/home');

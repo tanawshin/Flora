@@ -6,12 +6,13 @@ Flora is a private, offline-first menstrual health & cycle prediction companion 
 
 ## Key Features
 
-- **Flexible Menstrual History Entry:** Log periods **one day at a time (Individual Days)** or as a **complete Date Range**. Consecutive individual days automatically group into one menstrual episode, and both methods produce identical prediction inputs.
+- **Flexible Menstrual History Entry:** Log periods **one day at a time (Individual Days)** with optional flow intensity, or as a **complete Date Range** and adjust day-by-day flow directly on the Calendar. Consecutive individual days automatically group into one menstrual episode, and both methods produce identical prediction inputs.
+- **Period Arrival Reminders:** Schedules daily notifications for 3 days before your predicted period (`"Your period will arrive after {number} days."`).
 - **Duplicate, Gap & Overlap Protection:** Prevents duplicate entries, detects overlapping date ranges with explicit **Merge / Edit Existing / Cancel** choices, distinguishes **spotting** from actual menstrual bleeding, supports **ongoing periods**, and never fabricates unlogged dates.
 - **On-Device Prediction Engine:** Offline Weighted Moving Average over the most recent 6 valid cycle intervals (`[0.05, 0.10, 0.15, 0.20, 0.22, 0.28]`), sample standard deviation variability classification, estimated prediction windows, bleeding duration prediction, and prediction history tracking.
 - **Daily Symptoms, Mood & Notes:** Multi-symptom tracking with severity ratings, 9 floral-themed mood options, and private daily notes.
-- **Cycle Insights & Calendar:** Interactive monthly calendar, cycle length & bleeding duration charts, and prediction-vs-actual comparisons.
-- **Local-First & Encrypted Cloud Sync:** Drift/SQLite local persistence on Android and Windows (`sqlite3` FFI), AES-256-GCM encryption with unique nonces and PBKDF2 recovery passphrases, and optional Google Drive `appDataFolder` sync (`flora_backup.enc`).
+- **Cycle Insights & Calendar:** Interactive monthly calendar with day-by-day flow controls, cycle length & bleeding duration charts, and prediction-vs-actual comparisons.
+- **Local-First History Export/Import & Optional Drive Sync:** Drift/SQLite local persistence on Android and Windows (`sqlite3` FFI), plain JSON history export & import in Settings, and optional Google Drive `appDataFolder` sync.
 
 ## Setup & Configuration
 

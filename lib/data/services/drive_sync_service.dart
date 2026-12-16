@@ -216,9 +216,19 @@ class DriveSyncService {
     await _syncRepo.mergeBackupPayload(payload);
   }
 
-  /// Exports human-readable personal data JSON when explicitly requested by the user.
+  /// Exports human-readable personal history JSON (unencrypted).
   Future<String> exportPlaintextJson() async {
     final payload = await _syncRepo.buildBackupPayload();
     return const JsonEncoder.withIndent('  ').convert(payload.toJson());
+  }
+
+  /// Imports and merges personal history from a plain JSON export (no decryption).
+  Future<void> importHistoryJson(String jsonContent) async {
+    try {
+      final payload = BackupPayload.fromJsonString(jsonContent);
+      await _syncRepo.mergeBackupPayload(payload);
+    } catch (e) {
+      throw SyncException('Failed to import history JSON: $e');
+    }
   }
 }

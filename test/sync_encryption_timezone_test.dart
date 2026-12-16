@@ -11,6 +11,8 @@ import 'package:flora/data/repositories/period_repository.dart';
 import 'package:flora/data/repositories/prediction_repository.dart';
 import 'package:flora/data/repositories/profile_repository.dart';
 import 'package:flora/data/repositories/sync_repository.dart';
+import 'package:flora/data/services/auth_service.dart';
+import 'package:flora/data/services/drive_sync_service.dart';
 
 void main() {
   test(
@@ -156,5 +158,50 @@ void main() {
       ),
       throwsA(isA<DecryptionException>()),
     );
+  });
+
+  test('Plain JSON history export and import work without encryption or decryption',
+      () async {
+    final dbA = AppDatabase.inMemory();
+    final dbB = AppDatabase.inMemory();
+    final storage = InMemorySecureStorageService();
+
+    final profileA = ProfileRepository(dbA);
+    final predA = PredictionRepository(dbA);
+    final periodA = PeriodRepository(dbA, profileA, predA);
+    final syncA = SyncRepository(dbA, profileA, predA);
+    final serviceA = DriveSyncService(
+      authService: GoogleAuthService(storage),
+      encryptionService: EncryptionService(storage),
+      syncRepository: syncA,
+    );
+
+    final profileB = ProfileRepository(dbB);
+    final predB = PredictionRepository(dbB);
+    final periodB = PeriodRepository(dbB, profileB, predB);
+    final syncB = SyncRepository(dbB, profileB, predB);
+    final serviceB = DriveSyncService(
+      authService: GoogleAuthService(storage),
+      encryptionService: EncryptionService(storage),
+      syncRepository: syncB,
+    );
+
+    try {
+      await periodA.logDateRange(
+        startDate: DateTime(2026, 11, 1),
+        endDate: DateTime(2026, 11, 5),
+      );
+      final plainJson = await serviceA.exportPlaintextJson();
+      expect(plainJson, contains('"2026-11-01"'));
+      expect(plainJson, isNot(contains('flora_enc_v1')));
+
+      await serviceB.importHistoryJson(plainJson);
+      final importedPeriods = await periodB.getAllPeriodsWithDays();
+      expect(importedPeriods.length, 1);
+      expect(importedPeriods.first.startDate, DateTime(2026, 11, 1));
+    } finally {
+      await dbA.close();
+      await dbB.close();
+    }
   });
 }

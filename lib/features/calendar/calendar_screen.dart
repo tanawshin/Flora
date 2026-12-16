@@ -211,8 +211,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text(
                       FloraDateUtils.formatWeekdayHeader(_selectedDay),
@@ -240,7 +243,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                if (selectedActual != null)
+                if (selectedActual != null) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const CircleAvatar(
@@ -252,7 +255,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     subtitle: Text(
                       [
                         if (selectedActual.flowIntensity != null)
-                          '${FlowIntensity.fromKey(selectedActual.flowIntensity)?.label} flow',
+                          '${FlowIntensity.fromKey(selectedActual.flowIntensity)?.label} flow'
+                        else
+                          'Tap a flow level below to record today\'s flow',
                         if (selectedActual.notes != null) selectedActual.notes!,
                       ].join(' • '),
                     ),
@@ -264,6 +269,31 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           .deleteDailyRecord(selectedActual.id),
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: FlowIntensity.values.map((flow) {
+                      final isSelectedFlow =
+                          selectedActual.flowIntensity == flow.storageKey;
+                      return ChoiceChip(
+                        label: Text('${flow.label} flow'),
+                        selected: isSelectedFlow,
+                        onSelected: (_) async {
+                          await ref
+                              .read(periodRepositoryProvider)
+                              .logIndividualDay(
+                                date: _selectedDay,
+                                bleedingStatus: BleedingStatus.actualBleeding,
+                                flowIntensity: flow,
+                                notes: selectedActual.notes,
+                                updateExisting: true,
+                              );
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
                 if (selectedSpotting != null)
                   ListTile(
                     contentPadding: EdgeInsets.zero,

@@ -17,13 +17,11 @@ class _ImportedRangeDraft {
     required this.start,
     this.end,
     this.isOngoing = false,
-    this.flowIntensity,
   });
 
   final DateTime start;
   final DateTime? end;
   final bool isOngoing;
-  final FlowIntensity? flowIntensity;
 }
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -87,7 +85,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     var start = FloraDateUtils.addDays(now, -28);
     var end = FloraDateUtils.addDays(now, -24);
     var isOngoing = false;
-    FlowIntensity? flow = FlowIntensity.medium;
 
     final saved = await showDialog<bool>(
       context: context,
@@ -161,22 +158,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           fontWeight: FontWeight.w700,
                         ),
                   ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<FlowIntensity>(
-                    initialValue: flow,
-                    decoration: const InputDecoration(
-                      labelText: 'Typical Flow (optional)',
-                    ),
-                    items: FlowIntensity.values
-                        .map(
-                          (f) => DropdownMenuItem(
-                            value: f,
-                            child: Text(f.label),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) => setDialogState(() => flow = v),
-                  ),
                 ],
               ),
             ),
@@ -222,7 +203,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             start: start,
             end: isOngoing ? null : end,
             isOngoing: isOngoing,
-            flowIntensity: flow,
           ),
         );
         _rangeDrafts.sort((a, b) => b.start.compareTo(a.start));
@@ -256,7 +236,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           await periodRepo.logDateRange(
             startDate: draft.start,
             endDate: draft.end,
-            flowIntensity: draft.flowIntensity,
             isOngoing: draft.isOngoing,
           );
         } on FloraException {

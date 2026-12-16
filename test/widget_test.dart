@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flora/app.dart';
+import 'package:flora/core/constants/app_constants.dart';
 import 'package:flora/core/security/secure_storage_service.dart';
 import 'package:flora/data/database/app_database.dart';
 import 'package:flora/data/repositories/period_repository.dart';
@@ -101,9 +102,69 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Save Period Range'), findsOneWidget);
+    // Date Range mode must not ask for Flow Intensity
+    expect(find.text('Flow Intensity'), findsNothing);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
     await db.close();
+  });
+
+  testWidgets('Android narrow dark-mode Settings and Calendar day-by-day flow work cleanly',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    final predRepo = PredictionRepository(db);
+    final periodRepo = PeriodRepository(db, profileRepo, predRepo);
+
+    await profileRepo.updateProfile(
+      displayName: 'Tasneem',
+      themePreference: ThemePreference.dark,
+      onboardingCompleted: true,
+    );
+
+    final today = DateTime.now();
+    await periodRepo.logDateRange(
+      startDate: DateTime(today.year, today.month, today.day - 1),
+      endDate: DateTime(today.year, today.month, today.day),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/calendar'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Calendar allows setting day-by-day flow for a Date Range day
+    expect(find.text('Light flow'), findsOneWidget);
+    expect(find.text('Medium flow'), findsOneWidget);
+    expect(find.text('Heavy flow'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Settings & Privacy'), findsOneWidget);
+    expect(find.text('Twilight Violet (Dark)'), findsOneWidget);
+    expect(find.text('Period Reminders'), findsOneWidget);
+    expect(find.text('Google Drive Sync'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
   });
 
   testWidgets(
@@ -175,7 +236,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Settings & Privacy'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Not connected'), 200);
     expect(find.text('Not connected'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Export History (JSON)'),
+      200,
+    );
+    expect(find.text('Export History (JSON)'), findsOneWidget);
+    expect(find.text('Import History (JSON)'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));
