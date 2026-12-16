@@ -1,0 +1,160 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:flora/core/errors/flora_exceptions.dart';
+import 'package:flora/core/security/encryption_service.dart';
+import 'package:flora/core/security/secure_storage_service.dart';
+import 'package:flora/core/utils/date_utils.dart';
+import 'package:flora/data/database/app_database.dart';
+import 'package:flora/data/repositories/period_repository.dart';
+import 'package:flora/data/repositories/prediction_repository.dart';
+import 'package:flora/data/repositories/profile_repository.dart';
+import 'package:flora/data/repositories/sync_repository.dart';
+
+void main() {
+  test(
+      'Test 10: Two-device sync merges parent & child records cleanly, propagates tombstones, and avoids duplicate children',
+      () async {
+    final dbA = AppDatabase.inMemory();
+    final dbB = AppDatabase.inMemory();
+
+    final profileA = ProfileRepository(dbA);
+    final predA = PredictionRepository(dbA);
+    final periodA = PeriodRepository(dbA, profileA, predA);
+    final syncA = SyncRepository(dbA, profileA, predA);
+
+    final profileB = ProfileRepository(dbB);
+    final predB = PredictionRepository(dbB);
+    final periodB = PeriodRepository(dbB, profileB, predB);
+    final syncB = SyncRepository(dbB, profileB, predB);
+
+    try {
+      // Device A logs Oct 1-5 and Nov 1-5
+      final pOctId = await periodA.logDateRange(
+        startDate: DateTime(2026, 10, 1),
+        endDate: DateTime(2026, 10, 5),
+      );
+      await periodA.logDateRange(
+        startDate: DateTime(2026, 11, 1),
+        endDate: DateTime(2026, 11, 5),
+      );
+
+      // Device B logs an independent period in Dec 1-5
+      await periodB.logDateRange(
+        startDate: DateTime(2026, 12, 1),
+        endDate: DateTime(2026, 12, 5),
+      );
+
+      // Sync A -> B
+      final payloadFromA = await syncA.buildBackupPayload();
+      await syncB.mergeBackupPayload(payloadFromA);
+
+      // Device B should now have Oct, Nov, Dec periods (3 total) and 15 daily records
+      expect((await periodB.getAllPeriodsWithDays()).length, 3);
+      expect((await periodB.getAllActiveDailyRecords()).length, 15);
+
+      // Device A deletes Oct 1-5 (creates tombstone)
+      await periodA.deletePeriod(pOctId);
+      final updatedPayloadFromA = await syncA.buildBackupPayload();
+      await syncB.mergeBackupPayload(updatedPayloadFromA);
+
+      // Tombstone propagated to Device B; Dec 1-5 on Device B is preserved!
+      final periodsB = await periodB.getAllPeriodsWithDays();
+      final daysB = await periodB.getAllActiveDailyRecords();
+      expect(periodsB.length, 2);
+      expect(daysB.length, 10);
+      expect(
+        periodsB.any((p) => p.startDate == DateTime(2026, 12, 1)),
+        isTrue,
+      );
+
+      // Sync B -> A so A also receives Dec 1-5
+      final payloadFromB = await syncB.buildBackupPayload();
+      await syncA.mergeBackupPayload(payloadFromB);
+      expect((await periodA.getAllPeriodsWithDays()).length, 2);
+      expect((await periodA.getAllActiveDailyRecords()).length, 10);
+    } finally {
+      await dbA.close();
+      await dbB.close();
+    }
+  });
+
+  test('Test 11: Calendar dates never shift across DST or ISO serialization', () {
+    // US DST transition dates in 2026: March 8 (spring forward) and Nov 1 (fall back)
+    final springStart = FloraDateUtils.parseIsoDate('2026-03-07');
+    final springNext = FloraDateUtils.addDays(springStart, 3);
+    expect(FloraDateUtils.toIsoDate(springNext), '2026-03-10');
+    expect(FloraDateUtils.daysBetween(springStart, springNext), 3);
+
+    final fallStart = FloraDateUtils.parseIsoDate('2026-10-31');
+    final fallNext = FloraDateUtils.addDays(fallStart, 5);
+    expect(FloraDateUtils.toIsoDate(fallNext), '2026-11-05');
+    expect(FloraDateUtils.daysBetween(fallStart, fallNext), 5);
+
+    final range = FloraDateUtils.inclusiveRange(
+      DateTime(2026, 10, 31),
+      DateTime(2026, 11, 3),
+    );
+    expect(range.map(FloraDateUtils.toIsoDate).toList(), [
+      '2026-10-31',
+      '2026-11-01',
+      '2026-11-02',
+      '2026-11-03',
+    ]);
+  });
+
+  test('Test 12: AES-256-GCM encryption verifies tags and rejects wrong keys or tampering',
+      () async {
+    final storageA = InMemorySecureStorageService();
+    final storageB = InMemorySecureStorageService();
+    final cryptoA = EncryptionService(storageA);
+    final cryptoB = EncryptionService(storageB);
+
+    const secretPayload = '{"periods":[{"id":"abc","startDate":"2026-10-01"}]}';
+
+    // 1. Device-key encryption uses unique nonces and rejects other device keys
+    final enc1 = await cryptoA.encryptString(secretPayload);
+    final enc2 = await cryptoA.encryptString(secretPayload);
+    final map1 = jsonDecode(enc1) as Map<String, dynamic>;
+    final map2 = jsonDecode(enc2) as Map<String, dynamic>;
+    expect(map1['nonce'], isNot(equals(map2['nonce'])));
+
+    expect(await cryptoA.decryptString(enc1), secretPayload);
+    await expectLater(
+      () => cryptoB.decryptString(enc1),
+      throwsA(isA<DecryptionException>()),
+    );
+
+    // 2. Recovery passphrase encryption works cross-device, rejects wrong passphrase
+    final encPass = await cryptoA.encryptString(
+      secretPayload,
+      passphrase: 'lavender-garden-passphrase',
+    );
+    expect(
+      await cryptoB.decryptString(
+        encPass,
+        passphrase: 'lavender-garden-passphrase',
+      ),
+      secretPayload,
+    );
+    await expectLater(
+      () => cryptoB.decryptString(encPass, passphrase: 'wrong-passphrase'),
+      throwsA(isA<DecryptionException>()),
+    );
+
+    // 3. Tampered ciphertext fails AES-GCM authentication tag verification
+    final tampered = jsonDecode(encPass) as Map<String, dynamic>;
+    final cipherBytes = base64Decode(tampered['ciphertext'] as String);
+    cipherBytes[0] = cipherBytes[0] ^ 0xFF;
+    tampered['ciphertext'] = base64Encode(cipherBytes);
+
+    await expectLater(
+      () => cryptoB.decryptString(
+        jsonEncode(tampered),
+        passphrase: 'lavender-garden-passphrase',
+      ),
+      throwsA(isA<DecryptionException>()),
+    );
+  });
+}

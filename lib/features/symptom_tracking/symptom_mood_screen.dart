@@ -1,0 +1,422 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/constants/flora_colors.dart';
+import '../../core/utils/date_utils.dart';
+import '../../shared/providers/app_providers.dart';
+import '../../shared/widgets/flora_card.dart';
+
+class SymptomMoodScreen extends ConsumerStatefulWidget {
+  const SymptomMoodScreen({super.key, this.initialDate});
+
+  final DateTime? initialDate;
+
+  @override
+  ConsumerState<SymptomMoodScreen> createState() => _SymptomMoodScreenState();
+}
+
+class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
+  late DateTime _selectedDate;
+  SymptomType _selectedSymptom = SymptomType.cramps;
+  int _symptomSeverity = 3;
+  final _symptomNotesController = TextEditingController();
+
+  MoodType _selectedMood = MoodType.calm;
+  int _moodIntensity = 3;
+  final _moodNotesController = TextEditingController();
+
+  final _dailyNoteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = FloraDateUtils.dateOnly(
+      widget.initialDate ?? FloraDateUtils.today(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _symptomNotesController.dispose();
+    _moodNotesController.dispose();
+    _dailyNoteController.dispose();
+    super.dispose();
+  }
+
+  IconData _moodFloralIcon(MoodType mood) {
+    return switch (mood) {
+      MoodType.happy => Icons.wb_sunny_outlined,
+      MoodType.calm => Icons.spa_outlined,
+      MoodType.energetic => Icons.bolt_outlined,
+      MoodType.sad => Icons.water_drop_outlined,
+      MoodType.anxious => Icons.air_outlined,
+      MoodType.irritated => Icons.flash_on_outlined,
+      MoodType.sensitive => Icons.favorite_border_rounded,
+      MoodType.tired => Icons.nights_stay_outlined,
+      MoodType.other => Icons.local_florist_outlined,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final iso = FloraDateUtils.toIsoDate(_selectedDate);
+    final allSymptoms = ref.watch(allSymptomsProvider).asData?.value ?? const [];
+    final allMoods = ref.watch(allMoodsProvider).asData?.value ?? const [];
+    final allNotes = ref.watch(allNotesProvider).asData?.value ?? const [];
+
+    final daySymptoms = allSymptoms.where((s) => s.date == iso).toList();
+    final dayMoods = allMoods.where((m) => m.date == iso).toList();
+    final dayNotes = allNotes.where((n) => n.date == iso).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Symptoms, Mood & Notes')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          FloraCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(
+                Icons.calendar_today_outlined,
+                color: FloraColors.deepViolet,
+              ),
+              title: const Text('Selected Date'),
+              subtitle: Text(FloraDateUtils.formatWeekdayHeader(_selectedDate)),
+              trailing: TextButton(
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _selectedDate,
+                    firstDate: DateTime(2015),
+                    lastDate: FloraDateUtils.today(),
+                  );
+                  if (picked != null) {
+                    setState(
+                      () => _selectedDate = FloraDateUtils.dateOnly(picked),
+                    );
+                  }
+                },
+                child: const Text('Change'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Daily Symptoms Card (multiple symptoms allowed per day)
+          FloraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Symptoms',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: SymptomType.values.map((s) {
+                    return ChoiceChip(
+                      label: Text(s.label),
+                      selected: _selectedSymptom == s,
+                      onSelected: (_) => setState(() => _selectedSymptom = s),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Text('Severity: '),
+                    Expanded(
+                      child: Slider(
+                        value: _symptomSeverity.toDouble(),
+                        min: 1,
+                        max: 5,
+                        divisions: 4,
+                        label: '$_symptomSeverity / 5',
+                        onChanged: (v) =>
+                            setState(() => _symptomSeverity = v.round()),
+                      ),
+                    ),
+                    Text('$_symptomSeverity/5'),
+                  ],
+                ),
+                TextField(
+                  controller: _symptomNotesController,
+                  decoration: const InputDecoration(
+                    labelText: 'Symptom notes (optional)',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonalIcon(
+                    onPressed: () async {
+                      await ref.read(trackingRepositoryProvider).addSymptom(
+                            date: _selectedDate,
+                            symptomType: _selectedSymptom,
+                            severity: _symptomSeverity,
+                            notes: _symptomNotesController.text,
+                          );
+                      _symptomNotesController.clear();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Added ${_selectedSymptom.label}'),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Symptom'),
+                  ),
+                ),
+                if (daySymptoms.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  const Divider(),
+                  ...daySymptoms.map((s) {
+                    final label = SymptomType.fromKey(s.symptomType).label;
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('$label • Severity ${s.severity}/5'),
+                      subtitle: s.notes != null ? Text(s.notes!) : null,
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => ref
+                            .read(trackingRepositoryProvider)
+                            .deleteSymptom(s.id),
+                      ),
+                    );
+                  }),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Mood Tracker Card
+          FloraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Daily Mood',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: MoodType.values.map((m) {
+                    return ChoiceChip(
+                      avatar: Icon(_moodFloralIcon(m), size: 16),
+                      label: Text(m.label),
+                      selected: _selectedMood == m,
+                      onSelected: (_) => setState(() => _selectedMood = m),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Text('Intensity: '),
+                    Expanded(
+                      child: Slider(
+                        value: _moodIntensity.toDouble(),
+                        min: 1,
+                        max: 5,
+                        divisions: 4,
+                        label: '$_moodIntensity / 5',
+                        onChanged: (v) =>
+                            setState(() => _moodIntensity = v.round()),
+                      ),
+                    ),
+                    Text('$_moodIntensity/5'),
+                  ],
+                ),
+                TextField(
+                  controller: _moodNotesController,
+                  decoration: const InputDecoration(
+                    labelText: 'Mood note (optional)',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonalIcon(
+                    onPressed: () async {
+                      await ref.read(trackingRepositoryProvider).logMood(
+                            date: _selectedDate,
+                            mood: _selectedMood,
+                            intensity: _moodIntensity,
+                            notes: _moodNotesController.text,
+                          );
+                      _moodNotesController.clear();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Logged ${_selectedMood.label} mood'),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.local_florist_outlined),
+                    label: const Text('Save Mood'),
+                  ),
+                ),
+                if (dayMoods.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  const Divider(),
+                  ...dayMoods.map((m) {
+                    final mood = MoodType.fromKey(m.mood);
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        _moodFloralIcon(mood),
+                        color: FloraColors.dustyRose,
+                      ),
+                      title: Text('${mood.label} (${m.intensity}/5)'),
+                      subtitle: m.notes != null ? Text(m.notes!) : null,
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => ref
+                            .read(trackingRepositoryProvider)
+                            .deleteMood(m.id),
+                      ),
+                    );
+                  }),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Daily Notes Card
+          FloraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Daily Journal Note',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _dailyNoteController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    hintText: 'Write a private note for this day...',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () async {
+                      if (_dailyNoteController.text.trim().isEmpty) return;
+                      await ref.read(trackingRepositoryProvider).saveNote(
+                            date: _selectedDate,
+                            content: _dailyNoteController.text,
+                          );
+                      _dailyNoteController.clear();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Note saved.')),
+                        );
+                      }
+                    },
+                    child: const Text('Save Note'),
+                  ),
+                ),
+                if (dayNotes.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  const Divider(),
+                  ...dayNotes.map(
+                    (n) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(n.content),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => ref
+                            .read(trackingRepositoryProvider)
+                            .deleteNote(n.id),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+          Text(
+            'Recent Symptom & Mood Timeline',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 10),
+          if (allSymptoms.isEmpty && allMoods.isEmpty)
+            const FloraCard(
+              child: Text('Your symptom and mood history will appear here.'),
+            )
+          else ...[
+            ...allSymptoms.take(10).map((s) {
+              final date = FloraDateUtils.parseIsoDate(s.date);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FloraCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.spa_outlined,
+                        color: FloraColors.royalPurple,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${FloraDateUtils.formatMedium(date)} • ${SymptomType.fromKey(s.symptomType).label} (${s.severity}/5)',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            ...allMoods.take(6).map((m) {
+              final date = FloraDateUtils.parseIsoDate(m.date);
+              final mood = MoodType.fromKey(m.mood);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FloraCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _moodFloralIcon(mood),
+                        color: FloraColors.dustyRose,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${FloraDateUtils.formatMedium(date)} • Mood: ${mood.label} (${m.intensity}/5)',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,303 @@
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../constants/flora_colors.dart';
+
+/// Material 3 theme configuration for Flora.
+abstract final class FloraTheme {
+  static TextTheme _buildTextTheme(TextTheme base, Color primary, Color muted) {
+    // Use Nunito for gentle, rounded, readable typography.
+    // Disable runtime HTTP fetching if offline so fonts degrade gracefully.
+    final nunito = GoogleFonts.nunitoTextTheme(base);
+    return nunito.copyWith(
+      displaySmall: nunito.displaySmall?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+      ),
+      headlineMedium: nunito.headlineMedium?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineSmall: nunito.headlineSmall?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: nunito.titleLarge?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+      ),
+      titleMedium: nunito.titleMedium?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w600,
+      ),
+      titleSmall: nunito.titleSmall?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: nunito.bodyLarge?.copyWith(
+        color: primary,
+        height: 1.45,
+      ),
+      bodyMedium: nunito.bodyMedium?.copyWith(
+        color: primary,
+        height: 1.45,
+      ),
+      bodySmall: nunito.bodySmall?.copyWith(
+        color: muted,
+        height: 1.4,
+      ),
+      labelLarge: nunito.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+
+  static ThemeData light() {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: FloraColors.deepViolet,
+      onPrimary: FloraColors.warmWhite,
+      primaryContainer: FloraColors.lightLavender,
+      onPrimaryContainer: FloraColors.deepViolet,
+      secondary: FloraColors.dustyRose,
+      onSecondary: FloraColors.warmWhite,
+      secondaryContainer: FloraColors.blush,
+      onSecondaryContainer: FloraColors.deepViolet,
+      tertiary: FloraColors.periwinkle,
+      onTertiary: FloraColors.warmWhite,
+      tertiaryContainer: FloraColors.powderBlue,
+      onTertiaryContainer: FloraColors.darkText,
+      error: Color(0xFFB33A5B),
+      onError: FloraColors.warmWhite,
+      surface: FloraColors.warmWhite,
+      onSurface: FloraColors.darkText,
+      surfaceContainerLowest: FloraColors.warmWhite,
+      surfaceContainerLow: FloraColors.offWhite,
+      surfaceContainer: FloraColors.paleLilac,
+      surfaceContainerHigh: FloraColors.lightLavender,
+      surfaceContainerHighest: FloraColors.lightGrey,
+      onSurfaceVariant: FloraColors.secondaryText,
+      outline: FloraColors.lightGrey,
+      outlineVariant: FloraColors.lightLavender,
+    );
+
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: FloraColors.offWhite,
+    );
+
+    return base.copyWith(
+      textTheme: _buildTextTheme(
+        base.textTheme,
+        FloraColors.darkText,
+        FloraColors.secondaryText,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: FloraColors.darkText,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+      cardTheme: CardThemeData(
+        color: FloraColors.paleLilac,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: FloraColors.lightLavender, width: 1),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: FloraColors.deepViolet,
+          foregroundColor: FloraColors.warmWhite,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: FloraColors.deepViolet,
+          side: const BorderSide(color: FloraColors.lavender, width: 1.2),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: FloraColors.royalPurple,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: FloraColors.warmWhite,
+        selectedColor: FloraColors.deepViolet,
+        labelStyle: const TextStyle(color: FloraColors.darkText),
+        secondaryLabelStyle: const TextStyle(color: FloraColors.warmWhite),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: FloraColors.lightLavender),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: FloraColors.warmWhite,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: FloraColors.lightLavender),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: FloraColors.lightLavender),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(
+            color: FloraColors.royalPurple,
+            width: 1.8,
+          ),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: FloraColors.warmWhite,
+        indicatorColor: FloraColors.lightLavender,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: FloraColors.deepViolet);
+          }
+          return const IconThemeData(color: FloraColors.secondaryText);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(
+              color: FloraColors.deepViolet,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            );
+          }
+          return const TextStyle(
+            color: FloraColors.secondaryText,
+            fontWeight: FontWeight.w500,
+            fontSize: 12,
+          );
+        }),
+      ),
+      navigationRailTheme: const NavigationRailThemeData(
+        backgroundColor: FloraColors.warmWhite,
+        indicatorColor: FloraColors.lightLavender,
+        selectedIconTheme: IconThemeData(color: FloraColors.deepViolet),
+        unselectedIconTheme: IconThemeData(color: FloraColors.secondaryText),
+        selectedLabelTextStyle: TextStyle(
+          color: FloraColors.deepViolet,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          color: FloraColors.secondaryText,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: FloraColors.lightGrey,
+        thickness: 1,
+      ),
+    );
+  }
+
+  static ThemeData dark() {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: FloraColors.lavender,
+      onPrimary: FloraColors.eveningBackground,
+      primaryContainer: FloraColors.deepViolet,
+      onPrimaryContainer: FloraColors.paleLilac,
+      secondary: FloraColors.softPink,
+      onSecondary: FloraColors.eveningBackground,
+      secondaryContainer: Color(0xFF4B2B44),
+      onSecondaryContainer: FloraColors.blush,
+      tertiary: FloraColors.powderBlue,
+      onTertiary: FloraColors.eveningBackground,
+      tertiaryContainer: Color(0xFF2D3656),
+      onTertiaryContainer: FloraColors.powderBlue,
+      error: Color(0xFFF08AA4),
+      onError: FloraColors.eveningBackground,
+      surface: FloraColors.eveningSurface,
+      onSurface: FloraColors.eveningText,
+      surfaceContainerLowest: FloraColors.eveningBackground,
+      surfaceContainerLow: FloraColors.eveningSurface,
+      surfaceContainer: FloraColors.eveningCard,
+      surfaceContainerHigh: Color(0xFF392C4A),
+      surfaceContainerHighest: FloraColors.eveningBorder,
+      onSurfaceVariant: FloraColors.eveningSecondaryText,
+      outline: FloraColors.eveningBorder,
+      outlineVariant: FloraColors.eveningCard,
+    );
+
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: FloraColors.eveningBackground,
+    );
+
+    return base.copyWith(
+      textTheme: _buildTextTheme(
+        base.textTheme,
+        FloraColors.eveningText,
+        FloraColors.eveningSecondaryText,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: FloraColors.eveningText,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: FloraColors.eveningCard,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: FloraColors.eveningBorder, width: 1),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: FloraColors.royalPurple,
+          foregroundColor: FloraColors.warmWhite,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: FloraColors.eveningSurface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: FloraColors.eveningBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: FloraColors.eveningBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(
+            color: FloraColors.lavender,
+            width: 1.8,
+          ),
+        ),
+      ),
+    );
+  }
+}
