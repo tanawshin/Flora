@@ -260,10 +260,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final accountAsync = ref.watch(googleAccountProvider);
     final account = accountAsync.asData?.value;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: FloraColors.softLavenderGradient,
+        decoration: BoxDecoration(
+          color: isDark ? FloraColors.eveningBackground : null,
+          gradient: isDark ? null : FloraColors.softLavenderGradient,
         ),
         child: SafeArea(
           child: Center(
@@ -428,7 +430,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Text(
             'Everything here is optional. Flora never fabricates cycle predictions from guesses—only from periods you log.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: FloraColors.secondaryText,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? FloraColors.eveningSecondaryText
+                      : FloraColors.darkText.withValues(alpha: 0.78),
                 ),
           ),
           const SizedBox(height: 20),
@@ -492,7 +496,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Text(
             'Enter multiple previous periods using Date Ranges or tap Individual Days on the calendar. Both produce identical prediction inputs.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: FloraColors.secondaryText,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? FloraColors.eveningSecondaryText
+                      : FloraColors.darkText.withValues(alpha: 0.78),
                 ),
           ),
           const SizedBox(height: 16),

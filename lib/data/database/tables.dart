@@ -39,6 +39,7 @@ class DailyBleedingRecords extends Table {
   TextColumn get date => text()(); // YYYY-MM-DD
   TextColumn get flowIntensity => text().nullable()();
   TextColumn get bleedingStatus => text()(); // actualBleeding | spotting
+  TextColumn get bloodColor => text().nullable()();
   TextColumn get notes => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

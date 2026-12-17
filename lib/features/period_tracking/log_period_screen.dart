@@ -5,8 +5,10 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
 import '../../core/errors/flora_exceptions.dart';
 import '../../core/utils/date_utils.dart';
+import '../../data/database/app_database.dart';
 import '../../data/models/period_with_days.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../shared/widgets/blood_color_picker.dart';
 import '../../shared/widgets/flora_card.dart';
 import '../../shared/widgets/overlap_resolution_dialog.dart';
 
@@ -31,9 +33,43 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
   late DateTime _rangeEnd;
   BleedingStatus _bleedingStatus = BleedingStatus.actualBleeding;
   FlowIntensity _flowIntensity = FlowIntensity.medium;
+  final Map<String, BloodColor?> _individualBloodColors = {};
+  final Set<String> _loadedIndividualColorDates = {};
+  BloodColor? _rangeBloodColor;
   bool _isOngoing = false;
   bool _submitting = false;
   final _notesController = TextEditingController();
+
+  BloodColor? _resolvedIndividualBloodColor(
+    List<DailyBleedingRecord> dailyRecords,
+  ) {
+    final iso = FloraDateUtils.toIsoDate(_individualDate);
+    if (_individualBloodColors.containsKey(iso)) {
+      return _individualBloodColors[iso];
+    }
+    for (final rec in dailyRecords) {
+      if (rec.date == iso && rec.deletedAt == null) {
+        return BloodColor.fromKey(rec.bloodColor);
+      }
+    }
+    return null;
+  }
+
+  void _syncIndividualDraftFromRecord(
+    DateTime date,
+    List<DailyBleedingRecord> dailyRecords,
+  ) {
+    final iso = FloraDateUtils.toIsoDate(date);
+    if (_loadedIndividualColorDates.contains(iso)) return;
+    _loadedIndividualColorDates.add(iso);
+    for (final rec in dailyRecords) {
+      if (rec.date == iso && rec.deletedAt == null) {
+        _individualBloodColors[iso] = BloodColor.fromKey(rec.bloodColor);
+        return;
+      }
+    }
+    _individualBloodColors.putIfAbsent(iso, () => null);
+  }
 
   @override
   void initState() {
@@ -57,14 +93,19 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
     super.dispose();
   }
 
-  Future<void> _saveIndividualDay() async {
+  Future<void> _saveIndividualDay(
+    List<DailyBleedingRecord> dailyRecords,
+  ) async {
     setState(() => _submitting = true);
     final repo = ref.read(periodRepositoryProvider);
+    final selectedColor = _resolvedIndividualBloodColor(dailyRecords);
     try {
       await repo.logIndividualDay(
         date: _individualDate,
         bleedingStatus: _bleedingStatus,
         flowIntensity: _flowIntensity,
+        bloodColor: selectedColor,
+        updateBloodColor: true,
         notes: _notesController.text,
         isOngoing: _isOngoing,
       );
@@ -89,6 +130,8 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
           date: _individualDate,
           bleedingStatus: _bleedingStatus,
           flowIntensity: _flowIntensity,
+          bloodColor: selectedColor,
+          updateBloodColor: true,
           notes: _notesController.text,
           isOngoing: _isOngoing,
           updateExisting: true,
@@ -112,6 +155,8 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
           date: _individualDate,
           bleedingStatus: _bleedingStatus,
           flowIntensity: _flowIntensity,
+          bloodColor: selectedColor,
+          updateBloodColor: true,
           notes: _notesController.text,
           isOngoing: _isOngoing,
           keepSeparateOnGap: true,
@@ -126,6 +171,8 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
           date: _individualDate,
           bleedingStatus: _bleedingStatus,
           flowIntensity: _flowIntensity,
+          bloodColor: selectedColor,
+          updateBloodColor: true,
           notes: _notesController.text,
           isOngoing: _isOngoing,
           allowGapMerge: true,
@@ -153,11 +200,13 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
       await repo.logDateRange(
         startDate: _rangeStart,
         endDate: _isOngoing ? null : _rangeEnd,
+        bloodColor: _rangeBloodColor,
         notes: _notesController.text,
         isOngoing: _isOngoing,
       );
       if (mounted) {
         _notesController.clear();
+        setState(() => _rangeBloodColor = null);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -181,10 +230,12 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
           overlappingPeriodIds: e.overlappingPeriodIds,
           startDate: _rangeStart,
           endDate: _isOngoing ? null : _rangeEnd,
+          defaultBloodColor: _rangeBloodColor,
           notes: _notesController.text,
           isOngoing: _isOngoing,
         );
         if (mounted) {
+          setState(() => _rangeBloodColor = null);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Periods merged cleanly.')),
           );
@@ -215,6 +266,12 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
     var ongoing = item.isOngoing;
     final notesCtrl = TextEditingController(text: item.period.notes ?? '');
 
+    final distinctColors = item.distinctBloodColors;
+    final initialRangeColor =
+        distinctColors.length == 1 ? distinctColors.first : null;
+    var selectedRangeColor = initialRangeColor;
+    var colorEdited = false;
+
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -223,6 +280,7 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -273,6 +331,18 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                     },
                   ),
                 const SizedBox(height: 12),
+                BloodColorPickerSection(
+                  selectedColor: selectedRangeColor,
+                  compact: true,
+                  instruction: distinctColors.length > 1
+                      ? 'Some days in this range have custom colours.'
+                      : 'Optional default blood colour for days in this range.',
+                  onChanged: (c) => setDialogState(() {
+                    selectedRangeColor = c;
+                    colorEdited = true;
+                  }),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
                   decoration: const InputDecoration(labelText: 'Notes'),
@@ -295,13 +365,54 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
       ),
     );
 
-    if (saved == true) {
+    if (saved == true && mounted) {
+      var overwriteExistingColors = false;
+      final hasDifferentExistingDays = item.activeDaysSorted.any(
+        (d) =>
+            d.bloodColor != null &&
+            BloodColor.fromKey(d.bloodColor) != selectedRangeColor,
+      );
+
+      if (colorEdited && hasDifferentExistingDays) {
+        final decision = await showDialog<String>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Customized Daily Colours Found'),
+            content: const Text(
+              'One or more days in this range already have a recorded blood colour. Keep those customized daily colours, or overwrite every day in the range?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop('cancel'),
+                child: const Text('Cancel'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.of(ctx).pop('keep'),
+                child: const Text('Keep Customized Days'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop('overwrite'),
+                child: const Text('Overwrite All Days'),
+              ),
+            ],
+          ),
+        );
+        if (decision == null || decision == 'cancel') {
+          notesCtrl.dispose();
+          return;
+        }
+        overwriteExistingColors = decision == 'overwrite';
+      }
+
       try {
         await ref.read(periodRepositoryProvider).updatePeriod(
               periodId: item.period.id,
               startDate: start,
               endDate: ongoing ? null : end,
               flowIntensity: item.flowIntensity,
+              defaultBloodColor: selectedRangeColor,
+              updateBloodColors: colorEdited,
+              overwriteExistingBloodColors: overwriteExistingColors,
               notes: notesCtrl.text,
               isOngoing: ongoing,
             );
@@ -324,6 +435,10 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
   Widget build(BuildContext context) {
     final periodsAsync = ref.watch(periodsWithDaysProvider);
     final periods = periodsAsync.asData?.value ?? const <PeriodWithDays>[];
+    final dailyRecords =
+        ref.watch(allDailyBleedingProvider).asData?.value ?? const <DailyBleedingRecord>[];
+    _syncIndividualDraftFromRecord(_individualDate, dailyRecords);
+    final selectedIndividualColor = _resolvedIndividualBloodColor(dailyRecords);
     final today = FloraDateUtils.today();
     final rangeDaysCount = _isOngoing
         ? null
@@ -378,9 +493,19 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                         lastDate: today,
                       );
                       if (picked != null) {
-                        setState(
-                          () => _individualDate = FloraDateUtils.dateOnly(picked),
-                        );
+                        setState(() {
+                          _individualDate = FloraDateUtils.dateOnly(picked);
+                          _loadedIndividualColorDates.remove(
+                            FloraDateUtils.toIsoDate(_individualDate),
+                          );
+                          _individualBloodColors.remove(
+                            FloraDateUtils.toIsoDate(_individualDate),
+                          );
+                          _syncIndividualDraftFromRecord(
+                            _individualDate,
+                            dailyRecords,
+                          );
+                        });
                       }
                     },
                   ),
@@ -524,11 +649,31 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                   const SizedBox(height: 14),
                 ] else if (_mode == EntryMethod.dateRange) ...[
                   Text(
-                    'Tip: To record daily blood flow, select individual dates on the Calendar after saving.',
+                    'Tip: To record daily blood flow or customize a single day, select dates on the Calendar after saving.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
                 ],
+                BloodColorPickerSection(
+                  selectedColor: _mode == EntryMethod.individual
+                      ? selectedIndividualColor
+                      : _rangeBloodColor,
+                  instruction: _mode == EntryMethod.individual
+                      ? 'Select the colour you observed today.'
+                      : 'Select the colour you observed today to apply across this range.',
+                  onChanged: (color) {
+                    setState(() {
+                      if (_mode == EntryMethod.individual) {
+                        final iso = FloraDateUtils.toIsoDate(_individualDate);
+                        _loadedIndividualColorDates.add(iso);
+                        _individualBloodColors[iso] = color;
+                      } else {
+                        _rangeBloodColor = color;
+                      }
+                    });
+                  },
+                ),
+                const SizedBox(height: 14),
                 if (_mode == EntryMethod.individual &&
                     _bleedingStatus == BleedingStatus.actualBleeding)
                   SwitchListTile(
@@ -552,7 +697,7 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                     onPressed: _submitting
                         ? null
                         : (_mode == EntryMethod.individual
-                            ? _saveIndividualDay
+                            ? () => _saveIndividualDay(dailyRecords)
                             : _saveDateRange),
                     icon: const Icon(Icons.check_rounded),
                     label: Text(

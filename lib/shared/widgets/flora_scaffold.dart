@@ -83,7 +83,12 @@ class FloraScaffold extends StatelessWidget {
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleLarge
-                                    ?.copyWith(color: FloraColors.deepViolet),
+                                    ?.copyWith(
+                                      color: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? FloraColors.paleLilac
+                                          : FloraColors.deepViolet,
+                                    ),
                               ),
                               Text(
                                 AppConstants.tagline,
@@ -105,7 +110,12 @@ class FloraScaffold extends StatelessWidget {
                   )
                   .toList(),
             ),
-            const VerticalDivider(width: 1),
+            VerticalDivider(
+              width: 1,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? FloraColors.eveningBorder
+                  : FloraColors.lavender.withValues(alpha: 0.45),
+            ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(

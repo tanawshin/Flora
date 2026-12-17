@@ -1288,6 +1288,17 @@ class $DailyBleedingRecordsTable extends DailyBleedingRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _bloodColorMeta = const VerificationMeta(
+    'bloodColor',
+  );
+  @override
+  late final GeneratedColumn<String> bloodColor = GeneratedColumn<String>(
+    'blood_color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -1337,6 +1348,7 @@ class $DailyBleedingRecordsTable extends DailyBleedingRecords
     date,
     flowIntensity,
     bleedingStatus,
+    bloodColor,
     notes,
     createdAt,
     updatedAt,
@@ -1392,6 +1404,12 @@ class $DailyBleedingRecordsTable extends DailyBleedingRecords
       );
     } else if (isInserting) {
       context.missing(_bleedingStatusMeta);
+    }
+    if (data.containsKey('blood_color')) {
+      context.handle(
+        _bloodColorMeta,
+        bloodColor.isAcceptableOrUnknown(data['blood_color']!, _bloodColorMeta),
+      );
     }
     if (data.containsKey('notes')) {
       context.handle(
@@ -1450,6 +1468,10 @@ class $DailyBleedingRecordsTable extends DailyBleedingRecords
         DriftSqlType.string,
         data['${effectivePrefix}bleeding_status'],
       )!,
+      bloodColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}blood_color'],
+      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -1482,6 +1504,7 @@ class DailyBleedingRecord extends DataClass
   final String date;
   final String? flowIntensity;
   final String bleedingStatus;
+  final String? bloodColor;
   final String? notes;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1492,6 +1515,7 @@ class DailyBleedingRecord extends DataClass
     required this.date,
     this.flowIntensity,
     required this.bleedingStatus,
+    this.bloodColor,
     this.notes,
     required this.createdAt,
     required this.updatedAt,
@@ -1509,6 +1533,9 @@ class DailyBleedingRecord extends DataClass
       map['flow_intensity'] = Variable<String>(flowIntensity);
     }
     map['bleeding_status'] = Variable<String>(bleedingStatus);
+    if (!nullToAbsent || bloodColor != null) {
+      map['blood_color'] = Variable<String>(bloodColor);
+    }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
@@ -1531,6 +1558,9 @@ class DailyBleedingRecord extends DataClass
           ? const Value.absent()
           : Value(flowIntensity),
       bleedingStatus: Value(bleedingStatus),
+      bloodColor: bloodColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bloodColor),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
@@ -1553,6 +1583,7 @@ class DailyBleedingRecord extends DataClass
       date: serializer.fromJson<String>(json['date']),
       flowIntensity: serializer.fromJson<String?>(json['flowIntensity']),
       bleedingStatus: serializer.fromJson<String>(json['bleedingStatus']),
+      bloodColor: serializer.fromJson<String?>(json['bloodColor']),
       notes: serializer.fromJson<String?>(json['notes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1568,6 +1599,7 @@ class DailyBleedingRecord extends DataClass
       'date': serializer.toJson<String>(date),
       'flowIntensity': serializer.toJson<String?>(flowIntensity),
       'bleedingStatus': serializer.toJson<String>(bleedingStatus),
+      'bloodColor': serializer.toJson<String?>(bloodColor),
       'notes': serializer.toJson<String?>(notes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1581,6 +1613,7 @@ class DailyBleedingRecord extends DataClass
     String? date,
     Value<String?> flowIntensity = const Value.absent(),
     String? bleedingStatus,
+    Value<String?> bloodColor = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -1593,6 +1626,7 @@ class DailyBleedingRecord extends DataClass
         ? flowIntensity.value
         : this.flowIntensity,
     bleedingStatus: bleedingStatus ?? this.bleedingStatus,
+    bloodColor: bloodColor.present ? bloodColor.value : this.bloodColor,
     notes: notes.present ? notes.value : this.notes,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1609,6 +1643,9 @@ class DailyBleedingRecord extends DataClass
       bleedingStatus: data.bleedingStatus.present
           ? data.bleedingStatus.value
           : this.bleedingStatus,
+      bloodColor: data.bloodColor.present
+          ? data.bloodColor.value
+          : this.bloodColor,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1624,6 +1661,7 @@ class DailyBleedingRecord extends DataClass
           ..write('date: $date, ')
           ..write('flowIntensity: $flowIntensity, ')
           ..write('bleedingStatus: $bleedingStatus, ')
+          ..write('bloodColor: $bloodColor, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1639,6 +1677,7 @@ class DailyBleedingRecord extends DataClass
     date,
     flowIntensity,
     bleedingStatus,
+    bloodColor,
     notes,
     createdAt,
     updatedAt,
@@ -1653,6 +1692,7 @@ class DailyBleedingRecord extends DataClass
           other.date == this.date &&
           other.flowIntensity == this.flowIntensity &&
           other.bleedingStatus == this.bleedingStatus &&
+          other.bloodColor == this.bloodColor &&
           other.notes == this.notes &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -1666,6 +1706,7 @@ class DailyBleedingRecordsCompanion
   final Value<String> date;
   final Value<String?> flowIntensity;
   final Value<String> bleedingStatus;
+  final Value<String?> bloodColor;
   final Value<String?> notes;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -1677,6 +1718,7 @@ class DailyBleedingRecordsCompanion
     this.date = const Value.absent(),
     this.flowIntensity = const Value.absent(),
     this.bleedingStatus = const Value.absent(),
+    this.bloodColor = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1689,6 +1731,7 @@ class DailyBleedingRecordsCompanion
     required String date,
     this.flowIntensity = const Value.absent(),
     required String bleedingStatus,
+    this.bloodColor = const Value.absent(),
     this.notes = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -1705,6 +1748,7 @@ class DailyBleedingRecordsCompanion
     Expression<String>? date,
     Expression<String>? flowIntensity,
     Expression<String>? bleedingStatus,
+    Expression<String>? bloodColor,
     Expression<String>? notes,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -1717,6 +1761,7 @@ class DailyBleedingRecordsCompanion
       if (date != null) 'date': date,
       if (flowIntensity != null) 'flow_intensity': flowIntensity,
       if (bleedingStatus != null) 'bleeding_status': bleedingStatus,
+      if (bloodColor != null) 'blood_color': bloodColor,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1731,6 +1776,7 @@ class DailyBleedingRecordsCompanion
     Value<String>? date,
     Value<String?>? flowIntensity,
     Value<String>? bleedingStatus,
+    Value<String?>? bloodColor,
     Value<String?>? notes,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -1743,6 +1789,7 @@ class DailyBleedingRecordsCompanion
       date: date ?? this.date,
       flowIntensity: flowIntensity ?? this.flowIntensity,
       bleedingStatus: bleedingStatus ?? this.bleedingStatus,
+      bloodColor: bloodColor ?? this.bloodColor,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1768,6 +1815,9 @@ class DailyBleedingRecordsCompanion
     }
     if (bleedingStatus.present) {
       map['bleeding_status'] = Variable<String>(bleedingStatus.value);
+    }
+    if (bloodColor.present) {
+      map['blood_color'] = Variable<String>(bloodColor.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -1795,6 +1845,7 @@ class DailyBleedingRecordsCompanion
           ..write('date: $date, ')
           ..write('flowIntensity: $flowIntensity, ')
           ..write('bleedingStatus: $bleedingStatus, ')
+          ..write('bloodColor: $bloodColor, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -5183,6 +5234,7 @@ typedef $$DailyBleedingRecordsTableCreateCompanionBuilder =
       required String date,
       Value<String?> flowIntensity,
       required String bleedingStatus,
+      Value<String?> bloodColor,
       Value<String?> notes,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -5196,6 +5248,7 @@ typedef $$DailyBleedingRecordsTableUpdateCompanionBuilder =
       Value<String> date,
       Value<String?> flowIntensity,
       Value<String> bleedingStatus,
+      Value<String?> bloodColor,
       Value<String?> notes,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -5234,6 +5287,11 @@ class $$DailyBleedingRecordsTableFilterComposer
 
   ColumnFilters<String> get bleedingStatus => $composableBuilder(
     column: $table.bleedingStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bloodColor => $composableBuilder(
+    column: $table.bloodColor,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5292,6 +5350,11 @@ class $$DailyBleedingRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bloodColor => $composableBuilder(
+    column: $table.bloodColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notes => $composableBuilder(
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
@@ -5338,6 +5401,11 @@ class $$DailyBleedingRecordsTableAnnotationComposer
 
   GeneratedColumn<String> get bleedingStatus => $composableBuilder(
     column: $table.bleedingStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bloodColor => $composableBuilder(
+    column: $table.bloodColor,
     builder: (column) => column,
   );
 
@@ -5402,6 +5470,7 @@ class $$DailyBleedingRecordsTableTableManager
                 Value<String> date = const Value.absent(),
                 Value<String?> flowIntensity = const Value.absent(),
                 Value<String> bleedingStatus = const Value.absent(),
+                Value<String?> bloodColor = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -5413,6 +5482,7 @@ class $$DailyBleedingRecordsTableTableManager
                 date: date,
                 flowIntensity: flowIntensity,
                 bleedingStatus: bleedingStatus,
+                bloodColor: bloodColor,
                 notes: notes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5426,6 +5496,7 @@ class $$DailyBleedingRecordsTableTableManager
                 required String date,
                 Value<String?> flowIntensity = const Value.absent(),
                 required String bleedingStatus,
+                Value<String?> bloodColor = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -5437,6 +5508,7 @@ class $$DailyBleedingRecordsTableTableManager
                 date: date,
                 flowIntensity: flowIntensity,
                 bleedingStatus: bleedingStatus,
+                bloodColor: bloodColor,
                 notes: notes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

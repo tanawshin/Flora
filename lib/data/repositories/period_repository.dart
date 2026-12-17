@@ -96,6 +96,8 @@ class PeriodRepository {
     required DateTime date,
     BleedingStatus bleedingStatus = BleedingStatus.actualBleeding,
     FlowIntensity? flowIntensity,
+    BloodColor? bloodColor,
+    bool updateBloodColor = false,
     String? notes,
     bool isOngoing = false,
     bool updateExisting = false,
@@ -134,6 +136,9 @@ class PeriodRepository {
               periodId: const Value(null),
               bleedingStatus: Value(BleedingStatus.spotting.storageKey),
               flowIntensity: Value(flowIntensity?.storageKey),
+              bloodColor: updateBloodColor
+                  ? Value(bloodColor?.storageKey)
+                  : const Value.absent(),
               notes: Value(trimmedNotes),
               updatedAt: Value(now),
             ),
@@ -148,6 +153,9 @@ class PeriodRepository {
             DailyBleedingRecordsCompanion(
               bleedingStatus: Value(BleedingStatus.actualBleeding.storageKey),
               flowIntensity: Value(flowIntensity?.storageKey),
+              bloodColor: updateBloodColor
+                  ? Value(bloodColor?.storageKey)
+                  : const Value.absent(),
               notes: Value(trimmedNotes),
               updatedAt: Value(now),
             ),
@@ -165,6 +173,7 @@ class PeriodRepository {
                 date: dateStr,
                 flowIntensity: Value(flowIntensity?.storageKey),
                 bleedingStatus: BleedingStatus.spotting.storageKey,
+                bloodColor: Value(bloodColor?.storageKey),
                 notes: Value(trimmedNotes),
                 createdAt: now,
                 updatedAt: now,
@@ -209,6 +218,7 @@ class PeriodRepository {
                 date: dateStr,
                 flowIntensity: Value(flowIntensity?.storageKey),
                 bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                bloodColor: Value(bloodColor?.storageKey),
                 notes: Value(trimmedNotes),
                 createdAt: now,
                 updatedAt: now,
@@ -229,6 +239,7 @@ class PeriodRepository {
                 date: dateStr,
                 flowIntensity: Value(flowIntensity?.storageKey),
                 bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                bloodColor: Value(bloodColor?.storageKey),
                 notes: Value(trimmedNotes),
                 createdAt: now,
                 updatedAt: now,
@@ -273,6 +284,7 @@ class PeriodRepository {
                 date: dateStr,
                 flowIntensity: Value(flowIntensity?.storageKey),
                 bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                bloodColor: Value(bloodColor?.storageKey),
                 notes: Value(trimmedNotes),
                 createdAt: now,
                 updatedAt: now,
@@ -301,6 +313,7 @@ class PeriodRepository {
                 date: dateStr,
                 flowIntensity: Value(flowIntensity?.storageKey),
                 bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                bloodColor: Value(bloodColor?.storageKey),
                 notes: Value(trimmedNotes),
                 createdAt: now,
                 updatedAt: now,
@@ -378,6 +391,9 @@ class PeriodRepository {
                             : nearbyPeriod.period.flowIntensity,
                       ),
                       bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                      bloodColor: Value(
+                        dIso == dateStr ? bloodColor?.storageKey : null,
+                      ),
                       notes: Value(dIso == dateStr ? trimmedNotes : null),
                       createdAt: now,
                       updatedAt: now,
@@ -427,6 +443,7 @@ class PeriodRepository {
               date: dateStr,
               flowIntensity: Value(flowIntensity?.storageKey),
               bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+              bloodColor: Value(bloodColor?.storageKey),
               notes: Value(trimmedNotes),
               createdAt: now,
               updatedAt: now,
@@ -446,6 +463,7 @@ class PeriodRepository {
     required DateTime startDate,
     DateTime? endDate,
     FlowIntensity? flowIntensity,
+    BloodColor? bloodColor,
     String? notes,
     bool isOngoing = false,
   }) async {
@@ -513,6 +531,9 @@ class PeriodRepository {
               periodId: Value(periodId),
               bleedingStatus: Value(BleedingStatus.actualBleeding.storageKey),
               flowIntensity: Value(flowIntensity?.storageKey),
+              bloodColor: bloodColor != null
+                  ? Value(bloodColor.storageKey)
+                  : const Value.absent(),
               updatedAt: Value(now),
             ),
           );
@@ -524,6 +545,7 @@ class PeriodRepository {
                   date: dayIso,
                   flowIntensity: Value(flowIntensity?.storageKey),
                   bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                  bloodColor: Value(bloodColor?.storageKey),
                   notes: Value(day == start ? trimmedNotes : null),
                   createdAt: now,
                   updatedAt: now,
@@ -545,6 +567,7 @@ class PeriodRepository {
     required DateTime startDate,
     DateTime? endDate,
     FlowIntensity? flowIntensity,
+    BloodColor? defaultBloodColor,
     String? notes,
     bool isOngoing = false,
   }) async {
@@ -657,6 +680,7 @@ class PeriodRepository {
           start: mergedStart,
           end: mergedOngoing ? null : mergedEnd,
           defaultFlow: flowIntensity,
+          defaultBloodColor: defaultBloodColor,
           now: now,
         );
       }
@@ -668,11 +692,18 @@ class PeriodRepository {
   }
 
   /// Edits an existing menstrual period and reconciles its child daily records.
+  ///
+  /// When [updateBloodColors] is true, [defaultBloodColor] is applied to daily
+  /// records within the range only when [overwriteExistingBloodColors] is true
+  /// or a day currently has no recorded colour.
   Future<void> updatePeriod({
     required String periodId,
     required DateTime startDate,
     DateTime? endDate,
     FlowIntensity? flowIntensity,
+    BloodColor? defaultBloodColor,
+    bool updateBloodColors = false,
+    bool overwriteExistingBloodColors = false,
     String? notes,
     bool isOngoing = false,
   }) async {
@@ -721,12 +752,74 @@ class PeriodRepository {
         start: start,
         end: end,
         defaultFlow: flowIntensity,
+        defaultBloodColor: defaultBloodColor,
         now: now,
       );
+
+      if (updateBloodColors) {
+        final days = await (_db.select(_db.dailyBleedingRecords)
+              ..where((t) => t.periodId.equals(periodId) & t.deletedAt.isNull()))
+            .get();
+        for (final day in days) {
+          if (overwriteExistingBloodColors || day.bloodColor == null) {
+            await (_db.update(_db.dailyBleedingRecords)
+                  ..where((t) => t.id.equals(day.id)))
+                .write(
+              DailyBleedingRecordsCompanion(
+                bloodColor: Value(defaultBloodColor?.storageKey),
+                updatedAt: Value(now),
+              ),
+            );
+          }
+        }
+      }
     });
 
     await _profileRepo.bumpLocalRevision();
     await _predictionRepo.recalculateAndSave();
+  }
+
+  /// Updates fields on a single daily bleeding or spotting record without
+  /// overwriting unrelated properties or touching other days.
+  Future<void> updateDailyRecordDetails({
+    required String recordId,
+    FlowIntensity? flowIntensity,
+    bool clearFlowIntensity = false,
+    BloodColor? bloodColor,
+    bool clearBloodColor = false,
+    String? notes,
+    bool updateNotes = false,
+  }) async {
+    await _db.transaction(() async {
+      final now = DateTime.now().toUtc();
+      final trimmedNotes = notes?.trim();
+      await (_db.update(_db.dailyBleedingRecords)
+            ..where((t) => t.id.equals(recordId) & t.deletedAt.isNull()))
+          .write(
+        DailyBleedingRecordsCompanion(
+          flowIntensity: clearFlowIntensity
+              ? const Value(null)
+              : (flowIntensity != null
+                  ? Value(flowIntensity.storageKey)
+                  : const Value.absent()),
+          bloodColor: clearBloodColor
+              ? const Value(null)
+              : (bloodColor != null
+                  ? Value(bloodColor.storageKey)
+                  : const Value.absent()),
+          notes: updateNotes
+              ? Value(
+                  (trimmedNotes == null || trimmedNotes.isEmpty)
+                      ? null
+                      : trimmedNotes,
+                )
+              : const Value.absent(),
+          updatedAt: Value(now),
+        ),
+      );
+    });
+
+    await _profileRepo.bumpLocalRevision();
   }
 
   /// Soft-deletes an entire menstrual episode and all of its child daily records.
@@ -876,6 +969,7 @@ class PeriodRepository {
     required DateTime start,
     required DateTime? end,
     required FlowIntensity? defaultFlow,
+    BloodColor? defaultBloodColor,
     required DateTime now,
   }) async {
     final targetDates = end != null
@@ -930,6 +1024,7 @@ class PeriodRepository {
                 date: isoDate,
                 flowIntensity: Value(defaultFlow?.storageKey),
                 bleedingStatus: BleedingStatus.actualBleeding.storageKey,
+                bloodColor: Value(defaultBloodColor?.storageKey),
                 createdAt: now,
                 updatedAt: now,
               ),

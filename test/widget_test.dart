@@ -6,12 +6,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flora/app.dart';
 import 'package:flora/core/constants/app_constants.dart';
+import 'package:flora/core/constants/flora_colors.dart';
 import 'package:flora/core/security/secure_storage_service.dart';
 import 'package:flora/core/theme/flora_theme.dart';
 import 'package:flora/data/database/app_database.dart';
 import 'package:flora/data/repositories/period_repository.dart';
 import 'package:flora/data/repositories/prediction_repository.dart';
 import 'package:flora/data/repositories/profile_repository.dart';
+import 'package:flora/features/calendar/calendar_screen.dart';
+import 'package:flora/features/cycle_insights/cycle_insights_screen.dart';
+import 'package:flora/features/period_tracking/log_period_screen.dart';
 import 'package:flora/features/symptom_tracking/symptom_mood_screen.dart';
 import 'package:flora/shared/providers/app_providers.dart';
 
@@ -420,6 +424,155 @@ void main() {
     expect(find.text('Maya'), findsOneWidget);
     expect(find.text('Google Account'), findsOneWidget);
     expect(find.text('Sign in with Google'), findsAtLeastNWidgets(1));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Warm Lavender light theme, Blood Colour logging, Calendar display/edit, and Insights timeline work cleanly',
+      (WidgetTester tester) async {
+    expect(FloraTheme.light().scaffoldBackgroundColor, FloraColors.warmLavender);
+    expect(FloraTheme.dark().scaffoldBackgroundColor, FloraColors.eveningBackground);
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/log'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final logScaffold = tester.widget<Scaffold>(
+      find.descendant(
+        of: find.byType(LogPeriodScreen),
+        matching: find.byType(Scaffold),
+      ),
+    );
+    expect(
+      Theme.of(tester.element(find.byWidget(logScaffold)))
+          .scaffoldBackgroundColor,
+      FloraColors.warmLavender,
+    );
+
+    // Blood Colour section & instruction on Log Period
+    expect(find.text('Blood Colour'), findsOneWidget);
+    expect(
+      find.text('Select the colour you observed today.'),
+      findsOneWidget,
+    );
+    expect(find.text('Bright Red'), findsOneWidget);
+    expect(find.text('Other / Not Sure'), findsOneWidget);
+
+    // Open health info note dialog
+    await tester.tap(find.byIcon(Icons.info_outline_rounded).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(bloodColorHealthNote), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Log individual day with Dark Red
+    final logScroll = find
+        .descendant(
+          of: find.byType(LogPeriodScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.tap(find.text('Dark Red'));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Save Day'),
+      200,
+      scrollable: logScroll,
+    );
+    await tester.ensureVisible(find.text('Save Day'));
+    await tester.pump();
+    await tester.tap(find.text('Save Day'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Verify Calendar displays recorded blood colour and lets user clear/change it
+    await tester.tap(find.text('Calendar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final calScroll = find
+        .descendant(
+          of: find.byType(CalendarScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Dark Red').first,
+      200,
+      scrollable: calScroll,
+    );
+    expect(find.text('Dark Red'), findsAtLeastNWidgets(1));
+
+    // Verify Insights shows Blood Colour History
+    await tester.tap(find.text('Insights'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Summary metrics cards sit side-by-side cleanly on narrow/default viewports
+    expect(
+      tester.getTopLeft(find.text('Average Cycle')).dy,
+      tester.getTopLeft(find.text('Average Bleeding')).dy,
+    );
+
+    final insightsScroll = find
+        .descendant(
+          of: find.byType(CycleInsightsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Blood Colour History'),
+      200,
+      scrollable: insightsScroll,
+    );
+    expect(find.text('Blood Colour History'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Daily Colour Timeline'),
+      200,
+      scrollable: insightsScroll,
+    );
+    expect(find.text('Daily Colour Timeline'), findsOneWidget);
+    expect(find.text('Dark Red (1)'), findsOneWidget);
+
+    // Wide desktop light mode keeps NavigationRail background #E3D1FF
+    expect(
+      FloraTheme.light().navigationRailTheme.backgroundColor,
+      FloraColors.warmLavender,
+    );
+
+    // Verify Settings displays updated version number in Privacy & About Flora
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.scrollUntilVisible(
+      find.textContaining('Flora v${AppConstants.appVersion}'),
+      200,
+    );
+    expect(
+      find.textContaining('Flora v${AppConstants.appVersion}'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

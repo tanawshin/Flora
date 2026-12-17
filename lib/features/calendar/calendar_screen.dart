@@ -8,6 +8,7 @@ import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/database/app_database.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../shared/widgets/blood_color_picker.dart';
 import '../../shared/widgets/flora_card.dart';
 import '../../shared/widgets/legacy_material_bridge.dart';
 
@@ -126,55 +127,96 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       formatButtonVisible: false,
                       titleCentered: true,
                     ),
+                    daysOfWeekHeight: 24,
+                    rowHeight: 48,
+                    daysOfWeekStyle: DaysOfWeekStyle(
+                      weekdayStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? FloraColors.eveningSecondaryText
+                            : FloraColors.secondaryText,
+                      ),
+                      weekendStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? FloraColors.eveningSecondaryText
+                            : FloraColors.secondaryText,
+                      ),
+                    ),
                     calendarBuilders: CalendarBuilders(
-                      defaultBuilder: (ctx, day, focusedDay) => _buildDayCell(
-                        ctx,
-                        day: day,
-                        isToday: false,
-                        isSelected: false,
-                        isActual:
-                            actualDates.containsKey(FloraDateUtils.toIsoDate(day)),
-                        isPredicted: predictedDates
-                            .contains(FloraDateUtils.toIsoDate(day)),
-                        isSpotting: spottingDates
-                            .containsKey(FloraDateUtils.toIsoDate(day)),
-                        hasIndicator: symptomDates
-                                .contains(FloraDateUtils.toIsoDate(day)) ||
-                            moodDates.contains(FloraDateUtils.toIsoDate(day)),
-                      ),
-                      todayBuilder: (ctx, day, focusedDay) => _buildDayCell(
-                        ctx,
-                        day: day,
-                        isToday: true,
-                        isSelected: false,
-                        isActual:
-                            actualDates.containsKey(FloraDateUtils.toIsoDate(day)),
-                        isPredicted: predictedDates
-                            .contains(FloraDateUtils.toIsoDate(day)),
-                        isSpotting: spottingDates
-                            .containsKey(FloraDateUtils.toIsoDate(day)),
-                        hasIndicator: symptomDates
-                                .contains(FloraDateUtils.toIsoDate(day)) ||
-                            moodDates.contains(FloraDateUtils.toIsoDate(day)),
-                      ),
-                      selectedBuilder: (ctx, day, focusedDay) => _buildDayCell(
-                        ctx,
-                        day: day,
-                        isToday: FloraDateUtils.isSameDay(
-                          day,
-                          FloraDateUtils.today(),
-                        ),
-                        isSelected: true,
-                        isActual:
-                            actualDates.containsKey(FloraDateUtils.toIsoDate(day)),
-                        isPredicted: predictedDates
-                            .contains(FloraDateUtils.toIsoDate(day)),
-                        isSpotting: spottingDates
-                            .containsKey(FloraDateUtils.toIsoDate(day)),
-                        hasIndicator: symptomDates
-                                .contains(FloraDateUtils.toIsoDate(day)) ||
-                            moodDates.contains(FloraDateUtils.toIsoDate(day)),
-                      ),
+                      defaultBuilder: (ctx, day, focusedDay) {
+                        final iso = FloraDateUtils.toIsoDate(day);
+                        final rec = actualDates[iso] ?? spottingDates[iso];
+                        return _buildDayCell(
+                          ctx,
+                          day: day,
+                          isToday: false,
+                          isSelected: false,
+                          isOutside: false,
+                          isActual: actualDates.containsKey(iso),
+                          isPredicted: predictedDates.contains(iso),
+                          isSpotting: spottingDates.containsKey(iso),
+                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
+                          hasIndicator: symptomDates.contains(iso) ||
+                              moodDates.contains(iso),
+                        );
+                      },
+                      outsideBuilder: (ctx, day, focusedDay) {
+                        final iso = FloraDateUtils.toIsoDate(day);
+                        final rec = actualDates[iso] ?? spottingDates[iso];
+                        return _buildDayCell(
+                          ctx,
+                          day: day,
+                          isToday: false,
+                          isSelected: false,
+                          isOutside: true,
+                          isActual: actualDates.containsKey(iso),
+                          isPredicted: predictedDates.contains(iso),
+                          isSpotting: spottingDates.containsKey(iso),
+                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
+                          hasIndicator: symptomDates.contains(iso) ||
+                              moodDates.contains(iso),
+                        );
+                      },
+                      todayBuilder: (ctx, day, focusedDay) {
+                        final iso = FloraDateUtils.toIsoDate(day);
+                        final rec = actualDates[iso] ?? spottingDates[iso];
+                        return _buildDayCell(
+                          ctx,
+                          day: day,
+                          isToday: true,
+                          isSelected: false,
+                          isOutside: false,
+                          isActual: actualDates.containsKey(iso),
+                          isPredicted: predictedDates.contains(iso),
+                          isSpotting: spottingDates.containsKey(iso),
+                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
+                          hasIndicator: symptomDates.contains(iso) ||
+                              moodDates.contains(iso),
+                        );
+                      },
+                      selectedBuilder: (ctx, day, focusedDay) {
+                        final iso = FloraDateUtils.toIsoDate(day);
+                        final rec = actualDates[iso] ?? spottingDates[iso];
+                        return _buildDayCell(
+                          ctx,
+                          day: day,
+                          isToday: FloraDateUtils.isSameDay(
+                            day,
+                            FloraDateUtils.today(),
+                          ),
+                          isSelected: true,
+                          isOutside: false,
+                          isActual: actualDates.containsKey(iso),
+                          isPredicted: predictedDates.contains(iso),
+                          isSpotting: spottingDates.containsKey(iso),
+                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
+                          hasIndicator: symptomDates.contains(iso) ||
+                              moodDates.contains(iso),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -258,6 +300,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           '${FlowIntensity.fromKey(selectedActual.flowIntensity)?.label} flow'
                         else
                           'Tap a flow level below to record today\'s flow',
+                        if (BloodColor.fromKey(selectedActual.bloodColor) != null)
+                          'Colour: ${BloodColor.fromKey(selectedActual.bloodColor)!.label}',
                         if (selectedActual.notes != null) selectedActual.notes!,
                       ].join(' • '),
                     ),
@@ -269,6 +313,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           .deleteDailyRecord(selectedActual.id),
                     ),
                   ),
+                  if (BloodColor.fromKey(selectedActual.bloodColor) != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: BloodColorBadge(
+                        bloodColor: BloodColor.fromKey(selectedActual.bloodColor)!,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
@@ -282,19 +334,30 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         onSelected: (_) async {
                           await ref
                               .read(periodRepositoryProvider)
-                              .logIndividualDay(
-                                date: _selectedDay,
-                                bleedingStatus: BleedingStatus.actualBleeding,
+                              .updateDailyRecordDetails(
+                                recordId: selectedActual.id,
                                 flowIntensity: flow,
-                                notes: selectedActual.notes,
-                                updateExisting: true,
                               );
                         },
                       );
                     }).toList(),
                   ),
+                  const SizedBox(height: 12),
+                  BloodColorPickerSection(
+                    selectedColor: BloodColor.fromKey(selectedActual.bloodColor),
+                    compact: true,
+                    onChanged: (color) async {
+                      await ref
+                          .read(periodRepositoryProvider)
+                          .updateDailyRecordDetails(
+                            recordId: selectedActual.id,
+                            bloodColor: color,
+                            clearBloodColor: color == null,
+                          );
+                    },
+                  ),
                 ],
-                if (selectedSpotting != null)
+                if (selectedSpotting != null) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const CircleAvatar(
@@ -303,7 +366,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       child: Icon(Icons.grain_rounded, size: 18),
                     ),
                     title: const Text('Spotting'),
-                    subtitle: Text(selectedSpotting.notes ?? 'Tracked separately'),
+                    subtitle: Text(
+                      [
+                        if (BloodColor.fromKey(selectedSpotting.bloodColor) !=
+                            null)
+                          'Colour: ${BloodColor.fromKey(selectedSpotting.bloodColor)!.label}',
+                        selectedSpotting.notes ?? 'Tracked separately',
+                      ].join(' • '),
+                    ),
                     trailing: IconButton(
                       tooltip: 'Remove spotting',
                       icon: const Icon(Icons.delete_outline),
@@ -312,6 +382,29 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           .deleteDailyRecord(selectedSpotting.id),
                     ),
                   ),
+                  if (BloodColor.fromKey(selectedSpotting.bloodColor) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: BloodColorBadge(
+                        bloodColor:
+                            BloodColor.fromKey(selectedSpotting.bloodColor)!,
+                      ),
+                    ),
+                  BloodColorPickerSection(
+                    selectedColor:
+                        BloodColor.fromKey(selectedSpotting.bloodColor),
+                    compact: true,
+                    onChanged: (color) async {
+                      await ref
+                          .read(periodRepositoryProvider)
+                          .updateDailyRecordDetails(
+                            recordId: selectedSpotting.id,
+                            bloodColor: color,
+                            clearBloodColor: color == null,
+                          );
+                    },
+                  ),
+                ],
                 if (isSelectedPredicted && selectedActual == null)
                   const ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -409,66 +502,114 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     required DateTime day,
     required bool isToday,
     required bool isSelected,
+    required bool isOutside,
     required bool isActual,
     required bool isPredicted,
     required bool isSpotting,
     required bool hasIndicator,
+    BloodColor? bloodColor,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final baseText = isOutside
+        ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.42)
+        : Theme.of(context).colorScheme.onSurface;
+
     Color? fillColor;
-    Color textColor = Theme.of(context).colorScheme.onSurface;
+    Color textColor = baseText;
 
     if (isSelected) {
-      fillColor = FloraColors.deepViolet;
+      fillColor = isDark ? FloraColors.royalPurple : FloraColors.deepViolet;
       textColor = FloraColors.warmWhite;
     } else if (isActual) {
-      fillColor = FloraColors.deepViolet;
+      fillColor = FloraColors.deepViolet.withValues(alpha: isOutside ? 0.55 : 0.92);
       textColor = FloraColors.warmWhite;
     } else if (isSpotting) {
-      fillColor = FloraColors.softPink;
+      fillColor = FloraColors.softPink.withValues(alpha: isOutside ? 0.55 : 1.0);
       textColor = FloraColors.darkText;
     } else if (isPredicted) {
-      fillColor = FloraColors.lightLavender;
-      textColor = FloraColors.deepViolet;
+      fillColor = isDark
+          ? FloraColors.deepViolet.withValues(alpha: 0.38)
+          : FloraColors.lightLavender.withValues(alpha: isOutside ? 0.5 : 0.95);
+      textColor = isDark ? FloraColors.paleLilac : FloraColors.deepViolet;
+    } else if (isToday) {
+      fillColor = isDark
+          ? FloraColors.lavender.withValues(alpha: 0.14)
+          : FloraColors.deepViolet.withValues(alpha: 0.10);
+      textColor = isDark ? FloraColors.paleLilac : FloraColors.deepViolet;
     }
 
+    final showBottomDots = hasIndicator || bloodColor != null;
+    final dotColor = (isActual || isSelected)
+        ? FloraColors.warmWhite
+        : FloraColors.periwinkle;
+
     return Container(
-      margin: const EdgeInsets.all(4),
+      margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
       decoration: BoxDecoration(
         color: fillColor,
-        shape: BoxShape.circle,
-        border: isToday
+        borderRadius: BorderRadius.circular(13),
+        border: isToday && !isSelected
             ? Border.all(
-                color: isSelected
-                    ? FloraColors.warmWhite
-                    : FloraColors.royalPurple,
-                width: 2,
+                color: isDark
+                    ? FloraColors.lavender.withValues(alpha: 0.65)
+                    : FloraColors.royalPurple.withValues(alpha: 0.55),
+                width: 1.3,
               )
-            : null,
+            : (isSelected && isToday
+                ? Border.all(
+                    color: FloraColors.lavender.withValues(alpha: 0.85),
+                    width: 1.5,
+                  )
+                : null),
       ),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Text(
-            '${day.day}',
-            style: TextStyle(
-              color: textColor,
-              fontWeight: (isActual || isSelected || isToday)
-                  ? FontWeight.w700
-                  : FontWeight.w500,
+          Padding(
+            padding: EdgeInsets.only(bottom: showBottomDots ? 4 : 0),
+            child: Text(
+              '${day.day}',
+              style: TextStyle(
+                color: textColor,
+                fontSize: 13.5,
+                height: 1.0,
+                fontWeight: (isActual || isSelected || isToday)
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+              ),
             ),
           ),
-          if (hasIndicator)
+          if (showBottomDots)
             Positioned(
-              bottom: 5,
-              child: Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: (isActual || isSelected)
-                      ? FloraColors.warmWhite
-                      : FloraColors.periwinkle,
-                  shape: BoxShape.circle,
-                ),
+              bottom: 4,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (bloodColor != null)
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: FloraColors.bloodColorSwatch(bloodColor),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: FloraColors.warmWhite.withValues(alpha: 0.85),
+                          width: 0.7,
+                        ),
+                      ),
+                    ),
+                  if (bloodColor != null && hasIndicator)
+                    const SizedBox(width: 3),
+                  if (hasIndicator)
+                    Container(
+                      width: 4.5,
+                      height: 4.5,
+                      decoration: BoxDecoration(
+                        color: dotColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
               ),
             ),
         ],

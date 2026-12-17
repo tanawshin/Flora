@@ -104,7 +104,11 @@ class DashboardScreen extends ConsumerWidget {
                       Text(
                         FloraDateUtils.formatWeekdayHeader(today),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: FloraColors.secondaryText,
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? FloraColors.eveningSecondaryText
+                                  : FloraColors.darkText
+                                      .withValues(alpha: 0.76),
                             ),
                       ),
                     ],

@@ -39,6 +39,19 @@ class PeriodWithDays {
       )
       .length;
 
+  /// Active daily bleeding records ordered chronologically.
+  List<DailyBleedingRecord> get activeDaysSorted {
+    final active = days.where((d) => d.deletedAt == null).toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+    return active;
+  }
+
+  /// Recorded blood colours among active daily records (excluding unset days).
+  Set<BloodColor> get distinctBloodColors => activeDaysSorted
+      .map((d) => BloodColor.fromKey(d.bloodColor))
+      .whereType<BloodColor>()
+      .toSet();
+
   MenstrualRecordInput toPredictionInput() {
     return MenstrualRecordInput(
       id: period.id,

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_constants.dart';
+
 /// Flora brand colour palette.
 /// Purple is dominant, pink is used for subtle highlights, and blue is used sparingly.
 abstract final class FloraColors {
@@ -10,6 +12,7 @@ abstract final class FloraColors {
   static const Color lavender = Color(0xFFB69AD9);
   static const Color lightLavender = Color(0xFFDCCCF0);
   static const Color paleLilac = Color(0xFFF1EAF8);
+  static const Color warmLavender = Color(0xFFE3D1FF);
 
   // Pink shades
   static const Color dustyRose = Color(0xFFC982A8);
@@ -59,9 +62,23 @@ abstract final class FloraColors {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
-      warmWhite,
-      offWhite,
+      warmLavender,
+      Color(0xFFECDFFF),
       paleLilac,
     ],
   );
+
+  /// Representative visual swatch colour for each selectable [BloodColor].
+  static Color bloodColorSwatch(BloodColor color) {
+    return switch (color) {
+      BloodColor.brightRed => const Color(0xFFD32F2F),
+      BloodColor.darkRed => const Color(0xFF7B1622),
+      BloodColor.pink => const Color(0xFFF08CAE),
+      BloodColor.brown => const Color(0xFF8B5233),
+      BloodColor.darkBrown => const Color(0xFF4A281A),
+      BloodColor.orange => const Color(0xFFE86F28),
+      BloodColor.grey => const Color(0xFF8C8C94),
+      BloodColor.other || BloodColor.notSure => const Color(0xFFC5BDD0),
+    };
+  }
 }

@@ -110,6 +110,7 @@ class BackupPayload {
         'date': r.date,
         'flowIntensity': r.flowIntensity,
         'bleedingStatus': r.bleedingStatus,
+        'bloodColor': r.bloodColor,
         'notes': r.notes,
         'createdAt': r.createdAt.toUtc().toIso8601String(),
         'updatedAt': r.updatedAt.toUtc().toIso8601String(),

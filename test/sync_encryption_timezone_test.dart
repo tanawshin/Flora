@@ -1,7 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
+import 'package:flora/core/constants/app_constants.dart';
 import 'package:flora/core/errors/flora_exceptions.dart';
 import 'package:flora/core/security/encryption_service.dart';
 import 'package:flora/core/security/secure_storage_service.dart';
@@ -190,15 +194,23 @@ void main() {
       await periodA.logDateRange(
         startDate: DateTime(2026, 11, 1),
         endDate: DateTime(2026, 11, 5),
+        bloodColor: BloodColor.pink,
       );
       final plainJson = await serviceA.exportPlaintextJson();
       expect(plainJson, contains('"2026-11-01"'));
+      expect(plainJson, contains('"pink"'));
       expect(plainJson, isNot(contains('flora_enc_v1')));
 
       await serviceB.importHistoryJson(plainJson);
       final importedPeriods = await periodB.getAllPeriodsWithDays();
       expect(importedPeriods.length, 1);
       expect(importedPeriods.first.startDate, DateTime(2026, 11, 1));
+      final importedDays = await periodB.getAllActiveDailyRecords();
+      expect(importedDays.length, 5);
+      expect(
+        importedDays.every((d) => d.bloodColor == BloodColor.pink.storageKey),
+        isTrue,
+      );
     } finally {
       await dbA.close();
       await dbB.close();
@@ -231,5 +243,136 @@ void main() {
       await auth.getAndroidServerClientId(),
       '123-web.apps.googleusercontent.com',
     );
+  });
+
+  test('Database v1 -> v2 migration preserves existing records and adds bloodColor',
+      () async {
+    final tempDir = Directory.systemTemp.createTempSync('flora_mig_test_');
+    final dbFile = File('${tempDir.path}/flora_v1.sqlite');
+
+    // Create a schema v1 SQLite database WITHOUT blood_color column.
+    final rawDb = sqlite.sqlite3.open(dbFile.path);
+    rawDb.execute('''
+      CREATE TABLE user_profiles (
+        id TEXT NOT NULL PRIMARY KEY,
+        display_name TEXT,
+        email TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        preferred_cycle_length INTEGER,
+        preferred_bleeding_duration INTEGER,
+        onboarding_completed INTEGER NOT NULL DEFAULT 0,
+        theme_preference TEXT NOT NULL DEFAULT 'light'
+      );
+      CREATE TABLE menstrual_periods (
+        id TEXT NOT NULL PRIMARY KEY,
+        start_date TEXT NOT NULL,
+        end_date TEXT,
+        flow_intensity TEXT,
+        notes TEXT,
+        entry_method TEXT NOT NULL,
+        is_ongoing INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE TABLE daily_bleeding_records (
+        id TEXT NOT NULL PRIMARY KEY,
+        period_id TEXT,
+        date TEXT NOT NULL,
+        flow_intensity TEXT,
+        bleeding_status TEXT NOT NULL,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE TABLE daily_symptoms (
+        id TEXT NOT NULL PRIMARY KEY,
+        date TEXT NOT NULL,
+        symptom_type TEXT NOT NULL,
+        severity INTEGER NOT NULL DEFAULT 3,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE TABLE mood_records (
+        id TEXT NOT NULL PRIMARY KEY,
+        date TEXT NOT NULL,
+        mood TEXT NOT NULL,
+        intensity INTEGER NOT NULL DEFAULT 3,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE TABLE daily_notes (
+        id TEXT NOT NULL PRIMARY KEY,
+        date TEXT NOT NULL,
+        content TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE TABLE prediction_histories (
+        id TEXT NOT NULL PRIMARY KEY,
+        generated_at INTEGER NOT NULL,
+        predicted_next_period_date TEXT,
+        predicted_cycle_length INTEGER,
+        predicted_bleeding_duration INTEGER,
+        earliest_estimated_date TEXT,
+        latest_estimated_date TEXT,
+        variability TEXT NOT NULL,
+        confidence_level TEXT NOT NULL,
+        algorithm_version TEXT NOT NULL,
+        valid_cycle_count INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE TABLE sync_metadata (
+        id TEXT NOT NULL PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        last_successful_sync INTEGER,
+        remote_file_id TEXT,
+        remote_revision TEXT,
+        local_revision INTEGER NOT NULL DEFAULT 0,
+        sync_status TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      PRAGMA user_version = 1;
+    ''');
+    final nowEpoch = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
+    rawDb.execute(
+      "INSERT INTO menstrual_periods VALUES ('p1', '2026-07-01', '2026-07-03', 'medium', 'Existing v1 note', 'dateRange', 0, $nowEpoch, $nowEpoch, NULL);",
+    );
+    rawDb.execute(
+      "INSERT INTO daily_bleeding_records VALUES ('d1', 'p1', '2026-07-01', 'medium', 'actualBleeding', NULL, $nowEpoch, $nowEpoch, NULL);",
+    );
+    rawDb.close();
+
+    final upgradedDb = AppDatabase(NativeDatabase(dbFile));
+    try {
+      final periodRepo = PeriodRepository(
+        upgradedDb,
+        ProfileRepository(upgradedDb),
+        PredictionRepository(upgradedDb),
+      );
+      final existing = await periodRepo.getAllActiveDailyRecords();
+      expect(existing.length, 1);
+      expect(existing.first.date, '2026-07-01');
+      expect(existing.first.bloodColor, isNull);
+
+      await periodRepo.logIndividualDay(
+        date: DateTime(2026, 7, 4),
+        bloodColor: BloodColor.darkRed,
+      );
+      final updated = await periodRepo.getAllActiveDailyRecords();
+      expect(updated.length, 2);
+      expect(updated.last.bloodColor, BloodColor.darkRed.storageKey);
+    } finally {
+      await upgradedDb.close();
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    }
   });
 }

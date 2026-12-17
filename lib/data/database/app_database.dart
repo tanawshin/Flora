@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,10 +57,16 @@ class AppDatabase extends _$AppDatabase {
           );
         },
         onUpgrade: (Migrator m, int from, int to) async {
-          // Future non-destructive migrations go here. Never silently drop user tables.
+          // Non-destructive migrations only. Never silently drop user tables.
           try {
             if (from < 1) {
               await m.createAll();
+            }
+            if (from < 2) {
+              await m.addColumn(
+                dailyBleedingRecords,
+                dailyBleedingRecords.bloodColor,
+              );
             }
           } catch (e) {
             throw SyncException('Database migration failed (v$from -> v$to): $e');

@@ -2,8 +2,8 @@
 abstract final class AppConstants {
   static const String appName = 'Flora';
   static const String tagline = 'Grow with your rhythm.';
-  static const String appVersion = '1.0.0';
-  static const int backupSchemaVersion = 1;
+  static const String appVersion = '1.4.0';
+  static const int backupSchemaVersion = 2;
   static const String predictionAlgorithmVersion = 'wma-v1.0';
 
   // Google Drive synchronization constants
@@ -78,6 +78,65 @@ enum FlowIntensity {
     return null;
   }
 }
+
+enum BloodColor {
+  brightRed('brightRed', 'Bright Red', 'Fresh-looking red'),
+  darkRed('darkRed', 'Dark Red', 'Deep or darker red'),
+  pink('pink', 'Pink', 'Light pink or diluted-looking blood'),
+  brown('brown', 'Brown', 'Brown or rust-coloured blood'),
+  darkBrown('darkBrown', 'Dark Brown', 'Very dark brown'),
+  orange('orange', 'Orange', 'Orange or orange-tinted blood'),
+  grey('grey', 'Grey', 'Greyish discharge'),
+  other(
+    'other',
+    'Other / Not Sure',
+    'For colours that do not fit the options or when uncertain',
+  ),
+  notSure(
+    'notSure',
+    'Other / Not Sure',
+    'For colours that do not fit the options or when uncertain',
+  );
+
+  const BloodColor(this.storageKey, this.label, this.description);
+  final String storageKey;
+  final String label;
+  final String description;
+
+  /// The 8 user-facing blood colour options in display order.
+  static const List<BloodColor> selectableOptions = [
+    brightRed,
+    darkRed,
+    pink,
+    brown,
+    darkBrown,
+    orange,
+    grey,
+    other,
+  ];
+
+  /// Treats `other` and `notSure` as matching the "Other / Not Sure" option.
+  bool matchesOption(BloodColor option) {
+    if (this == option) return true;
+    return (this == BloodColor.other || this == BloodColor.notSure) &&
+        (option == BloodColor.other || option == BloodColor.notSure);
+  }
+
+  static BloodColor? fromKey(String? key) {
+    if (key == null) return null;
+    for (final value in BloodColor.values) {
+      if (value.storageKey == key) return value;
+    }
+    return null;
+  }
+}
+
+const String bloodColorHealthNote =
+    'Menstrual blood can vary in colour throughout a period. Colour alone '
+    'cannot determine whether something is medically wrong. If you experience '
+    'unusual discharge, persistent changes, a strong unpleasant odour, severe '
+    'pain, unusually heavy bleeding, or other concerning symptoms, consider '
+    'speaking with a qualified healthcare professional.';
 
 enum SymptomType {
   cramps('cramps', 'Cramps'),

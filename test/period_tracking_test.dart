@@ -238,4 +238,134 @@ void main() {
     expect(daily.first.periodId, isNull);
     expect(daily.first.bleedingStatus, BleedingStatus.spotting.storageKey);
   });
+
+  test('Blood Colour: saving all enum options, null/optional, and per-day independence',
+      () async {
+    for (var i = 0; i < BloodColor.values.length; i++) {
+      await periodRepo.logIndividualDay(
+        date: DateTime(2026, 5, i + 1),
+        bloodColor: BloodColor.values[i],
+        keepSeparateOnGap: true,
+      );
+    }
+    // Optional record saved without colour
+    await periodRepo.logIndividualDay(
+      date: DateTime(2026, 5, 20),
+      flowIntensity: FlowIntensity.light,
+    );
+
+    final daily = await periodRepo.getAllActiveDailyRecords();
+    expect(daily.length, BloodColor.values.length + 1);
+    for (var i = 0; i < BloodColor.values.length; i++) {
+      expect(daily[i].bloodColor, BloodColor.values[i].storageKey);
+    }
+    expect(daily.last.bloodColor, isNull);
+  });
+
+  test('Blood Colour: Date range default, individual override, retain on flow edit, remove & delete',
+      () async {
+    final periodId = await periodRepo.logDateRange(
+      startDate: DateTime(2026, 8, 1),
+      endDate: DateTime(2026, 8, 4),
+      bloodColor: BloodColor.brightRed,
+      notes: 'Initial note',
+    );
+
+    var days = await periodRepo.getAllActiveDailyRecords();
+    expect(days.length, 4);
+    expect(
+      days.every((d) => d.bloodColor == BloodColor.brightRed.storageKey),
+      isTrue,
+    );
+
+    // Override individual day 2 colour cleanly without affecting other days.
+    final day2 = days[1];
+    await periodRepo.updateDailyRecordDetails(
+      recordId: day2.id,
+      bloodColor: BloodColor.darkBrown,
+    );
+    // Edit flow on day 2 — colour & notes must be retained.
+    await periodRepo.updateDailyRecordDetails(
+      recordId: day2.id,
+      flowIntensity: FlowIntensity.heavy,
+    );
+
+    days = await periodRepo.getAllActiveDailyRecords();
+    expect(days[0].bloodColor, BloodColor.brightRed.storageKey);
+    expect(days[1].bloodColor, BloodColor.darkBrown.storageKey);
+    expect(days[1].flowIntensity, FlowIntensity.heavy.storageKey);
+    expect(days[2].bloodColor, BloodColor.brightRed.storageKey);
+    expect(days[3].bloodColor, BloodColor.brightRed.storageKey);
+
+    // Removing colour on day 3 leaves flow & other days untouched.
+    await periodRepo.updateDailyRecordDetails(
+      recordId: days[2].id,
+      clearBloodColor: true,
+    );
+    days = await periodRepo.getAllActiveDailyRecords();
+    expect(days[2].bloodColor, isNull);
+    expect(days[1].bloodColor, BloodColor.darkBrown.storageKey);
+
+    // Editing range without overwriting customized days fills only unset day 3.
+    await periodRepo.updatePeriod(
+      periodId: periodId,
+      startDate: DateTime(2026, 8, 1),
+      endDate: DateTime(2026, 8, 4),
+      defaultBloodColor: BloodColor.brown,
+      updateBloodColors: true,
+      overwriteExistingBloodColors: false,
+    );
+    days = await periodRepo.getAllActiveDailyRecords();
+    expect(days[0].bloodColor, BloodColor.brightRed.storageKey);
+    expect(days[1].bloodColor, BloodColor.darkBrown.storageKey);
+    expect(days[2].bloodColor, BloodColor.brown.storageKey);
+    expect(days[3].bloodColor, BloodColor.brightRed.storageKey);
+
+    // Deleting day 2 removes its record & colour cleanly.
+    await periodRepo.deleteDailyRecord(days[1].id);
+    days = await periodRepo.getAllActiveDailyRecords();
+    expect(days.any((d) => d.date == '2026-08-02'), isFalse);
+  });
+
+  test('Blood Colour: never alters period predictions', () async {
+    final dbNoColor = AppDatabase.inMemory();
+    final predRepoNoColor = PredictionRepository(dbNoColor);
+    final periodRepoNoColor = PeriodRepository(
+      dbNoColor,
+      ProfileRepository(dbNoColor),
+      predRepoNoColor,
+    );
+
+    try {
+      final starts = [
+        DateTime(2026, 1, 1),
+        DateTime(2026, 1, 30),
+        DateTime(2026, 2, 28),
+      ];
+      for (var i = 0; i < starts.length; i++) {
+        await periodRepo.logDateRange(
+          startDate: starts[i],
+          endDate: DateTime(starts[i].year, starts[i].month, starts[i].day + 4),
+          bloodColor: BloodColor.orange,
+        );
+        await periodRepoNoColor.logDateRange(
+          startDate: starts[i],
+          endDate: DateTime(starts[i].year, starts[i].month, starts[i].day + 4),
+        );
+      }
+
+      final predWithColor = await predictionRepo.recalculateAndSave();
+      final predWithoutColor = await predRepoNoColor.recalculateAndSave();
+      expect(
+        predWithColor.predictedNextPeriodDate,
+        predWithoutColor.predictedNextPeriodDate,
+      );
+      expect(
+        predWithColor.predictedCycleLength,
+        predWithoutColor.predictedCycleLength,
+      );
+    } finally {
+      await dbNoColor.close();
+    }
+  });
 }

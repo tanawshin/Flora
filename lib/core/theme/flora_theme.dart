@@ -89,7 +89,7 @@ abstract final class FloraTheme {
       onTertiaryContainer: FloraColors.darkText,
       error: Color(0xFFB33A5B),
       onError: FloraColors.warmWhite,
-      surface: FloraColors.warmWhite,
+      surface: FloraColors.paleLilac,
       onSurface: FloraColors.darkText,
       surfaceContainerLowest: FloraColors.warmWhite,
       surfaceContainerLow: FloraColors.offWhite,
@@ -104,7 +104,7 @@ abstract final class FloraTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: FloraColors.offWhite,
+      scaffoldBackgroundColor: FloraColors.warmLavender,
     );
 
     return base.copyWith(
@@ -128,6 +128,12 @@ abstract final class FloraTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
           side: const BorderSide(color: FloraColors.lightLavender, width: 1),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: FloraColors.offWhite,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -217,17 +223,19 @@ abstract final class FloraTheme {
           );
         }),
       ),
-      navigationRailTheme: const NavigationRailThemeData(
-        backgroundColor: FloraColors.warmWhite,
-        indicatorColor: FloraColors.lightLavender,
-        selectedIconTheme: IconThemeData(color: FloraColors.deepViolet),
-        unselectedIconTheme: IconThemeData(color: FloraColors.secondaryText),
-        selectedLabelTextStyle: TextStyle(
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: FloraColors.warmLavender,
+        indicatorColor: FloraColors.warmWhite,
+        selectedIconTheme: const IconThemeData(color: FloraColors.deepViolet),
+        unselectedIconTheme: IconThemeData(
+          color: FloraColors.darkText.withValues(alpha: 0.72),
+        ),
+        selectedLabelTextStyle: const TextStyle(
           color: FloraColors.deepViolet,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelTextStyle: TextStyle(
-          color: FloraColors.secondaryText,
+          color: FloraColors.darkText.withValues(alpha: 0.72),
           fontWeight: FontWeight.w500,
         ),
       ),

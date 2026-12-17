@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/models/cycle_summary.dart';
@@ -11,6 +12,7 @@ import '../../data/models/period_with_days.dart';
 import '../../prediction/cycle_calculator.dart';
 import '../../prediction/prediction_models.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../shared/widgets/blood_color_picker.dart';
 import '../../shared/widgets/flora_card.dart';
 
 class CycleInsightsScreen extends ConsumerStatefulWidget {
@@ -26,6 +28,7 @@ class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
 
   bool _cycleHistoryExpanded = false;
   bool _periodEntriesExpanded = false;
+  String? _selectedColorPeriodId;
   final ScrollController _cycleChartScrollController = ScrollController();
 
   @override
@@ -125,33 +128,64 @@ class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
           ],
 
           // Summary metrics grid
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _MetricCard(
-                label: 'Average Cycle',
-                value: avgCycle,
-                icon: Icons.loop_rounded,
-              ),
-              _MetricCard(
-                label: 'Average Bleeding',
-                value: avgBleed,
-                icon: Icons.water_drop_outlined,
-              ),
-              _MetricCard(
-                label: 'Shortest Cycle',
-                value: shortest,
-                icon: Icons.arrow_downward_rounded,
-              ),
-              _MetricCard(
-                label: 'Longest Cycle',
-                value: longest,
-                icon: Icons.arrow_upward_rounded,
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final metrics = [
+                _MetricCard(
+                  label: 'Average Cycle',
+                  value: avgCycle,
+                  icon: Icons.loop_rounded,
+                ),
+                _MetricCard(
+                  label: 'Average Bleeding',
+                  value: avgBleed,
+                  icon: Icons.water_drop_outlined,
+                ),
+                _MetricCard(
+                  label: 'Shortest Cycle',
+                  value: shortest,
+                  icon: Icons.arrow_downward_rounded,
+                ),
+                _MetricCard(
+                  label: 'Longest Cycle',
+                  value: longest,
+                  icon: Icons.arrow_upward_rounded,
+                ),
+              ];
+
+              if (constraints.maxWidth >= 680) {
+                return Row(
+                  children: [
+                    for (var i = 0; i < metrics.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 12),
+                      Expanded(child: metrics[i]),
+                    ],
+                  ],
+                );
+              }
+
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: metrics[0]),
+                      const SizedBox(width: 10),
+                      Expanded(child: metrics[1]),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: metrics[2]),
+                      const SizedBox(width: 10),
+                      Expanded(child: metrics[3]),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           FloraCard(
             child: Column(
@@ -275,6 +309,10 @@ class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
           ),
           const SizedBox(height: 16),
 
+          // Blood Colour History
+          _buildBloodColorHistoryCard(context, periods),
+          const SizedBox(height: 16),
+
           // Unified Period History (Method A & Method B)
           FloraCard(
             child: Column(
@@ -313,8 +351,11 @@ class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
                           : periods.take(_initialVisiblePeriods))
                       .map((p) {
                     final dur = p.completedBleedingDurationDays;
+                    final recordedColors = p.distinctBloodColors.toList();
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
+                      onTap: () =>
+                          setState(() => _selectedColorPeriodId = p.period.id),
                       leading: const Icon(
                         Icons.local_florist_outlined,
                         color: FloraColors.deepViolet,
@@ -325,11 +366,202 @@ class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
                       subtitle: Text(
                         '${dur != null ? '$dur days' : 'Ongoing'} • Entered via ${p.entryMethod.label}',
                       ),
+                      trailing: recordedColors.isEmpty
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: recordedColors
+                                  .take(4)
+                                  .map(
+                                    (c) => Padding(
+                                      padding: const EdgeInsets.only(left: 4),
+                                      child: BloodColorSwatch(
+                                        bloodColor: c,
+                                        size: 12,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
                     );
                   }),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBloodColorHistoryCard(
+    BuildContext context,
+    List<PeriodWithDays> periods,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    PeriodWithDays? selected;
+    if (periods.isNotEmpty) {
+      selected = periods
+              .where((p) => p.period.id == _selectedColorPeriodId)
+              .firstOrNull ??
+          periods
+              .where((p) => p.distinctBloodColors.isNotEmpty)
+              .firstOrNull ??
+          periods.first;
+    }
+
+    final days = selected?.activeDaysSorted ?? const [];
+    final colorCounts = <BloodColor, int>{};
+    for (final day in days) {
+      final c = BloodColor.fromKey(day.bloodColor);
+      if (c != null) {
+        colorCounts[c] = (colorCounts[c] ?? 0) + 1;
+      }
+    }
+    final recordedDayTotal = colorCounts.values.fold<int>(0, (a, b) => a + b);
+
+    return FloraCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Blood Colour History',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Blood colour information',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.info_outline_rounded,
+                  size: 20,
+                  color: isDark ? FloraColors.lavender : FloraColors.royalPurple,
+                ),
+                onPressed: () => showBloodColorInfoDialog(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Observations across logged bleeding days (does not diagnose conditions or alter predictions).',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          if (selected == null)
+            Text(
+              'Log a period to review recorded blood colours across your cycle days.',
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else ...[
+            if (periods.length > 1) ...[
+              DropdownButtonFormField<String>(
+                initialValue: selected.period.id,
+                isExpanded: true,
+                dropdownColor:
+                    isDark ? FloraColors.eveningCard : FloraColors.warmWhite,
+                decoration: const InputDecoration(
+                  labelText: 'Select Period',
+                ),
+                items: periods
+                    .map(
+                      (p) => DropdownMenuItem<String>(
+                        value: p.period.id,
+                        child: Text(
+                          FloraDateUtils.formatRange(p.startDate, p.endDate),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedColorPeriodId = value);
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (recordedDayTotal == 0)
+              Text(
+                'No blood colours recorded for this period yet.',
+                style: Theme.of(context).textTheme.bodySmall,
+              )
+            else ...[
+              Text(
+                '$recordedDayTotal recorded ${recordedDayTotal == 1 ? 'day' : 'days'} in ${FloraDateUtils.formatRange(selected.startDate, selected.endDate)}',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: colorCounts.entries.map((entry) {
+                  return Chip(
+                    avatar: BloodColorSwatch(bloodColor: entry.key, size: 14),
+                    label: Text('${entry.key.label} (${entry.value})'),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Daily Colour Timeline',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 6),
+              ...days.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final rec = entry.value;
+                final c = BloodColor.fromKey(rec.bloodColor);
+                final flow = FlowIntensity.fromKey(rec.flowIntensity);
+                final date = FloraDateUtils.parseIsoDate(rec.date);
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          'Day ${idx + 1} (${FloraDateUtils.formatShort(date)})',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      if (c != null) ...[
+                        BloodColorSwatch(bloodColor: c, size: 14),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            flow != null
+                                ? '${c.label} • ${flow.label} flow'
+                                : c.label,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ] else ...[
+                        Icon(
+                          Icons.remove_circle_outline_rounded,
+                          size: 14,
+                          color: isDark
+                              ? FloraColors.eveningSecondaryText
+                              : FloraColors.secondaryText,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            flow != null
+                                ? 'Not recorded • ${flow.label} flow'
+                                : 'Not recorded',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ],
         ],
       ),
     );
@@ -534,25 +766,25 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 175,
-      child: FloraCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: FloraColors.deepViolet, size: 22),
-            const SizedBox(height: 10),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: FloraColors.deepViolet,
-                  ),
-            ),
-            const SizedBox(height: 2),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? FloraColors.lavender : FloraColors.deepViolet;
+
+    return FloraCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: accent, size: 20),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: accent,
+                ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
       ),
     );
   }
