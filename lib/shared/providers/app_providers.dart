@@ -6,6 +6,7 @@ import '../../core/security/secure_storage_service.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/period_with_days.dart';
 import '../../data/repositories/period_repository.dart';
+import '../../data/repositories/pmos_repository.dart';
 import '../../data/repositories/prediction_repository.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/sync_repository.dart';
@@ -14,6 +15,7 @@ import '../../data/services/auth_service.dart';
 import '../../data/services/demo_data_service.dart';
 import '../../data/services/drive_sync_service.dart';
 import '../../data/services/notification_service.dart';
+import '../../pmos/pmos_models.dart';
 import '../../prediction/prediction_models.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -67,6 +69,10 @@ final syncRepositoryProvider = Provider<SyncRepository>((ref) {
     ref.watch(profileRepositoryProvider),
     ref.watch(predictionRepositoryProvider),
   );
+});
+
+final pmosRepositoryProvider = Provider<PmosRepository>((ref) {
+  return PmosRepository(ref.watch(appDatabaseProvider));
 });
 
 final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
@@ -138,4 +144,28 @@ final googleAccountProvider = FutureProvider<GoogleAccountInfo?>((ref) async {
 final themePreferenceProvider = Provider<ThemePreference>((ref) {
   final profile = ref.watch(userProfileStreamProvider).asData?.value;
   return ThemePreference.fromKey(profile?.themePreference);
+});
+
+// Live PMOS Screening, Clinical Information & Research Consent streams
+final pmosScreeningsStreamProvider = StreamProvider<List<PmosScreening>>((ref) {
+  return ref.watch(pmosRepositoryProvider).watchAllScreenings();
+});
+
+final inProgressPmosScreeningProvider = StreamProvider<PmosScreening?>((ref) {
+  return ref.watch(pmosRepositoryProvider).watchInProgressScreening();
+});
+
+final completedPmosScreeningsProvider =
+    StreamProvider<List<PmosScreening>>((ref) {
+  return ref.watch(pmosRepositoryProvider).watchCompletedScreenings();
+});
+
+final clinicalRecordsStreamProvider =
+    StreamProvider<List<ClinicalRecord>>((ref) {
+  return ref.watch(pmosRepositoryProvider).watchClinicalRecords();
+});
+
+final researchConsentStreamProvider =
+    StreamProvider<ResearchConsentState>((ref) {
+  return ref.watch(pmosRepositoryProvider).watchResearchConsent();
 });

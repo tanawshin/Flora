@@ -57,6 +57,9 @@ class SyncRepository {
     final moods = await _db.select(_db.moodRecords).get();
     final notes = await _db.select(_db.dailyNotes).get();
     final predictions = await _db.select(_db.predictionHistories).get();
+    final pmosScreenings = await _db.select(_db.pmosScreenings).get();
+    final clinicalRecords = await _db.select(_db.clinicalRecords).get();
+    final researchConsents = await _db.select(_db.researchConsentRecords).get();
 
     final primaryProfile = profiles.isNotEmpty ? profiles.first : null;
     final userId = primaryProfile?.email ?? primaryProfile?.id ?? 'local_user';
@@ -76,6 +79,12 @@ class SyncRepository {
       notes: notes.map(BackupPayload.noteToMap).toList(),
       predictionHistories:
           predictions.map(BackupPayload.predictionToMap).toList(),
+      pmosScreenings:
+          pmosScreenings.map(BackupPayload.pmosScreeningToMap).toList(),
+      clinicalRecords:
+          clinicalRecords.map(BackupPayload.clinicalRecordToMap).toList(),
+      researchConsentRecords:
+          researchConsents.map(BackupPayload.researchConsentToMap).toList(),
     );
   }
 
@@ -346,6 +355,129 @@ class SyncRepository {
                   confidenceLevel: raw['confidenceLevel'] as String,
                   algorithmVersion: raw['algorithmVersion'] as String,
                   validCycleCount: Value(raw['validCycleCount'] as int? ?? 0),
+                ),
+              );
+        }
+      }
+
+      // 8. Merge PmosScreenings by UUID.
+      for (final raw in remote.pmosScreenings) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.pmosScreenings)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db.into(_db.pmosScreenings).insertOnConflictUpdate(
+                PmosScreeningsCompanion(
+                  id: Value(id),
+                  status: Value(raw['status'] as String),
+                  answersJson: Value(raw['answersJson'] as String? ?? '{}'),
+                  resultCategory: Value(raw['resultCategory'] as String?),
+                  resultSummaryJson: Value(raw['resultSummaryJson'] as String?),
+                  startedAt: Value(
+                    DateTime.parse(raw['startedAt'] as String).toUtc(),
+                  ),
+                  completedAt: Value(
+                    raw['completedAt'] != null
+                        ? DateTime.parse(raw['completedAt'] as String).toUtc()
+                        : null,
+                  ),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 9. Merge ClinicalRecords by UUID.
+      for (final raw in remote.clinicalRecords) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.clinicalRecords)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db.into(_db.clinicalRecords).insertOnConflictUpdate(
+                ClinicalRecordsCompanion(
+                  id: Value(id),
+                  priorPmosDiagnosis:
+                      Value(raw['priorPmosDiagnosis'] as String?),
+                  diagnosisTerminology:
+                      Value(raw['diagnosisTerminology'] as String?),
+                  diagnosisDate: Value(raw['diagnosisDate'] as String?),
+                  doctorAssessment: Value(raw['doctorAssessment'] as String?),
+                  ultrasoundFindings:
+                      Value(raw['ultrasoundFindings'] as String?),
+                  hormonalTestResults:
+                      Value(raw['hormonalTestResults'] as String?),
+                  metabolicTestResults:
+                      Value(raw['metabolicTestResults'] as String?),
+                  medicationHistory:
+                      Value(raw['medicationHistory'] as String?),
+                  otherMedicalHistory:
+                      Value(raw['otherMedicalHistory'] as String?),
+                  sourceType: Value(
+                    raw['sourceType'] as String? ?? 'userEntered',
+                  ),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 10. Merge ResearchConsentRecords (newest explicit consent/withdrawal wins).
+      for (final raw in remote.researchConsentRecords) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final local = await (_db.select(_db.researchConsentRecords)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null || remoteUpdated.isAfter(local.updatedAt.toUtc())) {
+          await _db.into(_db.researchConsentRecords).insertOnConflictUpdate(
+                ResearchConsentRecordsCompanion(
+                  id: Value(id),
+                  isConsented: Value(raw['isConsented'] as bool? ?? false),
+                  scope: Value(raw['scope'] as String? ?? 'futureOnly'),
+                  consentVersion: Value(
+                    raw['consentVersion'] as String? ??
+                        AppConstants.researchConsentVersion,
+                  ),
+                  grantedAt: Value(
+                    raw['grantedAt'] != null
+                        ? DateTime.parse(raw['grantedAt'] as String).toUtc()
+                        : null,
+                  ),
+                  withdrawnAt: Value(
+                    raw['withdrawnAt'] != null
+                        ? DateTime.parse(raw['withdrawnAt'] as String).toUtc()
+                        : null,
+                  ),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
                 ),
               );
         }

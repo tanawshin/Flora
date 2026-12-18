@@ -136,6 +136,39 @@ abstract final class FloraTheme {
           borderRadius: BorderRadius.circular(24),
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return FloraColors.secondaryText.withValues(alpha: 0.45);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return Colors.white;
+          }
+          return const Color(0xFF5D4D70);
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return FloraColors.lightGrey;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return FloraColors.deepViolet;
+          }
+          return const Color(0xFFD5CAE4);
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return FloraColors.secondaryText.withValues(alpha: 0.35);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return FloraColors.deepViolet;
+          }
+          return const Color(0xFF7B6B8E);
+        }),
+        trackOutlineWidth: const WidgetStatePropertyAll<double>(1.8),
+        overlayColor: WidgetStatePropertyAll(
+          FloraColors.orchidPurple.withValues(alpha: 0.16),
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: FloraColors.deepViolet,
@@ -354,6 +387,60 @@ abstract final class FloraTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
           side: const BorderSide(color: FloraColors.eveningBorder, width: 1),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: FloraColors.eveningCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return FloraColors.eveningSecondaryText.withValues(alpha: 0.45);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return Colors.white;
+          }
+          return FloraColors.paleLilac;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return FloraColors.eveningSurface;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return FloraColors.royalPurple;
+          }
+          return const Color(0xFF473A5B);
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return FloraColors.eveningBorder;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return FloraColors.lavender;
+          }
+          return FloraColors.eveningSecondaryText;
+        }),
+        trackOutlineWidth: const WidgetStatePropertyAll<double>(1.8),
+        overlayColor: WidgetStatePropertyAll(
+          FloraColors.lavender.withValues(alpha: 0.18),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: FloraColors.paleLilac,
+          side: const BorderSide(color: FloraColors.lavender, width: 1.2),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: FloraColors.lavender,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

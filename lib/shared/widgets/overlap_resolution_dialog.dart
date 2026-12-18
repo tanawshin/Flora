@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
+import 'flora_dialogs.dart';
 
 enum OverlapUserChoice { merge, editExisting, cancel }
 
@@ -16,24 +16,27 @@ Future<OverlapUserChoice> showOverlapResolutionDialog(
 }) async {
   final result = await showDialog<OverlapUserChoice>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Overlapping Period Found'),
+    builder: (ctx) => FloraDialog(
+      title: 'Overlapping Period Found',
       content: Text(
         'Your entry (${FloraDateUtils.formatRange(proposedStart, proposedEnd)}) overlaps with $overlapCount existing period record(s).\n\nWould you like to merge them into one continuous period, edit the existing record, or cancel?',
       ),
       actions: [
-        TextButton(
+        FloraDialogAction(
+          label: 'Cancel',
+          style: FloraDialogActionStyle.text,
           onPressed: () => Navigator.of(ctx).pop(OverlapUserChoice.cancel),
-          child: const Text('Cancel'),
         ),
-        OutlinedButton(
+        FloraDialogAction(
+          label: 'Edit Existing',
+          style: FloraDialogActionStyle.secondary,
           onPressed: () =>
               Navigator.of(ctx).pop(OverlapUserChoice.editExisting),
-          child: const Text('Edit Existing'),
         ),
-        FilledButton(
+        FloraDialogAction(
+          label: 'Merge Periods',
+          style: FloraDialogActionStyle.primary,
           onPressed: () => Navigator.of(ctx).pop(OverlapUserChoice.merge),
-          child: const Text('Merge Periods'),
         ),
       ],
     ),
@@ -49,19 +52,21 @@ Future<bool> showDuplicateDayDialog(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Date Already Logged'),
+    builder: (ctx) => FloraDialog(
+      title: 'Date Already Logged',
       content: Text(
         '${FloraDateUtils.formatMedium(date)} is already recorded in your menstrual history. Would you like to update that day\'s flow or notes instead of creating a duplicate?',
       ),
       actions: [
-        TextButton(
+        FloraDialogAction(
+          label: 'Cancel',
+          style: FloraDialogActionStyle.text,
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
         ),
-        FilledButton(
+        FloraDialogAction(
+          label: 'Edit Existing Day',
+          style: FloraDialogActionStyle.primary,
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Edit Existing Day'),
         ),
       ],
     ),
@@ -78,27 +83,27 @@ Future<GapUserChoice> showGapConfirmationDialog(
 }) async {
   final result = await showDialog<GapUserChoice>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Gap Between Bleeding Days'),
+    builder: (ctx) => FloraDialog(
+      title: 'Gap Between Bleeding Days',
       content: Text(
         '${FloraDateUtils.formatMedium(date)} is $gapDays day(s) after a recent bleeding record.\n\nFlora does not fill unlogged days automatically. Keep it as a separate entry, or confirm it as one continuous range?',
       ),
       actions: [
-        TextButton(
+        FloraDialogAction(
+          label: 'Cancel',
+          style: FloraDialogActionStyle.text,
           onPressed: () => Navigator.of(ctx).pop(GapUserChoice.cancel),
-          child: const Text('Cancel'),
         ),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: FloraColors.deepViolet,
-          ),
+        FloraDialogAction(
+          label: 'Keep Separate',
+          style: FloraDialogActionStyle.secondary,
           onPressed: () => Navigator.of(ctx).pop(GapUserChoice.keepSeparate),
-          child: const Text('Keep Separate'),
         ),
-        FilledButton(
+        FloraDialogAction(
+          label: 'Confirm Continuous Range',
+          style: FloraDialogActionStyle.primary,
           onPressed: () =>
               Navigator.of(ctx).pop(GapUserChoice.confirmContinuous),
-          child: const Text('Confirm Continuous Range'),
         ),
       ],
     ),

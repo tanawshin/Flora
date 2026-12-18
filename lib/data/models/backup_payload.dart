@@ -18,6 +18,9 @@ class BackupPayload {
     required this.moods,
     required this.notes,
     required this.predictionHistories,
+    this.pmosScreenings = const [],
+    this.clinicalRecords = const [],
+    this.researchConsentRecords = const [],
   });
 
   final int schemaVersion;
@@ -32,6 +35,9 @@ class BackupPayload {
   final List<Map<String, dynamic>> moods;
   final List<Map<String, dynamic>> notes;
   final List<Map<String, dynamic>> predictionHistories;
+  final List<Map<String, dynamic>> pmosScreenings;
+  final List<Map<String, dynamic>> clinicalRecords;
+  final List<Map<String, dynamic>> researchConsentRecords;
 
   Map<String, dynamic> toJson() => {
         'schemaVersion': schemaVersion,
@@ -46,6 +52,9 @@ class BackupPayload {
         'moods': moods,
         'notes': notes,
         'predictionHistories': predictionHistories,
+        'pmosScreenings': pmosScreenings,
+        'clinicalRecords': clinicalRecords,
+        'researchConsentRecords': researchConsentRecords,
       };
 
   String toJsonString() => jsonEncode(toJson());
@@ -76,6 +85,9 @@ class BackupPayload {
       moods: decodeList('moods'),
       notes: decodeList('notes'),
       predictionHistories: decodeList('predictionHistories'),
+      pmosScreenings: decodeList('pmosScreenings'),
+      clinicalRecords: decodeList('clinicalRecords'),
+      researchConsentRecords: decodeList('researchConsentRecords'),
     );
   }
 
@@ -160,5 +172,46 @@ class BackupPayload {
         'confidenceLevel': h.confidenceLevel,
         'algorithmVersion': h.algorithmVersion,
         'validCycleCount': h.validCycleCount,
+      };
+
+  static Map<String, dynamic> pmosScreeningToMap(PmosScreening s) => {
+        'id': s.id,
+        'status': s.status,
+        'answersJson': s.answersJson,
+        'resultCategory': s.resultCategory,
+        'resultSummaryJson': s.resultSummaryJson,
+        'startedAt': s.startedAt.toUtc().toIso8601String(),
+        'completedAt': s.completedAt?.toUtc().toIso8601String(),
+        'createdAt': s.createdAt.toUtc().toIso8601String(),
+        'updatedAt': s.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': s.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> clinicalRecordToMap(ClinicalRecord c) => {
+        'id': c.id,
+        'priorPmosDiagnosis': c.priorPmosDiagnosis,
+        'diagnosisTerminology': c.diagnosisTerminology,
+        'diagnosisDate': c.diagnosisDate,
+        'doctorAssessment': c.doctorAssessment,
+        'ultrasoundFindings': c.ultrasoundFindings,
+        'hormonalTestResults': c.hormonalTestResults,
+        'metabolicTestResults': c.metabolicTestResults,
+        'medicationHistory': c.medicationHistory,
+        'otherMedicalHistory': c.otherMedicalHistory,
+        'sourceType': c.sourceType,
+        'createdAt': c.createdAt.toUtc().toIso8601String(),
+        'updatedAt': c.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': c.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> researchConsentToMap(ResearchConsentRecord r) => {
+        'id': r.id,
+        'isConsented': r.isConsented,
+        'scope': r.scope,
+        'consentVersion': r.consentVersion,
+        'grantedAt': r.grantedAt?.toUtc().toIso8601String(),
+        'withdrawnAt': r.withdrawnAt?.toUtc().toIso8601String(),
+        'createdAt': r.createdAt.toUtc().toIso8601String(),
+        'updatedAt': r.updatedAt.toUtc().toIso8601String(),
       };
 }

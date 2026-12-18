@@ -10,6 +10,7 @@ import '../../data/models/period_with_days.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/blood_color_picker.dart';
 import '../../shared/widgets/flora_card.dart';
+import '../../shared/widgets/flora_dialogs.dart';
 import '../../shared/widgets/overlap_resolution_dialog.dart';
 
 class LogPeriodScreen extends ConsumerStatefulWidget {
@@ -275,90 +276,90 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Edit Period Record'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        builder: (ctx, setDialogState) => FloraDialog(
+          title: 'Edit Period Record',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Start Date'),
+                subtitle: Text(FloraDateUtils.formatMedium(start)),
+                trailing: const Icon(Icons.edit_calendar_outlined),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: ctx,
+                    initialDate: start,
+                    firstDate: DateTime(2015),
+                    lastDate: FloraDateUtils.today(),
+                  );
+                  if (picked != null) {
+                    setDialogState(() {
+                      start = FloraDateUtils.dateOnly(picked);
+                      if (FloraDateUtils.daysBetween(start, end) < 0) {
+                        end = start;
+                      }
+                    });
+                  }
+                },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Ongoing period'),
+                value: ongoing,
+                onChanged: (v) => setDialogState(() => ongoing = v),
+              ),
+              if (!ongoing)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Start Date'),
-                  subtitle: Text(FloraDateUtils.formatMedium(start)),
+                  title: const Text('End Date'),
+                  subtitle: Text(FloraDateUtils.formatMedium(end)),
                   trailing: const Icon(Icons.edit_calendar_outlined),
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: ctx,
-                      initialDate: start,
-                      firstDate: DateTime(2015),
+                      initialDate: end,
+                      firstDate: start,
                       lastDate: FloraDateUtils.today(),
                     );
                     if (picked != null) {
-                      setDialogState(() {
-                        start = FloraDateUtils.dateOnly(picked);
-                        if (FloraDateUtils.daysBetween(start, end) < 0) {
-                          end = start;
-                        }
-                      });
+                      setDialogState(
+                        () => end = FloraDateUtils.dateOnly(picked),
+                      );
                     }
                   },
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Ongoing period'),
-                  value: ongoing,
-                  onChanged: (v) => setDialogState(() => ongoing = v),
-                ),
-                if (!ongoing)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('End Date'),
-                    subtitle: Text(FloraDateUtils.formatMedium(end)),
-                    trailing: const Icon(Icons.edit_calendar_outlined),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: end,
-                        firstDate: start,
-                        lastDate: FloraDateUtils.today(),
-                      );
-                      if (picked != null) {
-                        setDialogState(
-                          () => end = FloraDateUtils.dateOnly(picked),
-                        );
-                      }
-                    },
-                  ),
-                const SizedBox(height: 12),
-                BloodColorPickerSection(
-                  selectedColor: selectedRangeColor,
-                  compact: true,
-                  instruction: distinctColors.length > 1
-                      ? 'Some days in this range have custom colours.'
-                      : 'Optional default blood colour for days in this range.',
-                  onChanged: (c) => setDialogState(() {
-                    selectedRangeColor = c;
-                    colorEdited = true;
-                  }),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notesCtrl,
-                  decoration: const InputDecoration(labelText: 'Notes'),
-                  maxLines: 2,
-                ),
-              ],
-            ),
+              const SizedBox(height: 12),
+              BloodColorPickerSection(
+                selectedColor: selectedRangeColor,
+                compact: true,
+                instruction: distinctColors.length > 1
+                    ? 'Some days in this range have custom colours.'
+                    : 'Optional default blood colour for days in this range.',
+                onChanged: (c) => setDialogState(() {
+                  selectedRangeColor = c;
+                  colorEdited = true;
+                }),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: notesCtrl,
+                decoration: const InputDecoration(labelText: 'Notes'),
+                maxLines: 2,
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            FloraDialogAction(
+              label: 'Cancel',
+              style: FloraDialogActionStyle.text,
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
             ),
-            FilledButton(
+            FloraDialogAction(
+              label: 'Save Changes',
+              style: FloraDialogActionStyle.primary,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Save Changes'),
             ),
           ],
         ),
@@ -376,23 +377,26 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
       if (colorEdited && hasDifferentExistingDays) {
         final decision = await showDialog<String>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Customized Daily Colours Found'),
+          builder: (ctx) => FloraDialog(
+            title: 'Customized Daily Colours Found',
             content: const Text(
               'One or more days in this range already have a recorded blood colour. Keep those customized daily colours, or overwrite every day in the range?',
             ),
             actions: [
-              TextButton(
+              FloraDialogAction(
+                label: 'Cancel',
+                style: FloraDialogActionStyle.text,
                 onPressed: () => Navigator.of(ctx).pop('cancel'),
-                child: const Text('Cancel'),
               ),
-              OutlinedButton(
+              FloraDialogAction(
+                label: 'Keep Customized Days',
+                style: FloraDialogActionStyle.secondary,
                 onPressed: () => Navigator.of(ctx).pop('keep'),
-                child: const Text('Keep Customized Days'),
               ),
-              FilledButton(
+              FloraDialogAction(
+                label: 'Overwrite All Days',
+                style: FloraDialogActionStyle.primary,
                 onPressed: () => Navigator.of(ctx).pop('overwrite'),
-                child: const Text('Overwrite All Days'),
               ),
             ],
           ),
@@ -794,19 +798,21 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                         onPressed: () async {
                           final confirm = await showDialog<bool>(
                             context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: const Text('Delete Period?'),
+                            builder: (ctx) => FloraDialog(
+                              title: 'Delete Period?',
                               content: Text(
                                 'Remove ${FloraDateUtils.formatRange(item.startDate, item.endDate)} and its daily bleeding records?',
                               ),
                               actions: [
-                                TextButton(
+                                FloraDialogAction(
+                                  label: 'Cancel',
+                                  style: FloraDialogActionStyle.text,
                                   onPressed: () => Navigator.of(ctx).pop(false),
-                                  child: const Text('Cancel'),
                                 ),
-                                FilledButton(
+                                FloraDialogAction(
+                                  label: 'Delete',
+                                  style: FloraDialogActionStyle.destructive,
                                   onPressed: () => Navigator.of(ctx).pop(true),
-                                  child: const Text('Delete'),
                                 ),
                               ],
                             ),

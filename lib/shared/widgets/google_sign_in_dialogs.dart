@@ -8,6 +8,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/errors/flora_exceptions.dart';
 import '../../data/services/auth_service.dart';
 import '../providers/app_providers.dart';
+import 'flora_dialogs.dart';
 
 /// Prompts the user to import a Google OAuth `client_secret_*.json` file or enter
 /// their Client ID(s) when none are configured yet. Returns `true` if updated.
@@ -27,85 +28,86 @@ Future<bool> showGoogleOAuthSetupDialog(
 
   final saved = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Google Account OAuth Setup'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Import a Google Cloud OAuth JSON file (client_secret_*.json) or paste a Client ID below. Credentials stay strictly in your device secure storage.',
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () async {
-                  final picked = await FilePicker.pickFile(
-                    dialogTitle: 'Select Google OAuth JSON',
-                    type: FileType.custom,
-                    allowedExtensions: ['json'],
-                  );
-                  if (picked == null) return;
-                  try {
-                    final content = utf8.decode(await picked.readAsBytes());
-                    final summary = await auth.importOAuthClientJson(content);
-                    idCtrl.text = await auth.getWindowsClientId() ?? '';
-                    secretCtrl.text = await auth.getWindowsClientSecret() ?? '';
-                    serverIdCtrl.text =
-                        await auth.getAndroidServerClientId() ?? '';
-                    if (ctx.mounted) {
-                      ScaffoldMessenger.of(ctx).showSnackBar(
-                        SnackBar(content: Text(summary)),
-                      );
-                      Navigator.of(ctx).pop(true);
-                    }
-                  } on FloraException catch (e) {
-                    if (ctx.mounted) {
-                      ScaffoldMessenger.of(ctx).showSnackBar(
-                        SnackBar(content: Text(e.message)),
-                      );
-                    }
+    builder: (ctx) => FloraDialog(
+      title: 'Google Account OAuth Setup',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Import a Google Cloud OAuth JSON file (client_secret_*.json) or paste a Client ID below. Credentials stay strictly in your device secure storage.',
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                final picked = await FilePicker.pickFile(
+                  dialogTitle: 'Select Google OAuth JSON',
+                  type: FileType.custom,
+                  allowedExtensions: ['json'],
+                );
+                if (picked == null) return;
+                try {
+                  final content = utf8.decode(await picked.readAsBytes());
+                  final summary = await auth.importOAuthClientJson(content);
+                  idCtrl.text = await auth.getWindowsClientId() ?? '';
+                  secretCtrl.text = await auth.getWindowsClientSecret() ?? '';
+                  serverIdCtrl.text =
+                      await auth.getAndroidServerClientId() ?? '';
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(content: Text(summary)),
+                    );
+                    Navigator.of(ctx).pop(true);
                   }
-                },
-                icon: const Icon(Icons.upload_file_outlined),
-                label: const Text('Import OAuth JSON File'),
-              ),
+                } on FloraException catch (e) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(content: Text(e.message)),
+                    );
+                  }
+                }
+              },
+              icon: const Icon(Icons.upload_file_outlined),
+              label: const Text('Import OAuth JSON File'),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: serverIdCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Android Web Client ID (optional)',
-                hintText: '...apps.googleusercontent.com',
-              ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: serverIdCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Android Web Client ID (optional)',
+              hintText: '...apps.googleusercontent.com',
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: idCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Desktop / Loopback OAuth Client ID',
-                hintText: '...apps.googleusercontent.com',
-              ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: idCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Desktop / Loopback OAuth Client ID',
+              hintText: '...apps.googleusercontent.com',
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: secretCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Client Secret (optional)',
-              ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: secretCtrl,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Client Secret (optional)',
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       actions: [
-        TextButton(
+        FloraDialogAction(
+          label: 'Cancel',
+          style: FloraDialogActionStyle.text,
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
         ),
-        FilledButton(
+        FloraDialogAction(
+          label: 'Save',
+          style: FloraDialogActionStyle.primary,
           onPressed: () async {
             await auth.saveWindowsOAuthConfig(
               clientId: idCtrl.text,
@@ -114,7 +116,6 @@ Future<bool> showGoogleOAuthSetupDialog(
             await auth.saveAndroidServerClientId(serverIdCtrl.text);
             if (ctx.mounted) Navigator.of(ctx).pop(true);
           },
-          child: const Text('Save'),
         ),
       ],
     ),

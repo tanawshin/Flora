@@ -10,6 +10,8 @@ import 'features/cycle_insights/cycle_insights_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/period_tracking/log_period_screen.dart';
+import 'features/pmos/clinical_info_screen.dart';
+import 'features/pmos/pmos_screening_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/symptom_tracking/symptom_mood_screen.dart';
 import 'shared/providers/app_providers.dart';
@@ -44,6 +46,14 @@ class _FloraAppState extends ConsumerState<FloraApp> {
         GoRoute(
           path: '/onboarding',
           builder: (context, state) => const OnboardingScreen(),
+        ),
+        GoRoute(
+          path: '/pmos',
+          builder: (context, state) => const PmosScreeningScreen(),
+        ),
+        GoRoute(
+          path: '/pmos/clinical',
+          builder: (context, state) => const ClinicalInfoScreen(),
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {

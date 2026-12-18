@@ -2,24 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
+import 'flora_dialogs.dart';
 
 /// Displays Flora's neutral educational note about menstrual blood colour.
 Future<void> showBloodColorInfoDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Row(
-        children: [
-          Icon(Icons.info_outline_rounded, color: FloraColors.deepViolet),
-          SizedBox(width: 8),
-          Expanded(child: Text('About Blood Colour')),
-        ],
-      ),
+    builder: (ctx) => FloraDialog(
+      title: 'About Blood Colour',
+      icon: Icons.info_outline_rounded,
       content: const Text(bloodColorHealthNote),
       actions: [
-        FilledButton(
+        FloraDialogAction(
+          label: 'Got it',
+          style: FloraDialogActionStyle.primary,
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Got it'),
         ),
       ],
     ),

@@ -10,6 +10,7 @@ import '../../prediction/prediction_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
+import '../../shared/widgets/flora_dialogs.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -24,8 +25,8 @@ class DashboardScreen extends ConsumerWidget {
     final controller = TextEditingController();
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Add Daily Note'),
+      builder: (ctx) => FloraDialog(
+        title: 'Add Daily Note',
         content: TextField(
           controller: controller,
           maxLines: 4,
@@ -35,13 +36,15 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ),
         actions: [
-          TextButton(
+          FloraDialogAction(
+            label: 'Cancel',
+            style: FloraDialogActionStyle.text,
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
+          FloraDialogAction(
+            label: 'Save Note',
+            style: FloraDialogActionStyle.primary,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Save Note'),
           ),
         ],
       ),
@@ -183,7 +186,43 @@ class DashboardScreen extends ConsumerWidget {
                 );
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            FloraCard(
+              onTap: () => context.push('/pmos'),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor:
+                        FloraColors.royalPurple.withValues(alpha: 0.14),
+                    foregroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? FloraColors.paleLilac
+                            : FloraColors.deepViolet,
+                    child: const Icon(Icons.spa_outlined),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PMOS Screening',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Optional informational overview of menstrual, hormonal, and metabolic patterns',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

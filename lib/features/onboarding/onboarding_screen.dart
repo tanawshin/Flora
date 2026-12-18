@@ -10,6 +10,7 @@ import '../../core/utils/date_utils.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
+import '../../shared/widgets/flora_dialogs.dart';
 import '../../shared/widgets/google_sign_in_dialogs.dart';
 import '../../shared/widgets/legacy_material_bridge.dart';
 
@@ -80,82 +81,84 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           final duration = isOngoing
               ? null
               : FloraDateUtils.daysBetween(start, end) + 1;
-          return AlertDialog(
-            title: const Text('Add Historical Period Range'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          return FloraDialog(
+            title: 'Add Historical Period Range',
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Start Date'),
+                  subtitle: Text(FloraDateUtils.formatLong(start)),
+                  trailing: const Icon(Icons.calendar_today_outlined),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: start,
+                      firstDate: DateTime(2015),
+                      lastDate: now,
+                    );
+                    if (picked != null) {
+                      setDialogState(() {
+                        start = FloraDateUtils.dateOnly(picked);
+                        if (FloraDateUtils.daysBetween(start, end) < 0) {
+                          end = start;
+                        }
+                      });
+                    }
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Ongoing period (no end date yet)'),
+                  value: isOngoing,
+                  onChanged: (v) => setDialogState(() => isOngoing = v),
+                ),
+                if (!isOngoing)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Start Date'),
-                    subtitle: Text(FloraDateUtils.formatLong(start)),
-                    trailing: const Icon(Icons.calendar_today_outlined),
+                    title: const Text('End Date'),
+                    subtitle: Text(FloraDateUtils.formatLong(end)),
+                    trailing: const Icon(Icons.event_outlined),
                     onTap: () async {
                       final picked = await showDatePicker(
                         context: ctx,
-                        initialDate: start,
-                        firstDate: DateTime(2015),
+                        initialDate: end,
+                        firstDate: start,
                         lastDate: now,
                       );
                       if (picked != null) {
-                        setDialogState(() {
-                          start = FloraDateUtils.dateOnly(picked);
-                          if (FloraDateUtils.daysBetween(start, end) < 0) {
-                            end = start;
-                          }
-                        });
+                        setDialogState(
+                          () => end = FloraDateUtils.dateOnly(picked),
+                        );
                       }
                     },
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Ongoing period (no end date yet)'),
-                    value: isOngoing,
-                    onChanged: (v) => setDialogState(() => isOngoing = v),
-                  ),
-                  if (!isOngoing)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('End Date'),
-                      subtitle: Text(FloraDateUtils.formatLong(end)),
-                      trailing: const Icon(Icons.event_outlined),
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: ctx,
-                          initialDate: end,
-                          firstDate: start,
-                          lastDate: now,
-                        );
-                        if (picked != null) {
-                          setDialogState(
-                            () => end = FloraDateUtils.dateOnly(picked),
-                          );
-                        }
-                      },
-                    ),
-                  const SizedBox(height: 8),
-                  Text(
-                    isOngoing
-                        ? '${FloraDateUtils.formatMedium(start)} – Ongoing'
-                        : '${FloraDateUtils.formatRange(start, end)} • $duration day(s) of bleeding',
-                    style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                          color: FloraColors.deepViolet,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                ],
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  isOngoing
+                      ? '${FloraDateUtils.formatMedium(start)} – Ongoing'
+                      : '${FloraDateUtils.formatRange(start, end)} • $duration day(s) of bleeding',
+                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(ctx).brightness == Brightness.dark
+                            ? FloraColors.paleLilac
+                            : FloraColors.deepViolet,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ],
             ),
             actions: [
-              TextButton(
+              FloraDialogAction(
+                label: 'Cancel',
+                style: FloraDialogActionStyle.text,
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancel'),
               ),
-              FilledButton(
+              FloraDialogAction(
+                label: 'Add Period',
+                style: FloraDialogActionStyle.primary,
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Add Period'),
               ),
             ],
           );
@@ -615,18 +618,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           }
                         });
                       },
-                      calendarStyle: const CalendarStyle(
-                        selectedDecoration: BoxDecoration(
+                      calendarStyle: CalendarStyle(
+                        selectedDecoration: const BoxDecoration(
                           color: FloraColors.deepViolet,
                           shape: BoxShape.circle,
                         ),
-                        todayDecoration: BoxDecoration(
+                        todayDecoration: const BoxDecoration(
                           border: Border.fromBorderSide(
                             BorderSide(color: FloraColors.royalPurple, width: 1.5),
                           ),
                           shape: BoxShape.circle,
                         ),
-                        todayTextStyle: TextStyle(color: FloraColors.darkText),
+                        todayTextStyle: TextStyle(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? FloraColors.eveningText
+                              : FloraColors.darkText,
+                        ),
                       ),
                     ),
                   ),

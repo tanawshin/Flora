@@ -4586,6 +4586,2072 @@ class SyncMetadataTableCompanion
   }
 }
 
+class $PmosScreeningsTable extends PmosScreenings
+    with TableInfo<$PmosScreeningsTable, PmosScreening> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PmosScreeningsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answersJsonMeta = const VerificationMeta(
+    'answersJson',
+  );
+  @override
+  late final GeneratedColumn<String> answersJson = GeneratedColumn<String>(
+    'answers_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resultCategoryMeta = const VerificationMeta(
+    'resultCategory',
+  );
+  @override
+  late final GeneratedColumn<String> resultCategory = GeneratedColumn<String>(
+    'result_category',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _resultSummaryJsonMeta = const VerificationMeta(
+    'resultSummaryJson',
+  );
+  @override
+  late final GeneratedColumn<String> resultSummaryJson =
+      GeneratedColumn<String>(
+        'result_summary_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    status,
+    answersJson,
+    resultCategory,
+    resultSummaryJson,
+    startedAt,
+    completedAt,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pmos_screenings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PmosScreening> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('answers_json')) {
+      context.handle(
+        _answersJsonMeta,
+        answersJson.isAcceptableOrUnknown(
+          data['answers_json']!,
+          _answersJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_answersJsonMeta);
+    }
+    if (data.containsKey('result_category')) {
+      context.handle(
+        _resultCategoryMeta,
+        resultCategory.isAcceptableOrUnknown(
+          data['result_category']!,
+          _resultCategoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('result_summary_json')) {
+      context.handle(
+        _resultSummaryJsonMeta,
+        resultSummaryJson.isAcceptableOrUnknown(
+          data['result_summary_json']!,
+          _resultSummaryJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PmosScreening map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PmosScreening(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      answersJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answers_json'],
+      )!,
+      resultCategory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}result_category'],
+      ),
+      resultSummaryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}result_summary_json'],
+      ),
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $PmosScreeningsTable createAlias(String alias) {
+    return $PmosScreeningsTable(attachedDatabase, alias);
+  }
+}
+
+class PmosScreening extends DataClass implements Insertable<PmosScreening> {
+  final String id;
+  final String status;
+  final String answersJson;
+  final String? resultCategory;
+  final String? resultSummaryJson;
+  final DateTime startedAt;
+  final DateTime? completedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const PmosScreening({
+    required this.id,
+    required this.status,
+    required this.answersJson,
+    this.resultCategory,
+    this.resultSummaryJson,
+    required this.startedAt,
+    this.completedAt,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['status'] = Variable<String>(status);
+    map['answers_json'] = Variable<String>(answersJson);
+    if (!nullToAbsent || resultCategory != null) {
+      map['result_category'] = Variable<String>(resultCategory);
+    }
+    if (!nullToAbsent || resultSummaryJson != null) {
+      map['result_summary_json'] = Variable<String>(resultSummaryJson);
+    }
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  PmosScreeningsCompanion toCompanion(bool nullToAbsent) {
+    return PmosScreeningsCompanion(
+      id: Value(id),
+      status: Value(status),
+      answersJson: Value(answersJson),
+      resultCategory: resultCategory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resultCategory),
+      resultSummaryJson: resultSummaryJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resultSummaryJson),
+      startedAt: Value(startedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory PmosScreening.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PmosScreening(
+      id: serializer.fromJson<String>(json['id']),
+      status: serializer.fromJson<String>(json['status']),
+      answersJson: serializer.fromJson<String>(json['answersJson']),
+      resultCategory: serializer.fromJson<String?>(json['resultCategory']),
+      resultSummaryJson: serializer.fromJson<String?>(
+        json['resultSummaryJson'],
+      ),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'status': serializer.toJson<String>(status),
+      'answersJson': serializer.toJson<String>(answersJson),
+      'resultCategory': serializer.toJson<String?>(resultCategory),
+      'resultSummaryJson': serializer.toJson<String?>(resultSummaryJson),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  PmosScreening copyWith({
+    String? id,
+    String? status,
+    String? answersJson,
+    Value<String?> resultCategory = const Value.absent(),
+    Value<String?> resultSummaryJson = const Value.absent(),
+    DateTime? startedAt,
+    Value<DateTime?> completedAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => PmosScreening(
+    id: id ?? this.id,
+    status: status ?? this.status,
+    answersJson: answersJson ?? this.answersJson,
+    resultCategory: resultCategory.present
+        ? resultCategory.value
+        : this.resultCategory,
+    resultSummaryJson: resultSummaryJson.present
+        ? resultSummaryJson.value
+        : this.resultSummaryJson,
+    startedAt: startedAt ?? this.startedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  PmosScreening copyWithCompanion(PmosScreeningsCompanion data) {
+    return PmosScreening(
+      id: data.id.present ? data.id.value : this.id,
+      status: data.status.present ? data.status.value : this.status,
+      answersJson: data.answersJson.present
+          ? data.answersJson.value
+          : this.answersJson,
+      resultCategory: data.resultCategory.present
+          ? data.resultCategory.value
+          : this.resultCategory,
+      resultSummaryJson: data.resultSummaryJson.present
+          ? data.resultSummaryJson.value
+          : this.resultSummaryJson,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PmosScreening(')
+          ..write('id: $id, ')
+          ..write('status: $status, ')
+          ..write('answersJson: $answersJson, ')
+          ..write('resultCategory: $resultCategory, ')
+          ..write('resultSummaryJson: $resultSummaryJson, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    status,
+    answersJson,
+    resultCategory,
+    resultSummaryJson,
+    startedAt,
+    completedAt,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PmosScreening &&
+          other.id == this.id &&
+          other.status == this.status &&
+          other.answersJson == this.answersJson &&
+          other.resultCategory == this.resultCategory &&
+          other.resultSummaryJson == this.resultSummaryJson &&
+          other.startedAt == this.startedAt &&
+          other.completedAt == this.completedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class PmosScreeningsCompanion extends UpdateCompanion<PmosScreening> {
+  final Value<String> id;
+  final Value<String> status;
+  final Value<String> answersJson;
+  final Value<String?> resultCategory;
+  final Value<String?> resultSummaryJson;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> completedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const PmosScreeningsCompanion({
+    this.id = const Value.absent(),
+    this.status = const Value.absent(),
+    this.answersJson = const Value.absent(),
+    this.resultCategory = const Value.absent(),
+    this.resultSummaryJson = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PmosScreeningsCompanion.insert({
+    required String id,
+    required String status,
+    required String answersJson,
+    this.resultCategory = const Value.absent(),
+    this.resultSummaryJson = const Value.absent(),
+    required DateTime startedAt,
+    this.completedAt = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       status = Value(status),
+       answersJson = Value(answersJson),
+       startedAt = Value(startedAt),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PmosScreening> custom({
+    Expression<String>? id,
+    Expression<String>? status,
+    Expression<String>? answersJson,
+    Expression<String>? resultCategory,
+    Expression<String>? resultSummaryJson,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? completedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (status != null) 'status': status,
+      if (answersJson != null) 'answers_json': answersJson,
+      if (resultCategory != null) 'result_category': resultCategory,
+      if (resultSummaryJson != null) 'result_summary_json': resultSummaryJson,
+      if (startedAt != null) 'started_at': startedAt,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PmosScreeningsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? status,
+    Value<String>? answersJson,
+    Value<String?>? resultCategory,
+    Value<String?>? resultSummaryJson,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? completedAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return PmosScreeningsCompanion(
+      id: id ?? this.id,
+      status: status ?? this.status,
+      answersJson: answersJson ?? this.answersJson,
+      resultCategory: resultCategory ?? this.resultCategory,
+      resultSummaryJson: resultSummaryJson ?? this.resultSummaryJson,
+      startedAt: startedAt ?? this.startedAt,
+      completedAt: completedAt ?? this.completedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (answersJson.present) {
+      map['answers_json'] = Variable<String>(answersJson.value);
+    }
+    if (resultCategory.present) {
+      map['result_category'] = Variable<String>(resultCategory.value);
+    }
+    if (resultSummaryJson.present) {
+      map['result_summary_json'] = Variable<String>(resultSummaryJson.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PmosScreeningsCompanion(')
+          ..write('id: $id, ')
+          ..write('status: $status, ')
+          ..write('answersJson: $answersJson, ')
+          ..write('resultCategory: $resultCategory, ')
+          ..write('resultSummaryJson: $resultSummaryJson, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ClinicalRecordsTable extends ClinicalRecords
+    with TableInfo<$ClinicalRecordsTable, ClinicalRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ClinicalRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priorPmosDiagnosisMeta =
+      const VerificationMeta('priorPmosDiagnosis');
+  @override
+  late final GeneratedColumn<String> priorPmosDiagnosis =
+      GeneratedColumn<String>(
+        'prior_pmos_diagnosis',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _diagnosisTerminologyMeta =
+      const VerificationMeta('diagnosisTerminology');
+  @override
+  late final GeneratedColumn<String> diagnosisTerminology =
+      GeneratedColumn<String>(
+        'diagnosis_terminology',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _diagnosisDateMeta = const VerificationMeta(
+    'diagnosisDate',
+  );
+  @override
+  late final GeneratedColumn<String> diagnosisDate = GeneratedColumn<String>(
+    'diagnosis_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doctorAssessmentMeta = const VerificationMeta(
+    'doctorAssessment',
+  );
+  @override
+  late final GeneratedColumn<String> doctorAssessment = GeneratedColumn<String>(
+    'doctor_assessment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ultrasoundFindingsMeta =
+      const VerificationMeta('ultrasoundFindings');
+  @override
+  late final GeneratedColumn<String> ultrasoundFindings =
+      GeneratedColumn<String>(
+        'ultrasound_findings',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _hormonalTestResultsMeta =
+      const VerificationMeta('hormonalTestResults');
+  @override
+  late final GeneratedColumn<String> hormonalTestResults =
+      GeneratedColumn<String>(
+        'hormonal_test_results',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _metabolicTestResultsMeta =
+      const VerificationMeta('metabolicTestResults');
+  @override
+  late final GeneratedColumn<String> metabolicTestResults =
+      GeneratedColumn<String>(
+        'metabolic_test_results',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _medicationHistoryMeta = const VerificationMeta(
+    'medicationHistory',
+  );
+  @override
+  late final GeneratedColumn<String> medicationHistory =
+      GeneratedColumn<String>(
+        'medication_history',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _otherMedicalHistoryMeta =
+      const VerificationMeta('otherMedicalHistory');
+  @override
+  late final GeneratedColumn<String> otherMedicalHistory =
+      GeneratedColumn<String>(
+        'other_medical_history',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _sourceTypeMeta = const VerificationMeta(
+    'sourceType',
+  );
+  @override
+  late final GeneratedColumn<String> sourceType = GeneratedColumn<String>(
+    'source_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('userEntered'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    priorPmosDiagnosis,
+    diagnosisTerminology,
+    diagnosisDate,
+    doctorAssessment,
+    ultrasoundFindings,
+    hormonalTestResults,
+    metabolicTestResults,
+    medicationHistory,
+    otherMedicalHistory,
+    sourceType,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'clinical_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ClinicalRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('prior_pmos_diagnosis')) {
+      context.handle(
+        _priorPmosDiagnosisMeta,
+        priorPmosDiagnosis.isAcceptableOrUnknown(
+          data['prior_pmos_diagnosis']!,
+          _priorPmosDiagnosisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('diagnosis_terminology')) {
+      context.handle(
+        _diagnosisTerminologyMeta,
+        diagnosisTerminology.isAcceptableOrUnknown(
+          data['diagnosis_terminology']!,
+          _diagnosisTerminologyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('diagnosis_date')) {
+      context.handle(
+        _diagnosisDateMeta,
+        diagnosisDate.isAcceptableOrUnknown(
+          data['diagnosis_date']!,
+          _diagnosisDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('doctor_assessment')) {
+      context.handle(
+        _doctorAssessmentMeta,
+        doctorAssessment.isAcceptableOrUnknown(
+          data['doctor_assessment']!,
+          _doctorAssessmentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultrasound_findings')) {
+      context.handle(
+        _ultrasoundFindingsMeta,
+        ultrasoundFindings.isAcceptableOrUnknown(
+          data['ultrasound_findings']!,
+          _ultrasoundFindingsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hormonal_test_results')) {
+      context.handle(
+        _hormonalTestResultsMeta,
+        hormonalTestResults.isAcceptableOrUnknown(
+          data['hormonal_test_results']!,
+          _hormonalTestResultsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('metabolic_test_results')) {
+      context.handle(
+        _metabolicTestResultsMeta,
+        metabolicTestResults.isAcceptableOrUnknown(
+          data['metabolic_test_results']!,
+          _metabolicTestResultsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('medication_history')) {
+      context.handle(
+        _medicationHistoryMeta,
+        medicationHistory.isAcceptableOrUnknown(
+          data['medication_history']!,
+          _medicationHistoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('other_medical_history')) {
+      context.handle(
+        _otherMedicalHistoryMeta,
+        otherMedicalHistory.isAcceptableOrUnknown(
+          data['other_medical_history']!,
+          _otherMedicalHistoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_type')) {
+      context.handle(
+        _sourceTypeMeta,
+        sourceType.isAcceptableOrUnknown(data['source_type']!, _sourceTypeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ClinicalRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ClinicalRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      priorPmosDiagnosis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prior_pmos_diagnosis'],
+      ),
+      diagnosisTerminology: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}diagnosis_terminology'],
+      ),
+      diagnosisDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}diagnosis_date'],
+      ),
+      doctorAssessment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doctor_assessment'],
+      ),
+      ultrasoundFindings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultrasound_findings'],
+      ),
+      hormonalTestResults: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hormonal_test_results'],
+      ),
+      metabolicTestResults: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metabolic_test_results'],
+      ),
+      medicationHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}medication_history'],
+      ),
+      otherMedicalHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}other_medical_history'],
+      ),
+      sourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_type'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $ClinicalRecordsTable createAlias(String alias) {
+    return $ClinicalRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ClinicalRecord extends DataClass implements Insertable<ClinicalRecord> {
+  final String id;
+  final String? priorPmosDiagnosis;
+  final String? diagnosisTerminology;
+  final String? diagnosisDate;
+  final String? doctorAssessment;
+  final String? ultrasoundFindings;
+  final String? hormonalTestResults;
+  final String? metabolicTestResults;
+  final String? medicationHistory;
+  final String? otherMedicalHistory;
+  final String sourceType;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const ClinicalRecord({
+    required this.id,
+    this.priorPmosDiagnosis,
+    this.diagnosisTerminology,
+    this.diagnosisDate,
+    this.doctorAssessment,
+    this.ultrasoundFindings,
+    this.hormonalTestResults,
+    this.metabolicTestResults,
+    this.medicationHistory,
+    this.otherMedicalHistory,
+    required this.sourceType,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || priorPmosDiagnosis != null) {
+      map['prior_pmos_diagnosis'] = Variable<String>(priorPmosDiagnosis);
+    }
+    if (!nullToAbsent || diagnosisTerminology != null) {
+      map['diagnosis_terminology'] = Variable<String>(diagnosisTerminology);
+    }
+    if (!nullToAbsent || diagnosisDate != null) {
+      map['diagnosis_date'] = Variable<String>(diagnosisDate);
+    }
+    if (!nullToAbsent || doctorAssessment != null) {
+      map['doctor_assessment'] = Variable<String>(doctorAssessment);
+    }
+    if (!nullToAbsent || ultrasoundFindings != null) {
+      map['ultrasound_findings'] = Variable<String>(ultrasoundFindings);
+    }
+    if (!nullToAbsent || hormonalTestResults != null) {
+      map['hormonal_test_results'] = Variable<String>(hormonalTestResults);
+    }
+    if (!nullToAbsent || metabolicTestResults != null) {
+      map['metabolic_test_results'] = Variable<String>(metabolicTestResults);
+    }
+    if (!nullToAbsent || medicationHistory != null) {
+      map['medication_history'] = Variable<String>(medicationHistory);
+    }
+    if (!nullToAbsent || otherMedicalHistory != null) {
+      map['other_medical_history'] = Variable<String>(otherMedicalHistory);
+    }
+    map['source_type'] = Variable<String>(sourceType);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  ClinicalRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ClinicalRecordsCompanion(
+      id: Value(id),
+      priorPmosDiagnosis: priorPmosDiagnosis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priorPmosDiagnosis),
+      diagnosisTerminology: diagnosisTerminology == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diagnosisTerminology),
+      diagnosisDate: diagnosisDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diagnosisDate),
+      doctorAssessment: doctorAssessment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doctorAssessment),
+      ultrasoundFindings: ultrasoundFindings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultrasoundFindings),
+      hormonalTestResults: hormonalTestResults == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hormonalTestResults),
+      metabolicTestResults: metabolicTestResults == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metabolicTestResults),
+      medicationHistory: medicationHistory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(medicationHistory),
+      otherMedicalHistory: otherMedicalHistory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(otherMedicalHistory),
+      sourceType: Value(sourceType),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ClinicalRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ClinicalRecord(
+      id: serializer.fromJson<String>(json['id']),
+      priorPmosDiagnosis: serializer.fromJson<String?>(
+        json['priorPmosDiagnosis'],
+      ),
+      diagnosisTerminology: serializer.fromJson<String?>(
+        json['diagnosisTerminology'],
+      ),
+      diagnosisDate: serializer.fromJson<String?>(json['diagnosisDate']),
+      doctorAssessment: serializer.fromJson<String?>(json['doctorAssessment']),
+      ultrasoundFindings: serializer.fromJson<String?>(
+        json['ultrasoundFindings'],
+      ),
+      hormonalTestResults: serializer.fromJson<String?>(
+        json['hormonalTestResults'],
+      ),
+      metabolicTestResults: serializer.fromJson<String?>(
+        json['metabolicTestResults'],
+      ),
+      medicationHistory: serializer.fromJson<String?>(
+        json['medicationHistory'],
+      ),
+      otherMedicalHistory: serializer.fromJson<String?>(
+        json['otherMedicalHistory'],
+      ),
+      sourceType: serializer.fromJson<String>(json['sourceType']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'priorPmosDiagnosis': serializer.toJson<String?>(priorPmosDiagnosis),
+      'diagnosisTerminology': serializer.toJson<String?>(diagnosisTerminology),
+      'diagnosisDate': serializer.toJson<String?>(diagnosisDate),
+      'doctorAssessment': serializer.toJson<String?>(doctorAssessment),
+      'ultrasoundFindings': serializer.toJson<String?>(ultrasoundFindings),
+      'hormonalTestResults': serializer.toJson<String?>(hormonalTestResults),
+      'metabolicTestResults': serializer.toJson<String?>(metabolicTestResults),
+      'medicationHistory': serializer.toJson<String?>(medicationHistory),
+      'otherMedicalHistory': serializer.toJson<String?>(otherMedicalHistory),
+      'sourceType': serializer.toJson<String>(sourceType),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  ClinicalRecord copyWith({
+    String? id,
+    Value<String?> priorPmosDiagnosis = const Value.absent(),
+    Value<String?> diagnosisTerminology = const Value.absent(),
+    Value<String?> diagnosisDate = const Value.absent(),
+    Value<String?> doctorAssessment = const Value.absent(),
+    Value<String?> ultrasoundFindings = const Value.absent(),
+    Value<String?> hormonalTestResults = const Value.absent(),
+    Value<String?> metabolicTestResults = const Value.absent(),
+    Value<String?> medicationHistory = const Value.absent(),
+    Value<String?> otherMedicalHistory = const Value.absent(),
+    String? sourceType,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => ClinicalRecord(
+    id: id ?? this.id,
+    priorPmosDiagnosis: priorPmosDiagnosis.present
+        ? priorPmosDiagnosis.value
+        : this.priorPmosDiagnosis,
+    diagnosisTerminology: diagnosisTerminology.present
+        ? diagnosisTerminology.value
+        : this.diagnosisTerminology,
+    diagnosisDate: diagnosisDate.present
+        ? diagnosisDate.value
+        : this.diagnosisDate,
+    doctorAssessment: doctorAssessment.present
+        ? doctorAssessment.value
+        : this.doctorAssessment,
+    ultrasoundFindings: ultrasoundFindings.present
+        ? ultrasoundFindings.value
+        : this.ultrasoundFindings,
+    hormonalTestResults: hormonalTestResults.present
+        ? hormonalTestResults.value
+        : this.hormonalTestResults,
+    metabolicTestResults: metabolicTestResults.present
+        ? metabolicTestResults.value
+        : this.metabolicTestResults,
+    medicationHistory: medicationHistory.present
+        ? medicationHistory.value
+        : this.medicationHistory,
+    otherMedicalHistory: otherMedicalHistory.present
+        ? otherMedicalHistory.value
+        : this.otherMedicalHistory,
+    sourceType: sourceType ?? this.sourceType,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  ClinicalRecord copyWithCompanion(ClinicalRecordsCompanion data) {
+    return ClinicalRecord(
+      id: data.id.present ? data.id.value : this.id,
+      priorPmosDiagnosis: data.priorPmosDiagnosis.present
+          ? data.priorPmosDiagnosis.value
+          : this.priorPmosDiagnosis,
+      diagnosisTerminology: data.diagnosisTerminology.present
+          ? data.diagnosisTerminology.value
+          : this.diagnosisTerminology,
+      diagnosisDate: data.diagnosisDate.present
+          ? data.diagnosisDate.value
+          : this.diagnosisDate,
+      doctorAssessment: data.doctorAssessment.present
+          ? data.doctorAssessment.value
+          : this.doctorAssessment,
+      ultrasoundFindings: data.ultrasoundFindings.present
+          ? data.ultrasoundFindings.value
+          : this.ultrasoundFindings,
+      hormonalTestResults: data.hormonalTestResults.present
+          ? data.hormonalTestResults.value
+          : this.hormonalTestResults,
+      metabolicTestResults: data.metabolicTestResults.present
+          ? data.metabolicTestResults.value
+          : this.metabolicTestResults,
+      medicationHistory: data.medicationHistory.present
+          ? data.medicationHistory.value
+          : this.medicationHistory,
+      otherMedicalHistory: data.otherMedicalHistory.present
+          ? data.otherMedicalHistory.value
+          : this.otherMedicalHistory,
+      sourceType: data.sourceType.present
+          ? data.sourceType.value
+          : this.sourceType,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClinicalRecord(')
+          ..write('id: $id, ')
+          ..write('priorPmosDiagnosis: $priorPmosDiagnosis, ')
+          ..write('diagnosisTerminology: $diagnosisTerminology, ')
+          ..write('diagnosisDate: $diagnosisDate, ')
+          ..write('doctorAssessment: $doctorAssessment, ')
+          ..write('ultrasoundFindings: $ultrasoundFindings, ')
+          ..write('hormonalTestResults: $hormonalTestResults, ')
+          ..write('metabolicTestResults: $metabolicTestResults, ')
+          ..write('medicationHistory: $medicationHistory, ')
+          ..write('otherMedicalHistory: $otherMedicalHistory, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    priorPmosDiagnosis,
+    diagnosisTerminology,
+    diagnosisDate,
+    doctorAssessment,
+    ultrasoundFindings,
+    hormonalTestResults,
+    metabolicTestResults,
+    medicationHistory,
+    otherMedicalHistory,
+    sourceType,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ClinicalRecord &&
+          other.id == this.id &&
+          other.priorPmosDiagnosis == this.priorPmosDiagnosis &&
+          other.diagnosisTerminology == this.diagnosisTerminology &&
+          other.diagnosisDate == this.diagnosisDate &&
+          other.doctorAssessment == this.doctorAssessment &&
+          other.ultrasoundFindings == this.ultrasoundFindings &&
+          other.hormonalTestResults == this.hormonalTestResults &&
+          other.metabolicTestResults == this.metabolicTestResults &&
+          other.medicationHistory == this.medicationHistory &&
+          other.otherMedicalHistory == this.otherMedicalHistory &&
+          other.sourceType == this.sourceType &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class ClinicalRecordsCompanion extends UpdateCompanion<ClinicalRecord> {
+  final Value<String> id;
+  final Value<String?> priorPmosDiagnosis;
+  final Value<String?> diagnosisTerminology;
+  final Value<String?> diagnosisDate;
+  final Value<String?> doctorAssessment;
+  final Value<String?> ultrasoundFindings;
+  final Value<String?> hormonalTestResults;
+  final Value<String?> metabolicTestResults;
+  final Value<String?> medicationHistory;
+  final Value<String?> otherMedicalHistory;
+  final Value<String> sourceType;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const ClinicalRecordsCompanion({
+    this.id = const Value.absent(),
+    this.priorPmosDiagnosis = const Value.absent(),
+    this.diagnosisTerminology = const Value.absent(),
+    this.diagnosisDate = const Value.absent(),
+    this.doctorAssessment = const Value.absent(),
+    this.ultrasoundFindings = const Value.absent(),
+    this.hormonalTestResults = const Value.absent(),
+    this.metabolicTestResults = const Value.absent(),
+    this.medicationHistory = const Value.absent(),
+    this.otherMedicalHistory = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ClinicalRecordsCompanion.insert({
+    required String id,
+    this.priorPmosDiagnosis = const Value.absent(),
+    this.diagnosisTerminology = const Value.absent(),
+    this.diagnosisDate = const Value.absent(),
+    this.doctorAssessment = const Value.absent(),
+    this.ultrasoundFindings = const Value.absent(),
+    this.hormonalTestResults = const Value.absent(),
+    this.metabolicTestResults = const Value.absent(),
+    this.medicationHistory = const Value.absent(),
+    this.otherMedicalHistory = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ClinicalRecord> custom({
+    Expression<String>? id,
+    Expression<String>? priorPmosDiagnosis,
+    Expression<String>? diagnosisTerminology,
+    Expression<String>? diagnosisDate,
+    Expression<String>? doctorAssessment,
+    Expression<String>? ultrasoundFindings,
+    Expression<String>? hormonalTestResults,
+    Expression<String>? metabolicTestResults,
+    Expression<String>? medicationHistory,
+    Expression<String>? otherMedicalHistory,
+    Expression<String>? sourceType,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (priorPmosDiagnosis != null)
+        'prior_pmos_diagnosis': priorPmosDiagnosis,
+      if (diagnosisTerminology != null)
+        'diagnosis_terminology': diagnosisTerminology,
+      if (diagnosisDate != null) 'diagnosis_date': diagnosisDate,
+      if (doctorAssessment != null) 'doctor_assessment': doctorAssessment,
+      if (ultrasoundFindings != null) 'ultrasound_findings': ultrasoundFindings,
+      if (hormonalTestResults != null)
+        'hormonal_test_results': hormonalTestResults,
+      if (metabolicTestResults != null)
+        'metabolic_test_results': metabolicTestResults,
+      if (medicationHistory != null) 'medication_history': medicationHistory,
+      if (otherMedicalHistory != null)
+        'other_medical_history': otherMedicalHistory,
+      if (sourceType != null) 'source_type': sourceType,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ClinicalRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? priorPmosDiagnosis,
+    Value<String?>? diagnosisTerminology,
+    Value<String?>? diagnosisDate,
+    Value<String?>? doctorAssessment,
+    Value<String?>? ultrasoundFindings,
+    Value<String?>? hormonalTestResults,
+    Value<String?>? metabolicTestResults,
+    Value<String?>? medicationHistory,
+    Value<String?>? otherMedicalHistory,
+    Value<String>? sourceType,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return ClinicalRecordsCompanion(
+      id: id ?? this.id,
+      priorPmosDiagnosis: priorPmosDiagnosis ?? this.priorPmosDiagnosis,
+      diagnosisTerminology: diagnosisTerminology ?? this.diagnosisTerminology,
+      diagnosisDate: diagnosisDate ?? this.diagnosisDate,
+      doctorAssessment: doctorAssessment ?? this.doctorAssessment,
+      ultrasoundFindings: ultrasoundFindings ?? this.ultrasoundFindings,
+      hormonalTestResults: hormonalTestResults ?? this.hormonalTestResults,
+      metabolicTestResults: metabolicTestResults ?? this.metabolicTestResults,
+      medicationHistory: medicationHistory ?? this.medicationHistory,
+      otherMedicalHistory: otherMedicalHistory ?? this.otherMedicalHistory,
+      sourceType: sourceType ?? this.sourceType,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (priorPmosDiagnosis.present) {
+      map['prior_pmos_diagnosis'] = Variable<String>(priorPmosDiagnosis.value);
+    }
+    if (diagnosisTerminology.present) {
+      map['diagnosis_terminology'] = Variable<String>(
+        diagnosisTerminology.value,
+      );
+    }
+    if (diagnosisDate.present) {
+      map['diagnosis_date'] = Variable<String>(diagnosisDate.value);
+    }
+    if (doctorAssessment.present) {
+      map['doctor_assessment'] = Variable<String>(doctorAssessment.value);
+    }
+    if (ultrasoundFindings.present) {
+      map['ultrasound_findings'] = Variable<String>(ultrasoundFindings.value);
+    }
+    if (hormonalTestResults.present) {
+      map['hormonal_test_results'] = Variable<String>(
+        hormonalTestResults.value,
+      );
+    }
+    if (metabolicTestResults.present) {
+      map['metabolic_test_results'] = Variable<String>(
+        metabolicTestResults.value,
+      );
+    }
+    if (medicationHistory.present) {
+      map['medication_history'] = Variable<String>(medicationHistory.value);
+    }
+    if (otherMedicalHistory.present) {
+      map['other_medical_history'] = Variable<String>(
+        otherMedicalHistory.value,
+      );
+    }
+    if (sourceType.present) {
+      map['source_type'] = Variable<String>(sourceType.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClinicalRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('priorPmosDiagnosis: $priorPmosDiagnosis, ')
+          ..write('diagnosisTerminology: $diagnosisTerminology, ')
+          ..write('diagnosisDate: $diagnosisDate, ')
+          ..write('doctorAssessment: $doctorAssessment, ')
+          ..write('ultrasoundFindings: $ultrasoundFindings, ')
+          ..write('hormonalTestResults: $hormonalTestResults, ')
+          ..write('metabolicTestResults: $metabolicTestResults, ')
+          ..write('medicationHistory: $medicationHistory, ')
+          ..write('otherMedicalHistory: $otherMedicalHistory, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ResearchConsentRecordsTable extends ResearchConsentRecords
+    with TableInfo<$ResearchConsentRecordsTable, ResearchConsentRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ResearchConsentRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isConsentedMeta = const VerificationMeta(
+    'isConsented',
+  );
+  @override
+  late final GeneratedColumn<bool> isConsented = GeneratedColumn<bool>(
+    'is_consented',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_consented" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('futureOnly'),
+  );
+  static const VerificationMeta _consentVersionMeta = const VerificationMeta(
+    'consentVersion',
+  );
+  @override
+  late final GeneratedColumn<String> consentVersion = GeneratedColumn<String>(
+    'consent_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pmos-consent-v1.0'),
+  );
+  static const VerificationMeta _grantedAtMeta = const VerificationMeta(
+    'grantedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> grantedAt = GeneratedColumn<DateTime>(
+    'granted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _withdrawnAtMeta = const VerificationMeta(
+    'withdrawnAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> withdrawnAt = GeneratedColumn<DateTime>(
+    'withdrawn_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    isConsented,
+    scope,
+    consentVersion,
+    grantedAt,
+    withdrawnAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'research_consent_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ResearchConsentRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('is_consented')) {
+      context.handle(
+        _isConsentedMeta,
+        isConsented.isAcceptableOrUnknown(
+          data['is_consented']!,
+          _isConsentedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    }
+    if (data.containsKey('consent_version')) {
+      context.handle(
+        _consentVersionMeta,
+        consentVersion.isAcceptableOrUnknown(
+          data['consent_version']!,
+          _consentVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('granted_at')) {
+      context.handle(
+        _grantedAtMeta,
+        grantedAt.isAcceptableOrUnknown(data['granted_at']!, _grantedAtMeta),
+      );
+    }
+    if (data.containsKey('withdrawn_at')) {
+      context.handle(
+        _withdrawnAtMeta,
+        withdrawnAt.isAcceptableOrUnknown(
+          data['withdrawn_at']!,
+          _withdrawnAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ResearchConsentRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ResearchConsentRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      isConsented: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_consented'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      consentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consent_version'],
+      )!,
+      grantedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}granted_at'],
+      ),
+      withdrawnAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}withdrawn_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ResearchConsentRecordsTable createAlias(String alias) {
+    return $ResearchConsentRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ResearchConsentRecord extends DataClass
+    implements Insertable<ResearchConsentRecord> {
+  final String id;
+  final bool isConsented;
+  final String scope;
+  final String consentVersion;
+  final DateTime? grantedAt;
+  final DateTime? withdrawnAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const ResearchConsentRecord({
+    required this.id,
+    required this.isConsented,
+    required this.scope,
+    required this.consentVersion,
+    this.grantedAt,
+    this.withdrawnAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['is_consented'] = Variable<bool>(isConsented);
+    map['scope'] = Variable<String>(scope);
+    map['consent_version'] = Variable<String>(consentVersion);
+    if (!nullToAbsent || grantedAt != null) {
+      map['granted_at'] = Variable<DateTime>(grantedAt);
+    }
+    if (!nullToAbsent || withdrawnAt != null) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ResearchConsentRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ResearchConsentRecordsCompanion(
+      id: Value(id),
+      isConsented: Value(isConsented),
+      scope: Value(scope),
+      consentVersion: Value(consentVersion),
+      grantedAt: grantedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grantedAt),
+      withdrawnAt: withdrawnAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(withdrawnAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ResearchConsentRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ResearchConsentRecord(
+      id: serializer.fromJson<String>(json['id']),
+      isConsented: serializer.fromJson<bool>(json['isConsented']),
+      scope: serializer.fromJson<String>(json['scope']),
+      consentVersion: serializer.fromJson<String>(json['consentVersion']),
+      grantedAt: serializer.fromJson<DateTime?>(json['grantedAt']),
+      withdrawnAt: serializer.fromJson<DateTime?>(json['withdrawnAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'isConsented': serializer.toJson<bool>(isConsented),
+      'scope': serializer.toJson<String>(scope),
+      'consentVersion': serializer.toJson<String>(consentVersion),
+      'grantedAt': serializer.toJson<DateTime?>(grantedAt),
+      'withdrawnAt': serializer.toJson<DateTime?>(withdrawnAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ResearchConsentRecord copyWith({
+    String? id,
+    bool? isConsented,
+    String? scope,
+    String? consentVersion,
+    Value<DateTime?> grantedAt = const Value.absent(),
+    Value<DateTime?> withdrawnAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => ResearchConsentRecord(
+    id: id ?? this.id,
+    isConsented: isConsented ?? this.isConsented,
+    scope: scope ?? this.scope,
+    consentVersion: consentVersion ?? this.consentVersion,
+    grantedAt: grantedAt.present ? grantedAt.value : this.grantedAt,
+    withdrawnAt: withdrawnAt.present ? withdrawnAt.value : this.withdrawnAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ResearchConsentRecord copyWithCompanion(
+    ResearchConsentRecordsCompanion data,
+  ) {
+    return ResearchConsentRecord(
+      id: data.id.present ? data.id.value : this.id,
+      isConsented: data.isConsented.present
+          ? data.isConsented.value
+          : this.isConsented,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      consentVersion: data.consentVersion.present
+          ? data.consentVersion.value
+          : this.consentVersion,
+      grantedAt: data.grantedAt.present ? data.grantedAt.value : this.grantedAt,
+      withdrawnAt: data.withdrawnAt.present
+          ? data.withdrawnAt.value
+          : this.withdrawnAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ResearchConsentRecord(')
+          ..write('id: $id, ')
+          ..write('isConsented: $isConsented, ')
+          ..write('scope: $scope, ')
+          ..write('consentVersion: $consentVersion, ')
+          ..write('grantedAt: $grantedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    isConsented,
+    scope,
+    consentVersion,
+    grantedAt,
+    withdrawnAt,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ResearchConsentRecord &&
+          other.id == this.id &&
+          other.isConsented == this.isConsented &&
+          other.scope == this.scope &&
+          other.consentVersion == this.consentVersion &&
+          other.grantedAt == this.grantedAt &&
+          other.withdrawnAt == this.withdrawnAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ResearchConsentRecordsCompanion
+    extends UpdateCompanion<ResearchConsentRecord> {
+  final Value<String> id;
+  final Value<bool> isConsented;
+  final Value<String> scope;
+  final Value<String> consentVersion;
+  final Value<DateTime?> grantedAt;
+  final Value<DateTime?> withdrawnAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ResearchConsentRecordsCompanion({
+    this.id = const Value.absent(),
+    this.isConsented = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.consentVersion = const Value.absent(),
+    this.grantedAt = const Value.absent(),
+    this.withdrawnAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ResearchConsentRecordsCompanion.insert({
+    required String id,
+    this.isConsented = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.consentVersion = const Value.absent(),
+    this.grantedAt = const Value.absent(),
+    this.withdrawnAt = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ResearchConsentRecord> custom({
+    Expression<String>? id,
+    Expression<bool>? isConsented,
+    Expression<String>? scope,
+    Expression<String>? consentVersion,
+    Expression<DateTime>? grantedAt,
+    Expression<DateTime>? withdrawnAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (isConsented != null) 'is_consented': isConsented,
+      if (scope != null) 'scope': scope,
+      if (consentVersion != null) 'consent_version': consentVersion,
+      if (grantedAt != null) 'granted_at': grantedAt,
+      if (withdrawnAt != null) 'withdrawn_at': withdrawnAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ResearchConsentRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? isConsented,
+    Value<String>? scope,
+    Value<String>? consentVersion,
+    Value<DateTime?>? grantedAt,
+    Value<DateTime?>? withdrawnAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ResearchConsentRecordsCompanion(
+      id: id ?? this.id,
+      isConsented: isConsented ?? this.isConsented,
+      scope: scope ?? this.scope,
+      consentVersion: consentVersion ?? this.consentVersion,
+      grantedAt: grantedAt ?? this.grantedAt,
+      withdrawnAt: withdrawnAt ?? this.withdrawnAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (isConsented.present) {
+      map['is_consented'] = Variable<bool>(isConsented.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (consentVersion.present) {
+      map['consent_version'] = Variable<String>(consentVersion.value);
+    }
+    if (grantedAt.present) {
+      map['granted_at'] = Variable<DateTime>(grantedAt.value);
+    }
+    if (withdrawnAt.present) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ResearchConsentRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('isConsented: $isConsented, ')
+          ..write('scope: $scope, ')
+          ..write('consentVersion: $consentVersion, ')
+          ..write('grantedAt: $grantedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4602,6 +6668,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PredictionHistoriesTable(this);
   late final $SyncMetadataTableTable syncMetadataTable =
       $SyncMetadataTableTable(this);
+  late final $PmosScreeningsTable pmosScreenings = $PmosScreeningsTable(this);
+  late final $ClinicalRecordsTable clinicalRecords = $ClinicalRecordsTable(
+    this,
+  );
+  late final $ResearchConsentRecordsTable researchConsentRecords =
+      $ResearchConsentRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4615,6 +6687,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dailyNotes,
     predictionHistories,
     syncMetadataTable,
+    pmosScreenings,
+    clinicalRecords,
+    researchConsentRecords,
   ];
 }
 
@@ -6964,6 +9039,1020 @@ typedef $$SyncMetadataTableTableProcessedTableManager =
       SyncMetadataTableData,
       PrefetchHooks Function()
     >;
+typedef $$PmosScreeningsTableCreateCompanionBuilder =
+    PmosScreeningsCompanion Function({
+      required String id,
+      required String status,
+      required String answersJson,
+      Value<String?> resultCategory,
+      Value<String?> resultSummaryJson,
+      required DateTime startedAt,
+      Value<DateTime?> completedAt,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$PmosScreeningsTableUpdateCompanionBuilder =
+    PmosScreeningsCompanion Function({
+      Value<String> id,
+      Value<String> status,
+      Value<String> answersJson,
+      Value<String?> resultCategory,
+      Value<String?> resultSummaryJson,
+      Value<DateTime> startedAt,
+      Value<DateTime?> completedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$PmosScreeningsTableFilterComposer
+    extends Composer<_$AppDatabase, $PmosScreeningsTable> {
+  $$PmosScreeningsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answersJson => $composableBuilder(
+    column: $table.answersJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resultCategory => $composableBuilder(
+    column: $table.resultCategory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resultSummaryJson => $composableBuilder(
+    column: $table.resultSummaryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PmosScreeningsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PmosScreeningsTable> {
+  $$PmosScreeningsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answersJson => $composableBuilder(
+    column: $table.answersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resultCategory => $composableBuilder(
+    column: $table.resultCategory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resultSummaryJson => $composableBuilder(
+    column: $table.resultSummaryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PmosScreeningsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PmosScreeningsTable> {
+  $$PmosScreeningsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get answersJson => $composableBuilder(
+    column: $table.answersJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resultCategory => $composableBuilder(
+    column: $table.resultCategory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resultSummaryJson => $composableBuilder(
+    column: $table.resultSummaryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$PmosScreeningsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PmosScreeningsTable,
+          PmosScreening,
+          $$PmosScreeningsTableFilterComposer,
+          $$PmosScreeningsTableOrderingComposer,
+          $$PmosScreeningsTableAnnotationComposer,
+          $$PmosScreeningsTableCreateCompanionBuilder,
+          $$PmosScreeningsTableUpdateCompanionBuilder,
+          (
+            PmosScreening,
+            BaseReferences<_$AppDatabase, $PmosScreeningsTable, PmosScreening>,
+          ),
+          PmosScreening,
+          PrefetchHooks Function()
+        > {
+  $$PmosScreeningsTableTableManager(
+    _$AppDatabase db,
+    $PmosScreeningsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PmosScreeningsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PmosScreeningsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PmosScreeningsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> answersJson = const Value.absent(),
+                Value<String?> resultCategory = const Value.absent(),
+                Value<String?> resultSummaryJson = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PmosScreeningsCompanion(
+                id: id,
+                status: status,
+                answersJson: answersJson,
+                resultCategory: resultCategory,
+                resultSummaryJson: resultSummaryJson,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String status,
+                required String answersJson,
+                Value<String?> resultCategory = const Value.absent(),
+                Value<String?> resultSummaryJson = const Value.absent(),
+                required DateTime startedAt,
+                Value<DateTime?> completedAt = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PmosScreeningsCompanion.insert(
+                id: id,
+                status: status,
+                answersJson: answersJson,
+                resultCategory: resultCategory,
+                resultSummaryJson: resultSummaryJson,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PmosScreeningsTable, PmosScreening>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PmosScreeningsTable,
+                    PmosScreening
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PmosScreeningsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PmosScreeningsTable,
+      PmosScreening,
+      $$PmosScreeningsTableFilterComposer,
+      $$PmosScreeningsTableOrderingComposer,
+      $$PmosScreeningsTableAnnotationComposer,
+      $$PmosScreeningsTableCreateCompanionBuilder,
+      $$PmosScreeningsTableUpdateCompanionBuilder,
+      (
+        PmosScreening,
+        BaseReferences<_$AppDatabase, $PmosScreeningsTable, PmosScreening>,
+      ),
+      PmosScreening,
+      PrefetchHooks Function()
+    >;
+typedef $$ClinicalRecordsTableCreateCompanionBuilder =
+    ClinicalRecordsCompanion Function({
+      required String id,
+      Value<String?> priorPmosDiagnosis,
+      Value<String?> diagnosisTerminology,
+      Value<String?> diagnosisDate,
+      Value<String?> doctorAssessment,
+      Value<String?> ultrasoundFindings,
+      Value<String?> hormonalTestResults,
+      Value<String?> metabolicTestResults,
+      Value<String?> medicationHistory,
+      Value<String?> otherMedicalHistory,
+      Value<String> sourceType,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$ClinicalRecordsTableUpdateCompanionBuilder =
+    ClinicalRecordsCompanion Function({
+      Value<String> id,
+      Value<String?> priorPmosDiagnosis,
+      Value<String?> diagnosisTerminology,
+      Value<String?> diagnosisDate,
+      Value<String?> doctorAssessment,
+      Value<String?> ultrasoundFindings,
+      Value<String?> hormonalTestResults,
+      Value<String?> metabolicTestResults,
+      Value<String?> medicationHistory,
+      Value<String?> otherMedicalHistory,
+      Value<String> sourceType,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$ClinicalRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $ClinicalRecordsTable> {
+  $$ClinicalRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priorPmosDiagnosis => $composableBuilder(
+    column: $table.priorPmosDiagnosis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get diagnosisTerminology => $composableBuilder(
+    column: $table.diagnosisTerminology,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get diagnosisDate => $composableBuilder(
+    column: $table.diagnosisDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doctorAssessment => $composableBuilder(
+    column: $table.doctorAssessment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultrasoundFindings => $composableBuilder(
+    column: $table.ultrasoundFindings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hormonalTestResults => $composableBuilder(
+    column: $table.hormonalTestResults,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metabolicTestResults => $composableBuilder(
+    column: $table.metabolicTestResults,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get medicationHistory => $composableBuilder(
+    column: $table.medicationHistory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get otherMedicalHistory => $composableBuilder(
+    column: $table.otherMedicalHistory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ClinicalRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ClinicalRecordsTable> {
+  $$ClinicalRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priorPmosDiagnosis => $composableBuilder(
+    column: $table.priorPmosDiagnosis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get diagnosisTerminology => $composableBuilder(
+    column: $table.diagnosisTerminology,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get diagnosisDate => $composableBuilder(
+    column: $table.diagnosisDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doctorAssessment => $composableBuilder(
+    column: $table.doctorAssessment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultrasoundFindings => $composableBuilder(
+    column: $table.ultrasoundFindings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hormonalTestResults => $composableBuilder(
+    column: $table.hormonalTestResults,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metabolicTestResults => $composableBuilder(
+    column: $table.metabolicTestResults,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get medicationHistory => $composableBuilder(
+    column: $table.medicationHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get otherMedicalHistory => $composableBuilder(
+    column: $table.otherMedicalHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ClinicalRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ClinicalRecordsTable> {
+  $$ClinicalRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get priorPmosDiagnosis => $composableBuilder(
+    column: $table.priorPmosDiagnosis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get diagnosisTerminology => $composableBuilder(
+    column: $table.diagnosisTerminology,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get diagnosisDate => $composableBuilder(
+    column: $table.diagnosisDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get doctorAssessment => $composableBuilder(
+    column: $table.doctorAssessment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultrasoundFindings => $composableBuilder(
+    column: $table.ultrasoundFindings,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hormonalTestResults => $composableBuilder(
+    column: $table.hormonalTestResults,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metabolicTestResults => $composableBuilder(
+    column: $table.metabolicTestResults,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get medicationHistory => $composableBuilder(
+    column: $table.medicationHistory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get otherMedicalHistory => $composableBuilder(
+    column: $table.otherMedicalHistory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$ClinicalRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ClinicalRecordsTable,
+          ClinicalRecord,
+          $$ClinicalRecordsTableFilterComposer,
+          $$ClinicalRecordsTableOrderingComposer,
+          $$ClinicalRecordsTableAnnotationComposer,
+          $$ClinicalRecordsTableCreateCompanionBuilder,
+          $$ClinicalRecordsTableUpdateCompanionBuilder,
+          (
+            ClinicalRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $ClinicalRecordsTable,
+              ClinicalRecord
+            >,
+          ),
+          ClinicalRecord,
+          PrefetchHooks Function()
+        > {
+  $$ClinicalRecordsTableTableManager(
+    _$AppDatabase db,
+    $ClinicalRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ClinicalRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ClinicalRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ClinicalRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> priorPmosDiagnosis = const Value.absent(),
+                Value<String?> diagnosisTerminology = const Value.absent(),
+                Value<String?> diagnosisDate = const Value.absent(),
+                Value<String?> doctorAssessment = const Value.absent(),
+                Value<String?> ultrasoundFindings = const Value.absent(),
+                Value<String?> hormonalTestResults = const Value.absent(),
+                Value<String?> metabolicTestResults = const Value.absent(),
+                Value<String?> medicationHistory = const Value.absent(),
+                Value<String?> otherMedicalHistory = const Value.absent(),
+                Value<String> sourceType = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ClinicalRecordsCompanion(
+                id: id,
+                priorPmosDiagnosis: priorPmosDiagnosis,
+                diagnosisTerminology: diagnosisTerminology,
+                diagnosisDate: diagnosisDate,
+                doctorAssessment: doctorAssessment,
+                ultrasoundFindings: ultrasoundFindings,
+                hormonalTestResults: hormonalTestResults,
+                metabolicTestResults: metabolicTestResults,
+                medicationHistory: medicationHistory,
+                otherMedicalHistory: otherMedicalHistory,
+                sourceType: sourceType,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> priorPmosDiagnosis = const Value.absent(),
+                Value<String?> diagnosisTerminology = const Value.absent(),
+                Value<String?> diagnosisDate = const Value.absent(),
+                Value<String?> doctorAssessment = const Value.absent(),
+                Value<String?> ultrasoundFindings = const Value.absent(),
+                Value<String?> hormonalTestResults = const Value.absent(),
+                Value<String?> metabolicTestResults = const Value.absent(),
+                Value<String?> medicationHistory = const Value.absent(),
+                Value<String?> otherMedicalHistory = const Value.absent(),
+                Value<String> sourceType = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ClinicalRecordsCompanion.insert(
+                id: id,
+                priorPmosDiagnosis: priorPmosDiagnosis,
+                diagnosisTerminology: diagnosisTerminology,
+                diagnosisDate: diagnosisDate,
+                doctorAssessment: doctorAssessment,
+                ultrasoundFindings: ultrasoundFindings,
+                hormonalTestResults: hormonalTestResults,
+                metabolicTestResults: metabolicTestResults,
+                medicationHistory: medicationHistory,
+                otherMedicalHistory: otherMedicalHistory,
+                sourceType: sourceType,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ClinicalRecordsTable, ClinicalRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ClinicalRecordsTable,
+                    ClinicalRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ClinicalRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ClinicalRecordsTable,
+      ClinicalRecord,
+      $$ClinicalRecordsTableFilterComposer,
+      $$ClinicalRecordsTableOrderingComposer,
+      $$ClinicalRecordsTableAnnotationComposer,
+      $$ClinicalRecordsTableCreateCompanionBuilder,
+      $$ClinicalRecordsTableUpdateCompanionBuilder,
+      (
+        ClinicalRecord,
+        BaseReferences<_$AppDatabase, $ClinicalRecordsTable, ClinicalRecord>,
+      ),
+      ClinicalRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$ResearchConsentRecordsTableCreateCompanionBuilder =
+    ResearchConsentRecordsCompanion Function({
+      required String id,
+      Value<bool> isConsented,
+      Value<String> scope,
+      Value<String> consentVersion,
+      Value<DateTime?> grantedAt,
+      Value<DateTime?> withdrawnAt,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ResearchConsentRecordsTableUpdateCompanionBuilder =
+    ResearchConsentRecordsCompanion Function({
+      Value<String> id,
+      Value<bool> isConsented,
+      Value<String> scope,
+      Value<String> consentVersion,
+      Value<DateTime?> grantedAt,
+      Value<DateTime?> withdrawnAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ResearchConsentRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $ResearchConsentRecordsTable> {
+  $$ResearchConsentRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isConsented => $composableBuilder(
+    column: $table.isConsented,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consentVersion => $composableBuilder(
+    column: $table.consentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get grantedAt => $composableBuilder(
+    column: $table.grantedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ResearchConsentRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ResearchConsentRecordsTable> {
+  $$ResearchConsentRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isConsented => $composableBuilder(
+    column: $table.isConsented,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consentVersion => $composableBuilder(
+    column: $table.consentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get grantedAt => $composableBuilder(
+    column: $table.grantedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ResearchConsentRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ResearchConsentRecordsTable> {
+  $$ResearchConsentRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get isConsented => $composableBuilder(
+    column: $table.isConsented,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get consentVersion => $composableBuilder(
+    column: $table.consentVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get grantedAt =>
+      $composableBuilder(column: $table.grantedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ResearchConsentRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ResearchConsentRecordsTable,
+          ResearchConsentRecord,
+          $$ResearchConsentRecordsTableFilterComposer,
+          $$ResearchConsentRecordsTableOrderingComposer,
+          $$ResearchConsentRecordsTableAnnotationComposer,
+          $$ResearchConsentRecordsTableCreateCompanionBuilder,
+          $$ResearchConsentRecordsTableUpdateCompanionBuilder,
+          (
+            ResearchConsentRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $ResearchConsentRecordsTable,
+              ResearchConsentRecord
+            >,
+          ),
+          ResearchConsentRecord,
+          PrefetchHooks Function()
+        > {
+  $$ResearchConsentRecordsTableTableManager(
+    _$AppDatabase db,
+    $ResearchConsentRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ResearchConsentRecordsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ResearchConsentRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ResearchConsentRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> isConsented = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String> consentVersion = const Value.absent(),
+                Value<DateTime?> grantedAt = const Value.absent(),
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ResearchConsentRecordsCompanion(
+                id: id,
+                isConsented: isConsented,
+                scope: scope,
+                consentVersion: consentVersion,
+                grantedAt: grantedAt,
+                withdrawnAt: withdrawnAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> isConsented = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String> consentVersion = const Value.absent(),
+                Value<DateTime?> grantedAt = const Value.absent(),
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ResearchConsentRecordsCompanion.insert(
+                id: id,
+                isConsented: isConsented,
+                scope: scope,
+                consentVersion: consentVersion,
+                grantedAt: grantedAt,
+                withdrawnAt: withdrawnAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ResearchConsentRecordsTable,
+                    ResearchConsentRecord
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ResearchConsentRecordsTable,
+                    ResearchConsentRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ResearchConsentRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ResearchConsentRecordsTable,
+      ResearchConsentRecord,
+      $$ResearchConsentRecordsTableFilterComposer,
+      $$ResearchConsentRecordsTableOrderingComposer,
+      $$ResearchConsentRecordsTableAnnotationComposer,
+      $$ResearchConsentRecordsTableCreateCompanionBuilder,
+      $$ResearchConsentRecordsTableUpdateCompanionBuilder,
+      (
+        ResearchConsentRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $ResearchConsentRecordsTable,
+          ResearchConsentRecord
+        >,
+      ),
+      ResearchConsentRecord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6984,4 +10073,13 @@ class $AppDatabaseManager {
       $$PredictionHistoriesTableTableManager(_db, _db.predictionHistories);
   $$SyncMetadataTableTableTableManager get syncMetadataTable =>
       $$SyncMetadataTableTableTableManager(_db, _db.syncMetadataTable);
+  $$PmosScreeningsTableTableManager get pmosScreenings =>
+      $$PmosScreeningsTableTableManager(_db, _db.pmosScreenings);
+  $$ClinicalRecordsTableTableManager get clinicalRecords =>
+      $$ClinicalRecordsTableTableManager(_db, _db.clinicalRecords);
+  $$ResearchConsentRecordsTableTableManager get researchConsentRecords =>
+      $$ResearchConsentRecordsTableTableManager(
+        _db,
+        _db.researchConsentRecords,
+      );
 }

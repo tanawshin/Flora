@@ -17,9 +17,11 @@ import 'package:flora/features/calendar/calendar_screen.dart';
 import 'package:flora/features/cycle_insights/cycle_insights_screen.dart';
 import 'package:flora/features/dashboard/dashboard_screen.dart';
 import 'package:flora/features/period_tracking/log_period_screen.dart';
+import 'package:flora/features/pmos/pmos_screening_screen.dart';
 import 'package:flora/features/symptom_tracking/symptom_mood_screen.dart';
 import 'package:flora/shared/providers/app_providers.dart';
 import 'package:flora/shared/widgets/flora_bottom_nav_bar.dart';
+import 'package:flora/shared/widgets/overlap_resolution_dialog.dart';
 
 void main() {
   setUpAll(() {
@@ -669,10 +671,22 @@ void main() {
       of: find.byType(DashboardScreen),
       matching: find.byType(Scrollable),
     );
-    await tester.drag(homeScroll, const Offset(0, -400));
+    await tester.scrollUntilVisible(
+      find.text('Add Note'),
+      150,
+      scrollable: homeScroll,
+    );
+    await tester.ensureVisible(find.text('Add Note'));
     await tester.pumpAndSettle();
     final addNoteRect = tester.getRect(find.text('Add Note'));
     expect(addNoteRect.bottom, lessThanOrEqualTo(navRect.top));
+    await tester.scrollUntilVisible(
+      find.text('See Insights'),
+      150,
+      scrollable: homeScroll,
+    );
+    await tester.ensureVisible(find.text('See Insights'));
+    await tester.pumpAndSettle();
     final seeInsightsRect = tester.getRect(find.text('See Insights'));
     expect(seeInsightsRect.bottom, lessThanOrEqualTo(navRect.top));
 
@@ -851,6 +865,251 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(resolvedTextColor('Actual Bleeding'), Colors.white);
     expect(resolvedTextColor('Spotting'), FloraColors.eveningText);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Gap confirmation dialog stacks buttons cleanly without overlap on 360dp viewport',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: FloraTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () {
+                  showGapConfirmationDialog(
+                    context,
+                    date: DateTime(2026, 12, 18),
+                    gapDays: 1,
+                  );
+                },
+                child: const Text('Open Gap Dialog'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open Gap Dialog'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gap Between Bleeding Days'), findsOneWidget);
+    final cancelRect = tester.getRect(find.text('Cancel'));
+    final separateRect = tester.getRect(find.text('Keep Separate'));
+    final confirmRect = tester.getRect(find.text('Confirm Continuous Range'));
+
+    // Strictly stacked vertically with zero bounding-box overlap
+    expect(cancelRect.bottom, lessThan(separateRect.top));
+    expect(separateRect.bottom, lessThan(confirmRect.top));
+    expect(confirmRect.right, lessThanOrEqualTo(340));
+  });
+
+  testWidgets('SwitchTheme provides distinct OFF/ON track and thumb contrast in light and dark modes',
+      (WidgetTester tester) async {
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      final theme = brightness == Brightness.light
+          ? FloraTheme.light()
+          : FloraTheme.dark();
+
+      final offTrack = theme.switchTheme.trackColor?.resolve(<WidgetState>{});
+      final offOutline =
+          theme.switchTheme.trackOutlineColor?.resolve(<WidgetState>{});
+      final offThumb = theme.switchTheme.thumbColor?.resolve(<WidgetState>{});
+      final onTrack =
+          theme.switchTheme.trackColor?.resolve({WidgetState.selected});
+
+      expect(offTrack, isNotNull);
+      expect(offOutline, isNotNull);
+      expect(offThumb, isNotNull);
+      expect(onTrack, isNotNull);
+      expect(offTrack, isNot(equals(theme.cardTheme.color)));
+      expect(offThumb, isNot(equals(offTrack)));
+      expect(onTrack, isNot(equals(offTrack)));
+    }
+  });
+
+  testWidgets(
+      'PMOS Screening flow from Home card, Clinical Info, and Settings Research Data Consent default-OFF toggle work end-to-end',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      onboardingCompleted: true,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Home renders optional PMOS Screening entry card
+    expect(find.text('PMOS Screening'), findsOneWidget);
+    await tester.ensureVisible(find.text('PMOS Screening'));
+    await tester.tap(find.text('PMOS Screening'));
+    await tester.pumpAndSettle();
+
+    // Intro screen displays exact guidance and action buttons
+    expect(find.byType(PmosScreeningScreen), findsOneWidget);
+    expect(find.text('Virtual PMOS Screening'), findsOneWidget);
+    expect(find.text('Start Screening'), findsOneWidget);
+    expect(find.text('Learn More'), findsOneWidget);
+    expect(find.text('Not Now'), findsOneWidget);
+
+    // Optional Clinical Info opens cleanly
+    await tester.ensureVisible(find.text('My Clinical Information (Optional)'));
+    await tester.tap(find.text('My Clinical Information (Optional)'));
+    await tester.pumpAndSettle();
+    expect(find.text('My Clinical Information'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    // Start Screening -> skip through adaptive steps -> Result with disclaimer
+    await tester.tap(find.text('Start Screening'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 6'), findsOneWidget);
+
+    final questionnaireScroll = find
+        .descendant(
+          of: find.byType(PmosScreeningScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (var i = 0; i < 5; i++) {
+      final skipBtn = find.text('Skip Step');
+      await tester.scrollUntilVisible(
+        skipBtn,
+        250,
+        scrollable: questionnaireScroll,
+      );
+      await tester.ensureVisible(skipBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(skipBtn);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Step 6 of 6'), findsOneWidget);
+    final completeBtn = find.text('View Screening Summary');
+    await tester.scrollUntilVisible(
+      completeBtn,
+      250,
+      scrollable: questionnaireScroll,
+    );
+    await tester.ensureVisible(completeBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(completeBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Insufficient Information'), findsOneWidget);
+    expect(
+      find.textContaining('does not diagnose PMOS or replace professional medical advice'),
+      findsOneWidget,
+    );
+
+    // Return to Home, then open Settings to verify Research Data Consent default OFF & opt-in/withdraw
+    await tester.scrollUntilVisible(
+      find.text('Back to PMOS Overview'),
+      250,
+      scrollable: questionnaireScroll,
+    );
+    await tester.ensureVisible(find.text('Back to PMOS Overview'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to PMOS Overview'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Not Now'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not Now'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    final settingsScroll = find
+        .descendant(
+          of: find.byType(ListView).last,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Allow My PMOS-Related Data to Be Used for Research'),
+      250,
+      scrollable: settingsScroll,
+    );
+    await tester.pumpAndSettle();
+
+    final consentSwitch = find.ancestor(
+      of: find.text('Allow My PMOS-Related Data to Be Used for Research'),
+      matching: find.byType(SwitchListTile),
+    );
+    expect(tester.widget<SwitchListTile>(consentSwitch).value, isFalse);
+
+    // Tap switch to open informed consent notice dialog
+    await tester.ensureVisible(consentSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(consentSwitch);
+    await tester.pumpAndSettle();
+    expect(find.text('Research Data Consent Notice'), findsOneWidget);
+    expect(find.text('Enable Research Consent'), findsOneWidget);
+
+    await tester.tap(find.text('Enable Research Consent'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(consentSwitch).value, isTrue);
+    expect(find.text('Withdraw Research Consent'), findsOneWidget);
+
+    // Withdraw consent explicitly
+    await tester.ensureVisible(find.text('Withdraw Research Consent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Withdraw Research Consent'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Withdraw Research Consent'),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Allow My PMOS-Related Data to Be Used for Research'),
+      -200,
+      scrollable: settingsScroll,
+    );
+    await tester.ensureVisible(consentSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(consentSwitch).value, isFalse);
+
+    // Verify About Flora shows updated version 2.0.0
+    await tester.scrollUntilVisible(
+      find.textContaining('Flora v2.0.0'),
+      200,
+      scrollable: settingsScroll,
+    );
+    await tester.ensureVisible(find.textContaining('Flora v2.0.0'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Flora v2.0.0'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

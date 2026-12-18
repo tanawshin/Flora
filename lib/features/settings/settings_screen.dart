@@ -9,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
 import '../../core/errors/flora_exceptions.dart';
+import '../../pmos/pmos_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
+import '../../shared/widgets/flora_dialogs.dart';
 import '../../shared/widgets/google_sign_in_dialogs.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -30,8 +32,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final controller = TextEditingController();
     final result = await showDialog<String?>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
+      builder: (ctx) => FloraDialog(
+        title: title,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,13 +52,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
         actions: [
-          TextButton(
+          FloraDialogAction(
+            label: 'Cancel',
+            style: FloraDialogActionStyle.text,
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
+          FloraDialogAction(
+            label: 'Continue',
+            style: FloraDialogActionStyle.primary,
             onPressed: () => Navigator.of(ctx).pop(controller.text),
-            child: const Text('Continue'),
           ),
         ],
       ),
@@ -78,43 +82,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Edit Profile'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Display Name'),
+      builder: (ctx) => FloraDialog(
+        title: 'Edit Profile',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Display Name'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: cycleCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Typical Cycle Length (days)',
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: cycleCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Typical Cycle Length (days)',
-                ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: bleedCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Typical Bleeding Duration (days)',
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: bleedCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Typical Bleeding Duration (days)',
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         actions: [
-          TextButton(
+          FloraDialogAction(
+            label: 'Cancel',
+            style: FloraDialogActionStyle.text,
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
+          FloraDialogAction(
+            label: 'Save',
+            style: FloraDialogActionStyle.primary,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Save'),
           ),
         ],
       ),
@@ -221,22 +225,174 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _handleResearchConsentToggle(
+    bool nextValue,
+    ResearchConsentState current,
+  ) async {
+    if (nextValue) {
+      await _showResearchConsentNoticeDialog(initialScope: current.scope);
+    } else {
+      await _showWithdrawConsentDialog();
+    }
+  }
+
+  Future<void> _showResearchConsentNoticeDialog({
+    ResearchConsentScope initialScope = ResearchConsentScope.futureOnly,
+    bool readOnlyReview = false,
+  }) async {
+    var includeHistorical =
+        initialScope == ResearchConsentScope.includeHistorical;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => FloraDialog(
+          title: 'Research Data Consent Notice',
+          icon: Icons.science_outlined,
+          maxWidth: 500,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Help contribute to PMOS-related research.\n\n'
+                'With your permission, information you provide through Flora may be used for research purposes to help improve understanding of menstrual health and PMOS-related patterns.\n\n'
+                'Your participation is completely voluntary. Your decision will not affect your access to Flora, menstrual tracking, or the Virtual PMOS Screening.\n\n'
+                'You can decline or withdraw your consent at any time.',
+              ),
+              const SizedBox(height: 14),
+              Text(
+                '1. Purpose: PMOS-related research and statistical pattern analysis.\n'
+                '2. Data categories: Menstrual history, Virtual PMOS Screening responses/outcomes, related symptoms, and optional clinical information you choose to enter.\n'
+                '3. Privacy & confidentiality limits: Direct identifiers (such as your name and email) are removed before any research dataset preparation. While de-identification safeguards are applied, complete anonymity cannot be guaranteed if rare combinations of health patterns exist.\n'
+                '4. Voluntary participation: Declining or withdrawing never limits any Flora feature or prediction.\n'
+                '5. Withdrawal: You can withdraw consent at any time in Settings -> Privacy.\n'
+                '6. Data handling & retention: Your data remains local-first until an authorized research export occurs under this consent scope. Withdrawing stops all future research use, though records already included in completed research analyses cannot always be retroactively removed.',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+              if (!readOnlyReview) ...[
+                const SizedBox(height: 14),
+                Text(
+                  'Consent Scope (Default: future data only)',
+                  style: Theme.of(ctx).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: includeHistorical,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                    'Also include previously collected eligible records',
+                  ),
+                  subtitle: const Text(
+                    'Leave unchecked to include only eligible records created from the time consent is granted onward.',
+                  ),
+                  onChanged: (v) => setDialogState(
+                    () => includeHistorical = v ?? false,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: readOnlyReview
+              ? [
+                  FloraDialogAction(
+                    label: 'Close',
+                    style: FloraDialogActionStyle.primary,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                  ),
+                ]
+              : [
+                  FloraDialogAction(
+                    label: 'Cancel',
+                    style: FloraDialogActionStyle.text,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                  ),
+                  FloraDialogAction(
+                    label: 'Enable Research Consent',
+                    style: FloraDialogActionStyle.primary,
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                  ),
+                ],
+        ),
+      ),
+    );
+
+    if (confirmed == true && !readOnlyReview) {
+      final scope = includeHistorical
+          ? ResearchConsentScope.includeHistorical
+          : ResearchConsentScope.futureOnly;
+      await ref.read(pmosRepositoryProvider).grantResearchConsent(scope: scope);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Research Data Consent enabled with your selected scope.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showWithdrawConsentDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => FloraDialog(
+        title: 'Withdraw Research Consent?',
+        icon: Icons.privacy_tip_outlined,
+        content: const Text(
+          'Turning off Research Data Consent immediately stops authorizing any new research use of your PMOS-related data and excludes your records from any future research datasets.\n\n'
+          'Your menstrual records, PMOS screening history, clinical information, and Flora account will NOT be deleted.\n\n'
+          'Note: Data already transferred or included in completed research analyses prior to withdrawal cannot always be retroactively removed.',
+        ),
+        actions: [
+          FloraDialogAction(
+            label: 'Cancel',
+            style: FloraDialogActionStyle.text,
+            onPressed: () => Navigator.of(ctx).pop(false),
+          ),
+          FloraDialogAction(
+            label: 'Withdraw Research Consent',
+            style: FloraDialogActionStyle.destructive,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(pmosRepositoryProvider).withdrawResearchConsent();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Research consent withdrawn. Your local Flora records remain intact.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _deleteAllData() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete All Personal Data?'),
+      builder: (ctx) => FloraDialog(
+        title: 'Delete All Personal Data?',
         content: const Text(
-          'This permanently deletes all local periods, bleeding logs, symptoms, moods, notes, and prediction history on this device. Cloud backups in Google Drive are not automatically deleted.',
+          'This permanently deletes all local periods, bleeding logs, symptoms, moods, notes, prediction history, PMOS screenings, clinical records, and research consent records on this device. Cloud backups in Google Drive are not automatically deleted.',
         ),
         actions: [
-          TextButton(
+          FloraDialogAction(
+            label: 'Cancel',
+            style: FloraDialogActionStyle.text,
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
+          FloraDialogAction(
+            label: 'Delete Permanently',
+            style: FloraDialogActionStyle.destructive,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete Permanently'),
           ),
         ],
       ),
@@ -258,6 +414,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final syncMeta = ref.watch(syncMetadataStreamProvider).asData?.value;
     final account = ref.watch(googleAccountProvider).asData?.value;
     final themePref = ref.watch(themePreferenceProvider);
+    final consent = ref.watch(researchConsentStreamProvider).asData?.value ??
+        const ResearchConsentState(
+          isConsented: false,
+          scope: ResearchConsentScope.futureOnly,
+          consentVersion: AppConstants.researchConsentVersion,
+        );
 
     final syncStatus = account == null
         ? SyncStatus.notConnected
@@ -580,6 +742,83 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 16),
 
+          // Research Data Consent (strictly independent & default OFF)
+          FloraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Research Data Consent',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _ResearchConsentBadge(isConsented: consent.isConsented),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Voluntary PMOS research participation is completely separate from app usage, screening access, clinical notes, and Google sign-in.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Allow My PMOS-Related Data to Be Used for Research',
+                  ),
+                  subtitle: Text(
+                    consent.isConsented
+                        ? 'Consent active (${consent.consentVersion})'
+                        : 'OFF by default — your data is excluded from research',
+                  ),
+                  value: consent.isConsented,
+                  onChanged: (next) =>
+                      _handleResearchConsentToggle(next, consent),
+                ),
+                if (consent.grantedAt != null || consent.withdrawnAt != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      if (consent.isConsented && consent.grantedAt != null)
+                        'Granted: ${consent.grantedAt!.toLocal()}',
+                      if (consent.isConsented) 'Scope: ${consent.scope.label}',
+                      'Notice version: ${consent.consentVersion}',
+                      if (!consent.isConsented && consent.withdrawnAt != null)
+                        'Withdrawn: ${consent.withdrawnAt!.toLocal()}',
+                    ].join('\n'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _showResearchConsentNoticeDialog(
+                        initialScope: consent.scope,
+                        readOnlyReview: consent.isConsented,
+                      ),
+                      icon: const Icon(Icons.policy_outlined),
+                      label: const Text('Review Consent Notice'),
+                    ),
+                    if (consent.isConsented)
+                      OutlinedButton.icon(
+                        onPressed: _showWithdrawConsentDialog,
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
+                        label: const Text('Withdraw Research Consent'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Privacy & About Flora
           FloraCard(
             child: Column(
@@ -591,7 +830,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Flora is local-first: all menstrual records, symptoms, moods, and notes are stored in an on-device SQLite database and work completely offline. No advertising or analytics SDKs are included.\n\nWhen you choose to connect Google Drive, Flora requests only the hidden appDataFolder scope and encrypts your backup locally with AES-256-GCM before upload.\n\nDisclaimer: Flora is a personal cycle tracking companion and is not a certified medical device or diagnostic tool.',
+                  'Flora is local-first: all menstrual records, symptoms, moods, notes, optional PMOS screenings, and optional clinical notes are stored in an on-device SQLite database and work completely offline. No advertising or analytics SDKs are included.\n\nPMOS research participation is strictly opt-in (OFF by default) and requires separate explicit consent above. When you choose to connect Google Drive, Flora requests only the hidden appDataFolder scope and encrypts your backup locally with AES-256-GCM before upload.\n\nDisclaimer: Flora is a personal cycle tracking companion and informational PMOS screening tool—it is not a certified medical device or diagnostic service.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),
@@ -632,6 +871,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ResearchConsentBadge extends StatelessWidget {
+  const _ResearchConsentBadge({required this.isConsented});
+
+  final bool isConsented;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isConsented
+        ? (isDark ? FloraColors.deepViolet : FloraColors.lightLavender)
+        : (isDark ? FloraColors.eveningSurface : FloraColors.warmWhite);
+    final border = isConsented
+        ? (isDark ? FloraColors.lavender : FloraColors.royalPurple)
+        : (isDark ? FloraColors.eveningBorder : FloraColors.lavender);
+    final fg = isConsented
+        ? (isDark ? Colors.white : FloraColors.deepViolet)
+        : (isDark ? FloraColors.eveningText : FloraColors.darkText);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 1.1),
+      ),
+      child: Text(
+        isConsented ? 'Active' : 'OFF',
+        style: TextStyle(
+          color: fg,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          height: 1.1,
+        ),
       ),
     );
   }

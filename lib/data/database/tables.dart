@@ -122,3 +122,57 @@ class SyncMetadataTable extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+class PmosScreenings extends Table {
+  TextColumn get id => text()();
+  TextColumn get status => text()(); // in_progress | completed
+  TextColumn get answersJson => text()();
+  TextColumn get resultCategory => text().nullable()();
+  TextColumn get resultSummaryJson => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class ClinicalRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get priorPmosDiagnosis => text().nullable()(); // yes | no | unsure
+  TextColumn get diagnosisTerminology => text().nullable()();
+  TextColumn get diagnosisDate => text().nullable()(); // YYYY-MM-DD
+  TextColumn get doctorAssessment => text().nullable()();
+  TextColumn get ultrasoundFindings => text().nullable()();
+  TextColumn get hormonalTestResults => text().nullable()();
+  TextColumn get metabolicTestResults => text().nullable()();
+  TextColumn get medicationHistory => text().nullable()();
+  TextColumn get otherMedicalHistory => text().nullable()();
+  TextColumn get sourceType =>
+      text().withDefault(const Constant('userEntered'))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class ResearchConsentRecords extends Table {
+  TextColumn get id => text()();
+  BoolColumn get isConsented =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get scope =>
+      text().withDefault(const Constant('futureOnly'))();
+  TextColumn get consentVersion =>
+      text().withDefault(const Constant('pmos-consent-v1.0'))();
+  DateTimeColumn get grantedAt => dateTime().nullable()();
+  DateTimeColumn get withdrawnAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

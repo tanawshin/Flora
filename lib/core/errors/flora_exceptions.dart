@@ -73,3 +73,7 @@ class SyncException extends FloraException {
 class DecryptionException extends FloraException {
   const DecryptionException(super.message);
 }
+
+class ResearchConsentRequiredException extends FloraException {
+  const ResearchConsentRequiredException(super.message);
+}

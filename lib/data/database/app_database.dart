@@ -20,6 +20,9 @@ part 'app_database.g.dart';
     DailyNotes,
     PredictionHistories,
     SyncMetadataTable,
+    PmosScreenings,
+    ClinicalRecords,
+    ResearchConsentRecords,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +58,12 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_daily_notes_date ON daily_notes(date);',
           );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_pmos_screenings_updated ON pmos_screenings(updated_at);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_clinical_records_updated ON clinical_records(updated_at);',
+          );
         },
         onUpgrade: (Migrator m, int from, int to) async {
           // Non-destructive migrations only. Never silently drop user tables.
@@ -66,6 +75,17 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(
                 dailyBleedingRecords,
                 dailyBleedingRecords.bloodColor,
+              );
+            }
+            if (from < 3) {
+              await m.createTable(pmosScreenings);
+              await m.createTable(clinicalRecords);
+              await m.createTable(researchConsentRecords);
+              await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_pmos_screenings_updated ON pmos_screenings(updated_at);',
+              );
+              await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_clinical_records_updated ON clinical_records(updated_at);',
               );
             }
           } catch (e) {
@@ -86,6 +106,9 @@ class AppDatabase extends _$AppDatabase {
       await delete(moodRecords).go();
       await delete(dailyNotes).go();
       await delete(predictionHistories).go();
+      await delete(pmosScreenings).go();
+      await delete(clinicalRecords).go();
+      await delete(researchConsentRecords).go();
       await delete(syncMetadataTable).go();
       await delete(userProfiles).go();
     });
