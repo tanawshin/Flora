@@ -402,7 +402,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     children: selectedMoods.map((m) {
                       final mood = MoodType.fromKey(m.mood);
                       return Chip(
-                        backgroundColor: FloraColors.blush,
+                        backgroundColor:
+                            Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF4B2B44)
+                                : FloraColors.blush,
                         label: Text('Mood: ${mood.label}'),
                         onDeleted: () => ref
                             .read(trackingRepositoryProvider)

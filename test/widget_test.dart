@@ -787,4 +787,73 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.runAsync(() => db.close());
   });
+
+  testWidgets(
+      'Log Period chips and Settings connection status have crisp light & dark contrast',
+      (WidgetTester tester) async {
+    Color? resolvedTextColor(String text) {
+      final element = tester.element(find.text(text).first);
+      final textWidget = element.widget as Text;
+      return textWidget.style?.color ?? DefaultTextStyle.of(element).style.color;
+    }
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/log'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Light mode: Selected Actual Bleeding & Medium flow -> white text;
+    // Unselected Spotting, Light, Heavy -> dark text (#30263A).
+    expect(resolvedTextColor('Actual Bleeding'), Colors.white);
+    expect(resolvedTextColor('Spotting'), FloraColors.darkText);
+    expect(resolvedTextColor('Medium'), Colors.white);
+    expect(resolvedTextColor('Light'), FloraColors.darkText);
+    expect(resolvedTextColor('Heavy'), FloraColors.darkText);
+
+    // Switching flow updates colours cleanly
+    await tester.tap(find.text('Heavy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(resolvedTextColor('Heavy'), Colors.white);
+    expect(resolvedTextColor('Medium'), FloraColors.darkText);
+
+    // Settings light mode: "Not connected" status badge uses dark text
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(resolvedTextColor('Not connected'), FloraColors.darkText);
+
+    // Switch to dark mode and verify "Not connected" adapts to light text
+    await profileRepo.updateProfile(themePreference: ThemePreference.dark);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(resolvedTextColor('Not connected'), FloraColors.eveningText);
+
+    // And Log Period dark mode unselected chips use light text
+    await tester.tap(find.text('Log'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(resolvedTextColor('Actual Bleeding'), Colors.white);
+    expect(resolvedTextColor('Spotting'), FloraColors.eveningText);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
 }

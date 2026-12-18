@@ -343,7 +343,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Chip(label: Text(syncStatus.label)),
+                    _ConnectionStatusBadge(status: syncStatus),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -381,30 +381,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
                 if (_syncFeedback != null) ...[
                   const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _syncFeedbackIsError
-                          ? FloraColors.blush
-                          : FloraColors.lightLavender.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _syncFeedbackIsError
-                            ? FloraColors.dustyRose
-                            : FloraColors.lavender,
-                      ),
-                    ),
-                    child: Text(
-                      _syncFeedback!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: FloraColors.darkText,
-                            fontWeight: FontWeight.w600,
+                  Builder(
+                    builder: (ctx) {
+                      final isDark =
+                          Theme.of(ctx).brightness == Brightness.dark;
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _syncFeedbackIsError
+                              ? (isDark
+                                  ? const Color(0xFF4B2B44)
+                                  : FloraColors.blush)
+                              : (isDark
+                                  ? FloraColors.eveningSurface
+                                  : FloraColors.lightLavender
+                                      .withValues(alpha: 0.55)),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: _syncFeedbackIsError
+                                ? (isDark
+                                    ? const Color(0xFFF08AA4)
+                                    : FloraColors.dustyRose)
+                                : (isDark
+                                    ? FloraColors.eveningBorder
+                                    : FloraColors.lavender),
                           ),
-                    ),
+                        ),
+                        child: Text(
+                          _syncFeedback!,
+                          style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                                color: isDark
+                                    ? FloraColors.eveningText
+                                    : FloraColors.darkText,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      );
+                    },
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -614,6 +631,76 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ConnectionStatusBadge extends StatelessWidget {
+  const _ConnectionStatusBadge({required this.status});
+
+  final SyncStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isConnected = status == SyncStatus.connected ||
+        status == SyncStatus.synced ||
+        status == SyncStatus.syncing;
+    final isError =
+        status == SyncStatus.failed || status == SyncStatus.signInRequired;
+
+    final Color bgColor;
+    final Color borderColor;
+    final Color textColor;
+    final Color iconColor;
+    final IconData icon;
+
+    if (isConnected) {
+      bgColor = isDark ? FloraColors.deepViolet : FloraColors.lightLavender;
+      borderColor = isDark ? FloraColors.lavender : FloraColors.royalPurple;
+      textColor = isDark ? Colors.white : FloraColors.deepViolet;
+      iconColor = isDark ? FloraColors.paleLilac : FloraColors.deepViolet;
+      icon = status == SyncStatus.syncing
+          ? Icons.sync_rounded
+          : Icons.check_circle_rounded;
+    } else if (isError) {
+      bgColor = isDark ? const Color(0xFF4B2B44) : FloraColors.blush;
+      borderColor = isDark ? const Color(0xFFF08AA4) : FloraColors.dustyRose;
+      textColor = isDark ? FloraColors.blush : const Color(0xFF7A1C38);
+      iconColor = isDark ? const Color(0xFFF08AA4) : const Color(0xFF9E2B4E);
+      icon = Icons.error_outline_rounded;
+    } else {
+      bgColor = isDark ? FloraColors.eveningSurface : FloraColors.warmWhite;
+      borderColor = isDark ? FloraColors.eveningBorder : FloraColors.lavender;
+      textColor = isDark ? FloraColors.eveningText : FloraColors.darkText;
+      iconColor =
+          isDark ? FloraColors.eveningSecondaryText : FloraColors.secondaryText;
+      icon = Icons.cloud_off_outlined;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: 1.1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: iconColor),
+          const SizedBox(width: 6),
+          Text(
+            status.label,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
+          ),
         ],
       ),
     );

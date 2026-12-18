@@ -602,9 +602,15 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: FloraColors.warmWhite,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? FloraColors.eveningSurface
+                          : FloraColors.warmWhite,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: FloraColors.lightLavender),
+                      border: Border.all(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? FloraColors.eveningBorder
+                            : FloraColors.lightLavender,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -614,7 +620,10 @@ class _LogPeriodScreenState extends ConsumerState<LogPeriodScreen> {
                               ? '${FloraDateUtils.formatMedium(_rangeStart)} – Ongoing'
                               : FloraDateUtils.formatRange(_rangeStart, _rangeEnd),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                color: FloraColors.deepViolet,
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? FloraColors.paleLilac
+                                    : FloraColors.deepViolet,
                               ),
                         ),
                         const SizedBox(height: 2),

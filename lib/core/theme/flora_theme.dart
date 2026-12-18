@@ -169,18 +169,17 @@ abstract final class FloraTheme {
           return FloraColors.warmWhite;
         }),
         checkmarkColor: Colors.white,
-        labelStyle: WidgetStateTextStyle.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            );
-          }
-          return const TextStyle(
-            color: FloraColors.darkText,
-            fontWeight: FontWeight.w500,
-          );
-        }),
+        deleteIconColor: FloraColors.secondaryText,
+        iconTheme: const IconThemeData(color: FloraColors.deepViolet, size: 16),
+        labelStyle: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return FloraColors.darkText;
+          }),
+        ),
         secondaryLabelStyle: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w600,
@@ -193,6 +192,34 @@ abstract final class FloraTheme {
         }),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return FloraColors.deepViolet;
+            }
+            return FloraColors.warmWhite;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return FloraColors.darkText;
+          }),
+          iconColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return FloraColors.deepViolet;
+          }),
+          side: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const BorderSide(color: FloraColors.deepViolet);
+            }
+            return const BorderSide(color: FloraColors.lightLavender);
+          }),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -366,18 +393,17 @@ abstract final class FloraTheme {
           return FloraColors.eveningSurface;
         }),
         checkmarkColor: Colors.white,
-        labelStyle: WidgetStateTextStyle.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            );
-          }
-          return const TextStyle(
-            color: FloraColors.eveningText,
-            fontWeight: FontWeight.w500,
-          );
-        }),
+        deleteIconColor: FloraColors.eveningSecondaryText,
+        iconTheme: const IconThemeData(color: FloraColors.lavender, size: 16),
+        labelStyle: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return FloraColors.eveningText;
+          }),
+        ),
         secondaryLabelStyle: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w600,
@@ -390,6 +416,34 @@ abstract final class FloraTheme {
         }),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return FloraColors.royalPurple;
+            }
+            return FloraColors.eveningSurface;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return FloraColors.eveningText;
+          }),
+          iconColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return FloraColors.lavender;
+          }),
+          side: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const BorderSide(color: FloraColors.lavender);
+            }
+            return const BorderSide(color: FloraColors.eveningBorder);
+          }),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

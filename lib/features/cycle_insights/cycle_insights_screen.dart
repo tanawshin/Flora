@@ -94,35 +94,46 @@ class _CycleInsightsScreenState extends ConsumerState<CycleInsightsScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           if (processed.warnings.isNotEmpty) ...[
-            FloraCard(
-              backgroundColor: FloraColors.blush,
-              borderColor: FloraColors.softPink,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            Builder(
+              builder: (ctx) {
+                final isDark = Theme.of(ctx).brightness == Brightness.dark;
+                return FloraCard(
+                  backgroundColor:
+                      isDark ? const Color(0xFF4B2B44) : FloraColors.blush,
+                  borderColor:
+                      isDark ? const Color(0xFFF08AA4) : FloraColors.softPink,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.info_outline_rounded,
-                        color: FloraColors.deepViolet,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: isDark
+                                ? FloraColors.blush
+                                : FloraColors.deepViolet,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Data Notes',
+                            style: Theme.of(ctx).textTheme.titleSmall,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Data Notes',
-                        style: Theme.of(context).textTheme.titleSmall,
+                      const SizedBox(height: 6),
+                      ...processed.warnings.map(
+                        (w) => Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            '• $w',
+                            style: Theme.of(ctx).textTheme.bodySmall,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  ...processed.warnings.map(
-                    (w) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text('• $w',
-                          style: Theme.of(context).textTheme.bodySmall),
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
             const SizedBox(height: 16),
           ],
