@@ -176,3 +176,148 @@ class ResearchConsentRecords extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+class PmosClinicalAssessments extends Table {
+  TextColumn get id => text()();
+  TextColumn get physicalAssessmentsJson =>
+      text().withDefault(const Constant('{}'))();
+  TextColumn get labTestsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get ultrasoundExamDate => text().nullable()();
+  BoolColumn get ultrasoundMorphologyAssessed => boolean().nullable()();
+  TextColumn get ultrasoundFindings => text().nullable()();
+  TextColumn get ultrasoundMeasurements => text().nullable()();
+  TextColumn get amhTestDate => text().nullable()();
+  TextColumn get amhResultValue => text().nullable()();
+  TextColumn get amhUnit => text().nullable()();
+  TextColumn get amhReferenceInfo => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class IntercourseEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get occurredDate => text()(); // YYYY-MM-DD
+  TextColumn get approximateTime => text().nullable()();
+  TextColumn get activityType =>
+      text()(); // vaginal | nonVaginal | preferNotToSpecify
+  TextColumn get ejaculationStatus =>
+      text()(); // insideVagina | outsideVagina | none | unsure
+  BoolColumn get contraceptionUsed =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get contraceptiveCategory =>
+      text().nullable()(); // barrier | hormonal | larc | other | none
+  TextColumn get contraceptiveMethod =>
+      text().withDefault(const Constant('none'))();
+  TextColumn get contraceptiveDetailsJson =>
+      text().withDefault(const Constant('{}'))();
+  BoolColumn get usedCorrectly => boolean().nullable()();
+  BoolColumn get contraceptiveFailureReported =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class EmergencyContraceptionRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get intercourseEventId => text().nullable()();
+  TextColumn get method =>
+      text()(); // levonorgestrel | ulipristal | copperIud | otherOrUnsure
+  TextColumn get takenDate => text()(); // YYYY-MM-DD
+  TextColumn get approximateTime => text().nullable()();
+  IntColumn get hoursElapsedSinceIntercourse => integer().nullable()();
+  BoolColumn get vomitedAfterTaking => boolean().nullable()();
+  BoolColumn get additionalUnprotectedIntercourseAfter =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class PregnancyTestRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get testDate => text()(); // YYYY-MM-DD
+  TextColumn get testType => text()(); // homeUrine | laboratory
+  TextColumn get result => text()(); // positive | negative | invalid | unsure
+  BoolColumn get performedAccordingToInstructions => boolean().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class PregnancyAssessmentSnapshots extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get assessedAt => dateTime()();
+  TextColumn get latestRelevantExposureDate => text().nullable()(); // YYYY-MM-DD
+  TextColumn get exposureClassification => text()();
+  TextColumn get contraceptiveReliability => text()();
+  TextColumn get cycleTimingConfidence => text()();
+  BoolColumn get ecTimeSensitive =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get recommendedTestingDate => text().nullable()(); // YYYY-MM-DD
+  TextColumn get earliestTestingDate => text().nullable()(); // YYYY-MM-DD
+  TextColumn get testingStatus => text()();
+  TextColumn get summaryJson => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class PregnancyConsentRecords extends Table {
+  TextColumn get id => text()();
+  BoolColumn get isConsented =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get scope =>
+      text().withDefault(const Constant('futureOnly'))();
+  TextColumn get consentVersion =>
+      text().withDefault(const Constant('pregnancy-consent-v1.0'))();
+  DateTimeColumn get grantedAt => dateTime().nullable()();
+  DateTimeColumn get withdrawnAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class FertilityObservations extends Table {
+  TextColumn get id => text()();
+  TextColumn get date => text()(); // YYYY-MM-DD
+  RealColumn get bbtValue => real().nullable()();
+  TextColumn get bbtUnit =>
+      text().withDefault(const Constant('celsius'))(); // celsius | fahrenheit
+  TextColumn get bbtMeasurementTime => text().nullable()(); // HH:mm
+  TextColumn get cervicalMucus =>
+      text().nullable()(); // dry | sticky | creamy | watery | eggWhite | custom
+  TextColumn get cervicalMucusCustom => text().nullable()();
+  TextColumn get ovulationTestResult =>
+      text().nullable()(); // positive | negative | notTested
+  TextColumn get ovulationSymptomsJson =>
+      text().withDefault(const Constant('[]'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

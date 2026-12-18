@@ -7,10 +7,17 @@ import '../../core/utils/date_utils.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_card.dart';
 
+enum TrackSection { symptoms, mood }
+
 class SymptomMoodScreen extends ConsumerStatefulWidget {
-  const SymptomMoodScreen({super.key, this.initialDate});
+  const SymptomMoodScreen({
+    super.key,
+    this.initialDate,
+    this.initialSection,
+  });
 
   final DateTime? initialDate;
+  final TrackSection? initialSection;
 
   @override
   ConsumerState<SymptomMoodScreen> createState() => _SymptomMoodScreenState();
@@ -27,6 +34,8 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
   final _moodNotesController = TextEditingController();
 
   final _dailyNoteController = TextEditingController();
+  final _scrollController = ScrollController();
+  final _moodSectionKey = GlobalKey();
 
   @override
   void initState() {
@@ -34,6 +43,44 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
     _selectedDate = FloraDateUtils.dateOnly(
       widget.initialDate ?? FloraDateUtils.today(),
     );
+    _scheduleSectionScroll(widget.initialSection);
+  }
+
+  @override
+  void didUpdateWidget(covariant SymptomMoodScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialDate != null) {
+      final incomingDate = FloraDateUtils.dateOnly(widget.initialDate!);
+      if (incomingDate != _selectedDate) {
+        _selectedDate = incomingDate;
+      }
+    }
+    if (widget.initialSection != null) {
+      _scheduleSectionScroll(widget.initialSection);
+    }
+  }
+
+  void _scheduleSectionScroll(TrackSection? section) {
+    if (section == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (section == TrackSection.mood) {
+        final ctx = _moodSectionKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      } else if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
   }
 
   @override
@@ -41,6 +88,7 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
     _symptomNotesController.dispose();
     _moodNotesController.dispose();
     _dailyNoteController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -71,9 +119,12 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Symptoms, Mood & Notes')),
-      body: ListView(
+      body: SingleChildScrollView(
+        controller: _scrollController,
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           FloraCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: ListTile(
@@ -237,6 +288,7 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
 
           // Mood Tracker Card
           FloraCard(
+            key: _moodSectionKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -501,6 +553,7 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
             }),
           ],
         ],
+        ),
       ),
     );
   }

@@ -59,7 +59,19 @@ class SyncRepository {
     final predictions = await _db.select(_db.predictionHistories).get();
     final pmosScreenings = await _db.select(_db.pmosScreenings).get();
     final clinicalRecords = await _db.select(_db.clinicalRecords).get();
+    final pmosClinicalAssessments =
+        await _db.select(_db.pmosClinicalAssessments).get();
     final researchConsents = await _db.select(_db.researchConsentRecords).get();
+    final intercourseEvents = await _db.select(_db.intercourseEvents).get();
+    final emergencyContraceptions =
+        await _db.select(_db.emergencyContraceptionRecords).get();
+    final pregnancyTests = await _db.select(_db.pregnancyTestRecords).get();
+    final pregnancySnapshots =
+        await _db.select(_db.pregnancyAssessmentSnapshots).get();
+    final pregnancyConsents =
+        await _db.select(_db.pregnancyConsentRecords).get();
+    final fertilityObservations =
+        await _db.select(_db.fertilityObservations).get();
 
     final primaryProfile = profiles.isNotEmpty ? profiles.first : null;
     final userId = primaryProfile?.email ?? primaryProfile?.id ?? 'local_user';
@@ -83,8 +95,27 @@ class SyncRepository {
           pmosScreenings.map(BackupPayload.pmosScreeningToMap).toList(),
       clinicalRecords:
           clinicalRecords.map(BackupPayload.clinicalRecordToMap).toList(),
+      pmosClinicalAssessments: pmosClinicalAssessments
+          .map(BackupPayload.pmosClinicalAssessmentToMap)
+          .toList(),
       researchConsentRecords:
           researchConsents.map(BackupPayload.researchConsentToMap).toList(),
+      intercourseEvents:
+          intercourseEvents.map(BackupPayload.intercourseEventToMap).toList(),
+      emergencyContraceptionRecords: emergencyContraceptions
+          .map(BackupPayload.emergencyContraceptionToMap)
+          .toList(),
+      pregnancyTestRecords:
+          pregnancyTests.map(BackupPayload.pregnancyTestToMap).toList(),
+      pregnancyAssessmentSnapshots: pregnancySnapshots
+          .map(BackupPayload.pregnancySnapshotToMap)
+          .toList(),
+      pregnancyConsentRecords: pregnancyConsents
+          .map(BackupPayload.pregnancyConsentToMap)
+          .toList(),
+      fertilityObservations: fertilityObservations
+          .map(BackupPayload.fertilityObservationToMap)
+          .toList(),
     );
   }
 
@@ -478,6 +509,300 @@ class SyncRepository {
                     DateTime.parse(raw['createdAt'] as String).toUtc(),
                   ),
                   updatedAt: Value(remoteUpdated),
+                ),
+              );
+        }
+      }
+
+      // 11. Merge IntercourseEvents by UUID.
+      for (final raw in remote.intercourseEvents) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.intercourseEvents)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db.into(_db.intercourseEvents).insertOnConflictUpdate(
+                IntercourseEventsCompanion(
+                  id: Value(id),
+                  occurredDate: Value(raw['occurredDate'] as String),
+                  approximateTime: Value(raw['approximateTime'] as String?),
+                  activityType: Value(raw['activityType'] as String),
+                  ejaculationStatus: Value(raw['ejaculationStatus'] as String),
+                  contraceptionUsed:
+                      Value(raw['contraceptionUsed'] as bool? ?? false),
+                  contraceptiveCategory:
+                      Value(raw['contraceptiveCategory'] as String?),
+                  contraceptiveMethod: Value(
+                    raw['contraceptiveMethod'] as String? ?? 'none',
+                  ),
+                  contraceptiveDetailsJson: Value(
+                    raw['contraceptiveDetailsJson'] as String? ?? '{}',
+                  ),
+                  usedCorrectly: Value(raw['usedCorrectly'] as bool?),
+                  contraceptiveFailureReported: Value(
+                    raw['contraceptiveFailureReported'] as bool? ?? false,
+                  ),
+                  notes: Value(raw['notes'] as String?),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 12. Merge EmergencyContraceptionRecords by UUID.
+      for (final raw in remote.emergencyContraceptionRecords) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.emergencyContraceptionRecords)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db
+              .into(_db.emergencyContraceptionRecords)
+              .insertOnConflictUpdate(
+                EmergencyContraceptionRecordsCompanion(
+                  id: Value(id),
+                  intercourseEventId:
+                      Value(raw['intercourseEventId'] as String?),
+                  method: Value(raw['method'] as String),
+                  takenDate: Value(raw['takenDate'] as String),
+                  approximateTime: Value(raw['approximateTime'] as String?),
+                  hoursElapsedSinceIntercourse:
+                      Value(raw['hoursElapsedSinceIntercourse'] as int?),
+                  vomitedAfterTaking: Value(raw['vomitedAfterTaking'] as bool?),
+                  additionalUnprotectedIntercourseAfter: Value(
+                    raw['additionalUnprotectedIntercourseAfter'] as bool? ??
+                        false,
+                  ),
+                  notes: Value(raw['notes'] as String?),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 13. Merge PregnancyTestRecords by UUID.
+      for (final raw in remote.pregnancyTestRecords) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.pregnancyTestRecords)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db.into(_db.pregnancyTestRecords).insertOnConflictUpdate(
+                PregnancyTestRecordsCompanion(
+                  id: Value(id),
+                  testDate: Value(raw['testDate'] as String),
+                  testType: Value(raw['testType'] as String),
+                  result: Value(raw['result'] as String),
+                  performedAccordingToInstructions:
+                      Value(raw['performedAccordingToInstructions'] as bool?),
+                  notes: Value(raw['notes'] as String?),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 14. Merge PregnancyAssessmentSnapshots by UUID.
+      for (final raw in remote.pregnancyAssessmentSnapshots) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.pregnancyAssessmentSnapshots)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db
+              .into(_db.pregnancyAssessmentSnapshots)
+              .insertOnConflictUpdate(
+                PregnancyAssessmentSnapshotsCompanion(
+                  id: Value(id),
+                  assessedAt: Value(
+                    DateTime.parse(raw['assessedAt'] as String).toUtc(),
+                  ),
+                  latestRelevantExposureDate:
+                      Value(raw['latestRelevantExposureDate'] as String?),
+                  exposureClassification:
+                      Value(raw['exposureClassification'] as String),
+                  contraceptiveReliability:
+                      Value(raw['contraceptiveReliability'] as String),
+                  cycleTimingConfidence:
+                      Value(raw['cycleTimingConfidence'] as String),
+                  ecTimeSensitive:
+                      Value(raw['ecTimeSensitive'] as bool? ?? false),
+                  recommendedTestingDate:
+                      Value(raw['recommendedTestingDate'] as String?),
+                  earliestTestingDate:
+                      Value(raw['earliestTestingDate'] as String?),
+                  testingStatus: Value(raw['testingStatus'] as String),
+                  summaryJson: Value(raw['summaryJson'] as String? ?? '{}'),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 15. Merge PregnancyConsentRecords (independent from PMOS consent).
+      for (final raw in remote.pregnancyConsentRecords) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final local = await (_db.select(_db.pregnancyConsentRecords)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null || remoteUpdated.isAfter(local.updatedAt.toUtc())) {
+          await _db.into(_db.pregnancyConsentRecords).insertOnConflictUpdate(
+                PregnancyConsentRecordsCompanion(
+                  id: Value(id),
+                  isConsented: Value(raw['isConsented'] as bool? ?? false),
+                  scope: Value(raw['scope'] as String? ?? 'futureOnly'),
+                  consentVersion: Value(
+                    raw['consentVersion'] as String? ??
+                        AppConstants.pregnancyResearchConsentVersion,
+                  ),
+                  grantedAt: Value(
+                    raw['grantedAt'] != null
+                        ? DateTime.parse(raw['grantedAt'] as String).toUtc()
+                        : null,
+                  ),
+                  withdrawnAt: Value(
+                    raw['withdrawnAt'] != null
+                        ? DateTime.parse(raw['withdrawnAt'] as String).toUtc()
+                        : null,
+                  ),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                ),
+              );
+        }
+      }
+
+      // 16. Merge PmosClinicalAssessments by UUID.
+      for (final raw in remote.pmosClinicalAssessments) {
+        final id = raw['id'] as String;
+        final remoteUpdated = DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.pmosClinicalAssessments)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db
+              .into(_db.pmosClinicalAssessments)
+              .insertOnConflictUpdate(
+                PmosClinicalAssessmentsCompanion(
+                  id: Value(id),
+                  physicalAssessmentsJson: Value(
+                    raw['physicalAssessmentsJson'] as String? ?? '{}',
+                  ),
+                  labTestsJson: Value(raw['labTestsJson'] as String? ?? '[]'),
+                  ultrasoundExamDate:
+                      Value(raw['ultrasoundExamDate'] as String?),
+                  ultrasoundMorphologyAssessed:
+                      Value(raw['ultrasoundMorphologyAssessed'] as bool?),
+                  ultrasoundFindings:
+                      Value(raw['ultrasoundFindings'] as String?),
+                  ultrasoundMeasurements:
+                      Value(raw['ultrasoundMeasurements'] as String?),
+                  amhTestDate: Value(raw['amhTestDate'] as String?),
+                  amhResultValue: Value(raw['amhResultValue'] as String?),
+                  amhUnit: Value(raw['amhUnit'] as String?),
+                  amhReferenceInfo: Value(raw['amhReferenceInfo'] as String?),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
+                ),
+              );
+        }
+      }
+
+      // 17. Merge FertilityObservations by UUID (LWW + tombstones).
+      for (final raw in remote.fertilityObservations) {
+        final id = raw['id'] as String;
+        final remoteUpdated =
+            DateTime.parse(raw['updatedAt'] as String).toUtc();
+        final remoteDeleted = raw['deletedAt'] != null
+            ? DateTime.parse(raw['deletedAt'] as String).toUtc()
+            : null;
+        final local = await (_db.select(_db.fertilityObservations)
+              ..where((t) => t.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+
+        if (local == null ||
+            _remoteWins(local.updatedAt, local.deletedAt, remoteUpdated, remoteDeleted)) {
+          await _db.into(_db.fertilityObservations).insertOnConflictUpdate(
+                FertilityObservationsCompanion(
+                  id: Value(id),
+                  date: Value(raw['date'] as String),
+                  bbtValue: Value((raw['bbtValue'] as num?)?.toDouble()),
+                  bbtUnit: Value(raw['bbtUnit'] as String? ?? 'celsius'),
+                  bbtMeasurementTime:
+                      Value(raw['bbtMeasurementTime'] as String?),
+                  cervicalMucus: Value(raw['cervicalMucus'] as String?),
+                  cervicalMucusCustom:
+                      Value(raw['cervicalMucusCustom'] as String?),
+                  ovulationTestResult:
+                      Value(raw['ovulationTestResult'] as String?),
+                  ovulationSymptomsJson: Value(
+                    raw['ovulationSymptomsJson'] as String? ?? '[]',
+                  ),
+                  notes: Value(raw['notes'] as String?),
+                  createdAt: Value(
+                    DateTime.parse(raw['createdAt'] as String).toUtc(),
+                  ),
+                  updatedAt: Value(remoteUpdated),
+                  deletedAt: Value(remoteDeleted),
                 ),
               );
         }

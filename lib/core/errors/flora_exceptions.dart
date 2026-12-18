@@ -77,3 +77,7 @@ class DecryptionException extends FloraException {
 class ResearchConsentRequiredException extends FloraException {
   const ResearchConsentRequiredException(super.message);
 }
+
+class PregnancyResearchConsentRequiredException extends FloraException {
+  const PregnancyResearchConsentRequiredException(super.message);
+}

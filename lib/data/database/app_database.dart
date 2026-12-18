@@ -22,7 +22,14 @@ part 'app_database.g.dart';
     SyncMetadataTable,
     PmosScreenings,
     ClinicalRecords,
+    PmosClinicalAssessments,
     ResearchConsentRecords,
+    IntercourseEvents,
+    EmergencyContraceptionRecords,
+    PregnancyTestRecords,
+    PregnancyAssessmentSnapshots,
+    PregnancyConsentRecords,
+    FertilityObservations,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -34,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +71,15 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_clinical_records_updated ON clinical_records(updated_at);',
           );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_intercourse_events_date ON intercourse_events(occurred_date);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_pregnancy_tests_date ON pregnancy_test_records(test_date);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_fertility_observations_date ON fertility_observations(date);',
+          );
         },
         onUpgrade: (Migrator m, int from, int to) async {
           // Non-destructive migrations only. Never silently drop user tables.
@@ -88,6 +104,28 @@ class AppDatabase extends _$AppDatabase {
                 'CREATE INDEX IF NOT EXISTS idx_clinical_records_updated ON clinical_records(updated_at);',
               );
             }
+            if (from < 4) {
+              await m.createTable(intercourseEvents);
+              await m.createTable(emergencyContraceptionRecords);
+              await m.createTable(pregnancyTestRecords);
+              await m.createTable(pregnancyAssessmentSnapshots);
+              await m.createTable(pregnancyConsentRecords);
+              await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_intercourse_events_date ON intercourse_events(occurred_date);',
+              );
+              await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_pregnancy_tests_date ON pregnancy_test_records(test_date);',
+              );
+            }
+            if (from < 5) {
+              await m.createTable(pmosClinicalAssessments);
+            }
+            if (from < 6) {
+              await m.createTable(fertilityObservations);
+              await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_fertility_observations_date ON fertility_observations(date);',
+              );
+            }
           } catch (e) {
             throw SyncException('Database migration failed (v$from -> v$to): $e');
           }
@@ -108,7 +146,14 @@ class AppDatabase extends _$AppDatabase {
       await delete(predictionHistories).go();
       await delete(pmosScreenings).go();
       await delete(clinicalRecords).go();
+      await delete(pmosClinicalAssessments).go();
       await delete(researchConsentRecords).go();
+      await delete(intercourseEvents).go();
+      await delete(emergencyContraceptionRecords).go();
+      await delete(pregnancyTestRecords).go();
+      await delete(pregnancyAssessmentSnapshots).go();
+      await delete(pregnancyConsentRecords).go();
+      await delete(fertilityObservations).go();
       await delete(syncMetadataTable).go();
       await delete(userProfiles).go();
     });

@@ -16,10 +16,19 @@ import 'package:flora/data/repositories/profile_repository.dart';
 import 'package:flora/features/calendar/calendar_screen.dart';
 import 'package:flora/features/cycle_insights/cycle_insights_screen.dart';
 import 'package:flora/features/dashboard/dashboard_screen.dart';
+import 'package:flora/features/fertility/ovulation_fertility_screen.dart';
+import 'package:flora/features/fertility/widgets/fertility_widgets.dart';
 import 'package:flora/features/period_tracking/log_period_screen.dart';
+import 'package:flora/features/pmos/clinical_assessment_screen.dart';
 import 'package:flora/features/pmos/pmos_screening_screen.dart';
+import 'package:flora/features/pregnancy/pregnancy_assessment_page.dart';
+import 'package:flora/features/pregnancy/widgets/pregnancy_widgets.dart';
 import 'package:flora/features/symptom_tracking/symptom_mood_screen.dart';
+import 'package:flora/fertility/fertility_theme_config.dart';
+import 'package:flora/pmos/pmos_theme_config.dart';
+import 'package:flora/pregnancy/pregnancy_theme_config.dart';
 import 'package:flora/shared/providers/app_providers.dart';
+import 'package:flora/shared/widgets/blood_color_picker.dart';
 import 'package:flora/shared/widgets/flora_bottom_nav_bar.dart';
 import 'package:flora/shared/widgets/overlap_resolution_dialog.dart';
 
@@ -159,10 +168,29 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // Calendar allows setting day-by-day flow for a Date Range day
-    expect(find.text('Light flow'), findsOneWidget);
-    expect(find.text('Medium flow'), findsOneWidget);
-    expect(find.text('Heavy flow'), findsOneWidget);
+    // Calendar displays read-only fallback instead of duplicate flow/colour pickers
+    expect(find.text('Ovulation & Fertility'), findsOneWidget);
+    expect(find.text('Log Symptoms'), findsOneWidget);
+    expect(find.text('Log Mood or Note'), findsOneWidget);
+    final calScroll = find
+        .descendant(
+          of: find.byType(CalendarScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.textContaining('Edit flow or blood colour in the Log tab'),
+      200,
+      scrollable: calScroll,
+    );
+    expect(
+      find.textContaining('Edit flow or blood colour in the Log tab'),
+      findsOneWidget,
+    );
+    expect(find.text('Light flow'), findsNothing);
+    expect(find.text('Medium flow'), findsNothing);
+    expect(find.text('Heavy flow'), findsNothing);
+    expect(find.byType(BloodColorPickerSection), findsNothing);
 
     await tester.tap(find.text('Settings'));
     await tester.pump();
@@ -518,11 +546,12 @@ void main() {
         )
         .first;
     await tester.scrollUntilVisible(
-      find.text('Dark Red').first,
+      find.textContaining('Colour: Dark Red'),
       200,
       scrollable: calScroll,
     );
-    expect(find.text('Dark Red'), findsAtLeastNWidgets(1));
+    expect(find.text('Dark Red'), findsOneWidget);
+    expect(find.byType(BloodColorPickerSection), findsNothing);
 
     // Verify Insights shows Blood Colour History
     await tester.tap(find.text('Insights'));
@@ -942,7 +971,7 @@ void main() {
   });
 
   testWidgets(
-      'PMOS Screening flow from Home card, Clinical Info, and Settings Research Data Consent default-OFF toggle work end-to-end',
+      'PMOS Assessment flow (Stage 1 & Stage 2) with isolated Pink theme, Clinical Info, and Settings Research Data Consent default-OFF toggle work end-to-end',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
@@ -951,11 +980,30 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
+    // Verify independent PMOS Pink light and dark theme configs
+    final pmosLight = PmosThemeConfig.light();
+    final pmosDark = PmosThemeConfig.dark();
+    expect(pmosLight.scaffoldBackgroundColor, PmosColors.lightBackground);
+    expect(pmosLight.colorScheme.primary, PmosColors.lightAccessibleButtonPink);
+    expect(pmosLight.cardTheme.color, PmosColors.lightCardBackground);
+    expect(pmosDark.scaffoldBackgroundColor, PmosColors.darkBackground);
+    expect(pmosDark.colorScheme.primary, PmosColors.darkPrimaryAccent);
+    expect(pmosDark.cardTheme.color, PmosColors.darkCardBackground);
+    expect(
+      pmosLight.switchTheme.trackColor?.resolve(<WidgetState>{}),
+      isNot(equals(pmosLight.cardTheme.color)),
+    );
+    expect(
+      pmosDark.switchTheme.trackColor?.resolve(<WidgetState>{}),
+      isNot(equals(pmosDark.cardTheme.color)),
+    );
+
     final db = AppDatabase.inMemory();
     final secure = InMemorySecureStorageService();
     final profileRepo = ProfileRepository(db);
     await profileRepo.updateProfile(
       displayName: 'Maya',
+      themePreference: ThemePreference.light,
       onboardingCompleted: true,
     );
 
@@ -970,29 +1018,147 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Home renders optional PMOS Screening entry card
-    expect(find.text('PMOS Screening'), findsOneWidget);
-    await tester.ensureVisible(find.text('PMOS Screening'));
-    await tester.tap(find.text('PMOS Screening'));
+    // Home retains Flora's Warm Lavender theme and shows PMOS (pink) + Pregnancy (green) icons
+    expect(
+      Theme.of(tester.element(find.byType(DashboardScreen)))
+          .scaffoldBackgroundColor,
+      FloraColors.warmLavender,
+    );
+    final homeScroll = find
+        .descendant(
+          of: find.byType(DashboardScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Pregnancy Assessment'),
+      200,
+      scrollable: homeScroll,
+    );
+    final pmosAvatar = tester.widget<CircleAvatar>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('PMOS Assessment'),
+          matching: find.byType(Row),
+        ),
+        matching: find.byType(CircleAvatar),
+      ),
+    );
+    expect(pmosAvatar.backgroundColor, PmosColors.lightBorder);
+    expect(pmosAvatar.foregroundColor, PmosColors.lightAccessibleButtonPink);
+    expect(pmosAvatar.radius, 20);
+    final pregAvatar = tester.widget<CircleAvatar>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Pregnancy Assessment'),
+          matching: find.byType(Row),
+        ),
+        matching: find.byType(CircleAvatar),
+      ),
+    );
+    expect(pregAvatar.backgroundColor, PregnancyColors.lightBorder);
+    expect(pregAvatar.foregroundColor, PregnancyColors.lightDarkAccent);
+    expect(pregAvatar.radius, 20);
+    expect(find.text('PMOS Assessment'), findsOneWidget);
+    await tester.ensureVisible(find.text('PMOS Assessment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('PMOS Assessment'));
     await tester.pumpAndSettle();
 
-    // Intro screen displays exact guidance and action buttons
+    // Hub screen uses isolated Pink theme (#FFF1F5) and displays Stage 1 & 2 entry options
     expect(find.byType(PmosScreeningScreen), findsOneWidget);
-    expect(find.text('Virtual PMOS Screening'), findsOneWidget);
-    expect(find.text('Start Screening'), findsOneWidget);
+    final pmosScaffold = tester.widget<Scaffold>(
+      find.descendant(
+        of: find.byType(PmosScreeningScreen),
+        matching: find.byType(Scaffold),
+      ),
+    );
+    expect(
+      Theme.of(tester.element(find.byWidget(pmosScaffold)))
+          .scaffoldBackgroundColor,
+      PmosColors.lightBackground,
+    );
+    expect(find.text('PMOS Assessment'), findsWidgets);
+    expect(find.text('Start Assessment'), findsOneWidget);
     expect(find.text('Learn More'), findsOneWidget);
     expect(find.text('Not Now'), findsOneWidget);
+    expect(find.text('Diagnosis Not Established in Flora'), findsOneWidget);
+
+    final pmosScroll = find
+        .descendant(
+          of: find.byType(PmosScreeningScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    // Stage 2: Clinical Assessment opens with isolated pink theme and records a lab test
+    await tester.scrollUntilVisible(
+      find.text('Stage 2: Clinical Assessment'),
+      150,
+      scrollable: pmosScroll,
+    );
+    await tester.ensureVisible(find.text('Stage 2: Clinical Assessment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stage 2: Clinical Assessment'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClinicalAssessmentScreen), findsOneWidget);
+    final caListView = find.descendant(
+      of: find.byType(ClinicalAssessmentScreen),
+      matching: find.byType(ListView),
+    );
+    await tester.drag(caListView, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add Lab Test Record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add Lab Test Record'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Result value'),
+      '65',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Unit (optional)'),
+      'ng/dL',
+    );
+    await tester.tap(find.text('Save Test Record'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Total testosterone: 65 ng/dL'), findsOneWidget);
+
+    // Back to PMOS Overview -> Tests Recorded badge should now appear
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Tests Recorded'),
+      -200,
+      scrollable: pmosScroll,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tests Recorded'), findsOneWidget);
 
     // Optional Clinical Info opens cleanly
+    await tester.scrollUntilVisible(
+      find.text('My Clinical Information (Optional)'),
+      150,
+      scrollable: pmosScroll,
+    );
     await tester.ensureVisible(find.text('My Clinical Information (Optional)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('My Clinical Information (Optional)'));
     await tester.pumpAndSettle();
     expect(find.text('My Clinical Information'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
 
-    // Start Screening -> skip through adaptive steps -> Result with disclaimer
-    await tester.tap(find.text('Start Screening'));
+    // Start Assessment -> skip through adaptive steps -> Result with disclaimer
+    await tester.scrollUntilVisible(
+      find.text('Start Assessment'),
+      -200,
+      scrollable: pmosScroll,
+    );
+    await tester.ensureVisible(find.text('Start Assessment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Assessment'));
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 6'), findsOneWidget);
 
@@ -1015,7 +1181,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('Step 6 of 6'), findsOneWidget);
-    final completeBtn = find.text('View Screening Summary');
+    final completeBtn = find.text('View Assessment Summary');
     await tester.scrollUntilVisible(
       completeBtn,
       250,
@@ -1028,7 +1194,7 @@ void main() {
 
     expect(find.text('Insufficient Information'), findsOneWidget);
     expect(
-      find.textContaining('does not diagnose PMOS or replace professional medical advice'),
+      find.textContaining('cannot diagnose PMOS or replace professional medical evaluation'),
       findsOneWidget,
     );
 
@@ -1101,15 +1267,594 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(consentSwitch).value, isFalse);
 
-    // Verify About Flora shows updated version 2.0.0
+    // Verify About Flora shows updated version 2.5.1
     await tester.scrollUntilVisible(
-      find.textContaining('Flora v2.0.0'),
+      find.textContaining('Flora v2.5.1'),
       200,
       scrollable: settingsScroll,
     );
-    await tester.ensureVisible(find.textContaining('Flora v2.0.0'));
+    await tester.ensureVisible(find.textContaining('Flora v2.5.1'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Flora v2.0.0'), findsOneWidget);
+    expect(find.textContaining('Flora v2.5.1'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Pregnancy Assessment uses isolated Sage & Ivory light/dark themes, completes full UI flow, and preserves Flora purple theme outside',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    // Verify independent Sage & Ivory light and dark theme configs
+    final pregLight = PregnancyThemeConfig.light();
+    final pregDark = PregnancyThemeConfig.dark();
+    expect(pregLight.scaffoldBackgroundColor, PregnancyColors.lightBackground);
+    expect(pregLight.colorScheme.primary, PregnancyColors.lightDarkAccent);
+    expect(pregLight.cardTheme.color, PregnancyColors.lightCardBackground);
+    expect(pregDark.scaffoldBackgroundColor, PregnancyColors.darkBackground);
+    expect(pregDark.colorScheme.primary, PregnancyColors.darkPrimaryAccent);
+    expect(pregDark.cardTheme.color, PregnancyColors.darkCardBackground);
+    expect(
+      pregLight.switchTheme.trackColor?.resolve(<WidgetState>{}),
+      isNot(equals(pregLight.cardTheme.color)),
+    );
+    expect(
+      pregDark.switchTheme.trackColor?.resolve(<WidgetState>{}),
+      isNot(equals(pregDark.cardTheme.color)),
+    );
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Home keeps Flora's Warm Lavender theme and shows Pregnancy Assessment entry card
+    final homeScaffold =
+        tester.widget<Scaffold>(find.byType(Scaffold).last);
+    expect(
+      Theme.of(tester.element(find.byType(DashboardScreen)))
+          .scaffoldBackgroundColor,
+      FloraColors.warmLavender,
+    );
+    expect(homeScaffold.key, isNull);
+    await tester.scrollUntilVisible(
+      find.text('Pregnancy Assessment'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(DashboardScreen),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(find.text('Pregnancy Assessment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pregnancy Assessment'));
+    await tester.pumpAndSettle();
+
+    // PregnancyAssessmentPage uses independent Sage & Ivory theme (#F8F5EC)
+    expect(find.byType(PregnancyAssessmentPage), findsOneWidget);
+    final pregCtx = tester.element(find.text('Virtual Pregnancy Assessment'));
+    expect(
+      Theme.of(pregCtx).scaffoldBackgroundColor,
+      PregnancyColors.lightBackground,
+    );
+    final pregScroll = find
+        .descendant(
+          of: find.byType(PregnancyAssessmentPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.textContaining('cannot confirm or rule out pregnancy'),
+      200,
+      scrollable: pregScroll,
+    );
+    expect(find.textContaining('cannot confirm or rule out pregnancy'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Start Pregnancy Assessment'),
+      -200,
+      scrollable: pregScroll,
+    );
+    await tester.ensureVisible(find.text('Start Pregnancy Assessment'));
+    await tester.pumpAndSettle();
+
+    // Log intercourse event -> Save -> navigate to Results -> Timeline -> Tests -> History -> back to Flora
+    await tester.tap(find.text('Start Pregnancy Assessment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log Intercourse Event'), findsOneWidget);
+    final entryScroll = find
+        .descendant(
+          of: find.byType(ListView).last,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Save Intercourse Record'),
+      250,
+      scrollable: entryScroll,
+    );
+    await tester.ensureVisible(find.text('Save Intercourse Record'));
+    await tester.tap(find.text('Save Intercourse Record'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Results'));
+    // Verify PregnancyBottomNavBar uses FloraSlidingPillNavBar with Sage & Ivory
+    // colors and slides smoothly via AnimatedPositioned (same 280ms easeOutCubic).
+    await tester.pump();
+    final slidingNav = tester.widget<FloraSlidingPillNavBar>(
+      find.byType(FloraSlidingPillNavBar).last,
+    );
+    expect(slidingNav.backgroundColor, PregnancyColors.lightSecondaryBackground);
+    expect(slidingNav.capsuleColor, PregnancyColors.lightDarkAccent);
+    final movingPill = tester.widget<AnimatedPositioned>(
+      find.descendant(
+        of: find.byType(PregnancyBottomNavBar),
+        matching: find.byType(AnimatedPositioned),
+      ),
+    );
+    expect(movingPill.duration, FloraSlidingPillNavBar.animDuration);
+    expect(movingPill.curve, FloraSlidingPillNavBar.animCurve);
+    expect(movingPill.left, greaterThan(100));
+    await tester.pumpAndSettle();
+    final resultsScroll = find
+        .descendant(
+          of: find.byType(ListView).last,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('A. Exposure Assessment'),
+      250,
+      scrollable: resultsScroll,
+    );
+    expect(find.text('A. Exposure Assessment'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('B. Recommended Next Steps'),
+      250,
+      scrollable: resultsScroll,
+    );
+    expect(find.text('B. Recommended Next Steps'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('C. Testing Timeline'),
+      250,
+      scrollable: resultsScroll,
+    );
+    expect(find.text('C. Testing Timeline'), findsOneWidget);
+
+    await tester.tap(find.text('Tests'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pregnancy Test Tracker'), findsOneWidget);
+    final testsScroll = find
+        .descendant(
+          of: find.byType(ListView).last,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Testing History (0)'),
+      200,
+      scrollable: testsScroll,
+    );
+    await tester.ensureVisible(find.text('Save Pregnancy Test'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Pregnancy Test'));
+    await tester.pumpAndSettle();
+    expect(find.text('Testing History (1)'), findsOneWidget);
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Private Pregnancy History Summary'), findsOneWidget);
+    expect(find.textContaining('1 intercourse event(s)'), findsOneWidget);
+    expect(find.textContaining('1 pregnancy test(s)'), findsOneWidget);
+
+    // Back to Flora Home restores Warm Lavender without theme leakage
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.byType(DashboardScreen)))
+          .scaffoldBackgroundColor,
+      FloraColors.warmLavender,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Reproductive Health Ovulation & Fertility screen, BBT/Mucus logging, Edit/Delete, and Calendar indicators work cleanly without altering period predictions',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    final predRepo = PredictionRepository(db);
+    final periodRepo = PeriodRepository(db, profileRepo, predRepo);
+
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    // Log 3 regular 32-day periods ending 10 days ago so fertile window & ovulation estimate appear.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final c1Start = today.subtract(const Duration(days: 74));
+    final c2Start = today.subtract(const Duration(days: 42));
+    final c3Start = today.subtract(const Duration(days: 10));
+    for (final s in [c1Start, c2Start, c3Start]) {
+      await periodRepo.logDateRange(
+        startDate: s,
+        endDate: s.add(const Duration(days: 4)),
+      );
+    }
+
+    // Verify independent Peach & Terracotta light and dark theme configs
+    final fertLight = FertilityThemeConfig.light();
+    final fertDark = FertilityThemeConfig.dark();
+    expect(fertLight.scaffoldBackgroundColor, FertilityColors.lightBackground);
+    expect(fertLight.colorScheme.primary, FertilityColors.lightActiveSelection);
+    expect(fertLight.colorScheme.secondary, FertilityColors.lightPrimaryAccent);
+    expect(fertDark.scaffoldBackgroundColor, FertilityColors.darkBackground);
+    expect(fertDark.colorScheme.primary, FertilityColors.darkActiveSelection);
+    expect(fertDark.colorScheme.secondary, FertilityColors.darkPrimaryAccent);
+    expect(
+      fertLight.switchTheme.trackColor?.resolve(<WidgetState>{}),
+      isNot(equals(fertLight.cardTheme.color)),
+    );
+    expect(
+      fertDark.switchTheme.trackColor?.resolve(<WidgetState>{}),
+      isNot(equals(fertDark.cardTheme.color)),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Reproductive Health heading & Ovulation & Fertility entry appear on Home
+    expect(find.text('Reproductive Health'), findsOneWidget);
+    expect(find.text('Ovulation & Fertility'), findsOneWidget);
+    await tester.ensureVisible(find.text('Ovulation & Fertility'));
+    await tester.tap(find.text('Ovulation & Fertility'));
+    await tester.pumpAndSettle();
+
+    // OvulationFertilityScreen uses Peach & Terracotta (#FFF7F0) and sliding-pill navbar
+    expect(find.byType(OvulationFertilityScreen), findsOneWidget);
+    final fertScaffold = tester.widget<Scaffold>(
+      find.descendant(
+        of: find.byType(OvulationFertilityScreen),
+        matching: find.byType(Scaffold),
+      ),
+    );
+    expect(
+      Theme.of(tester.element(find.byWidget(fertScaffold)))
+          .scaffoldBackgroundColor,
+      FertilityColors.lightBackground,
+    );
+    final fertNav = tester.widget<FloraSlidingPillNavBar>(
+      find.descendant(
+        of: find.byType(FertilityBottomNavBar),
+        matching: find.byType(FloraSlidingPillNavBar),
+      ),
+    );
+    expect(fertNav.backgroundColor, FertilityColors.lightSecondaryBackground);
+    expect(fertNav.capsuleColor, FertilityColors.lightActiveSelection);
+
+    expect(find.text('Estimated Ovulation Date'), findsOneWidget);
+    expect(find.text('Estimated Fertile Window'), findsOneWidget);
+    expect(
+      find.textContaining('not a fixed Day-14 assumption'),
+      findsOneWidget,
+    );
+
+    // Switch to Phases tab via Peach & Terracotta bottom navbar
+    await tester.tap(find.text('Phases'));
+    await tester.pumpAndSettle();
+    expect(find.text('Understanding Cycle Phases'), findsOneWidget);
+
+    // Switch to Log tab via Peach & Terracotta bottom navbar -> log BBT, Mucus, LH & symptom
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+
+    final logScroll = find
+        .descendant(
+          of: find.byType(OvulationFertilityScreen),
+          matching: find.byType(Scrollable),
+        )
+        .at(1);
+
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextField, 'BBT Reading (°C)'),
+      200,
+      scrollable: logScroll,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'BBT Reading (°C)'),
+      '36.75',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Egg-White'),
+      150,
+      scrollable: logScroll,
+    );
+    await tester.ensureVisible(find.text('Egg-White'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Egg-White'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Positive (LH Surge)'),
+      150,
+      scrollable: logScroll,
+    );
+    await tester.ensureVisible(find.text('Positive (LH Surge)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Positive (LH Surge)'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('One-sided pelvic twinge'),
+      150,
+      scrollable: logScroll,
+    );
+    await tester.ensureVisible(find.text('One-sided pelvic twinge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One-sided pelvic twinge'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Save Fertility Observation'),
+      150,
+      scrollable: logScroll,
+    );
+    await tester.ensureVisible(find.text('Save Fertility Observation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Fertility Observation'));
+    await tester.pumpAndSettle();
+
+    // Switch to History tab -> verify saved observation & delete via FertilityDialog
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Observation History (1)'), findsOneWidget);
+    expect(find.textContaining('BBT: 36.75 °C'), findsOneWidget);
+    expect(find.textContaining('Mucus: Egg-White'), findsOneWidget);
+
+    await tester.ensureVisible(find.byTooltip('Delete observation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete observation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Fertility Observation?'), findsNothing);
+    expect(find.text('Observation History (0)'), findsOneWidget);
+
+    // Return to Home (Warm Lavender preserved!) -> Calendar shows Peach & Terracotta legend
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(DashboardScreen)))
+          .scaffoldBackgroundColor,
+      FloraColors.warmLavender,
+    );
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CalendarScreen), findsOneWidget);
+    expect(find.text('Period'), findsOneWidget);
+    expect(find.text('Predicted'), findsOneWidget);
+    expect(find.text('Follicular'), findsOneWidget);
+    expect(find.text('Fertile Window'), findsOneWidget);
+    expect(find.text('Est. Ovulation'), findsOneWidget);
+    expect(find.text('Luteal'), findsOneWidget);
+    expect(find.text('BBT'), findsOneWidget);
+    expect(find.text('Mucus'), findsOneWidget);
+    expect(find.text('LH Test'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Calendar tab keeps flow/colour logging in Log, aligns 3 quick action cards cleanly on 360dp mobile, and Homepage shows feature-themed PMOS/Pregnancy circles in light & dark mode',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    final predRepo = PredictionRepository(db);
+    final periodRepo = PeriodRepository(db, profileRepo, predRepo);
+    await profileRepo.updateProfile(
+      displayName: 'Tasneem',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+    final today = DateTime.now();
+    await periodRepo.logDateRange(
+      startDate: DateTime(today.year, today.month, today.day)
+          .subtract(const Duration(days: 1)),
+      endDate: DateTime(today.year, today.month, today.day),
+      flowIntensity: FlowIntensity.heavy,
+      bloodColor: BloodColor.brightRed,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Verify Light Mode Homepage icon circles for PMOS (Pink) & Pregnancy (Sage)
+    final homeScroll = find
+        .descendant(
+          of: find.byType(DashboardScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Pregnancy Assessment'),
+      200,
+      scrollable: homeScroll,
+    );
+
+    CircleAvatar avatarForCard(String title) => tester.widget<CircleAvatar>(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text(title),
+              matching: find.byType(Row),
+            ),
+            matching: find.byType(CircleAvatar),
+          ),
+        );
+
+    final pmosLight = avatarForCard('PMOS Assessment');
+    final pregLight = avatarForCard('Pregnancy Assessment');
+    final fertLight = avatarForCard('Ovulation & Fertility');
+    expect(pmosLight.backgroundColor, PmosColors.lightBorder);
+    expect(pmosLight.foregroundColor, PmosColors.lightAccessibleButtonPink);
+    expect(pregLight.backgroundColor, PregnancyColors.lightBorder);
+    expect(pregLight.foregroundColor, PregnancyColors.lightDarkAccent);
+    expect(fertLight.backgroundColor, FertilityColors.lightHighlightBackground);
+    expect(fertLight.foregroundColor, FertilityColors.lightActiveSelection);
+    expect(pmosLight.radius, 20);
+    expect(pregLight.radius, 20);
+    expect(fertLight.radius, 20);
+
+    // Verify equal dimensions & muted backgrounds in Dark Mode too
+    await profileRepo.updateProfile(themePreference: ThemePreference.dark);
+    await tester.pumpAndSettle();
+    final pmosDark = avatarForCard('PMOS Assessment');
+    final pregDark = avatarForCard('Pregnancy Assessment');
+    final fertDark = avatarForCard('Ovulation & Fertility');
+    expect(pmosDark.backgroundColor, PmosColors.darkUnselectedState);
+    expect(pmosDark.foregroundColor, PmosColors.darkPrimaryAccent);
+    expect(pregDark.backgroundColor, PregnancyColors.darkBorder);
+    expect(pregDark.foregroundColor, PregnancyColors.darkPrimaryAccent);
+    expect(fertDark.backgroundColor, FertilityColors.darkHighlightBackground);
+    expect(fertDark.foregroundColor, FertilityColors.darkActiveSelection);
+
+    await profileRepo.updateProfile(themePreference: ThemePreference.light);
+    await tester.pumpAndSettle();
+
+    // Navigate to Calendar -> verify 3 aligned quick feature cards & no flow/colour pickers
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+
+    final fertilityCard = find.byKey(const ValueKey('calendar_feature_fertility'));
+    final symptomsCard = find.byKey(const ValueKey('calendar_feature_symptoms'));
+    final moodCard = find.byKey(const ValueKey('calendar_feature_mood_note'));
+    expect(fertilityCard, findsOneWidget);
+    expect(symptomsCard, findsOneWidget);
+    expect(moodCard, findsOneWidget);
+
+    final fertRect = tester.getRect(fertilityCard);
+    final sympRect = tester.getRect(symptomsCard);
+    final moodRect = tester.getRect(moodCard);
+    expect(fertRect.top, moreOrLessEquals(sympRect.top, epsilon: 0.5));
+    expect(sympRect.top, moreOrLessEquals(moodRect.top, epsilon: 0.5));
+    expect(fertRect.height, moreOrLessEquals(sympRect.height, epsilon: 0.5));
+    expect(sympRect.height, moreOrLessEquals(moodRect.height, epsilon: 0.5));
+    expect(fertRect.width, moreOrLessEquals(sympRect.width, epsilon: 1.0));
+    expect(sympRect.width, moreOrLessEquals(moodRect.width, epsilon: 1.0));
+
+    // Confirm duplicate logging controls are absent on Calendar while read-only summary stays visible
+    final calScroll = find
+        .descendant(
+          of: find.byType(CalendarScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.textContaining('Heavy flow'),
+      200,
+      scrollable: calScroll,
+    );
+    expect(find.byType(BloodColorPickerSection), findsNothing);
+    expect(find.text('Light flow'), findsNothing);
+    expect(find.text('Medium flow'), findsNothing);
+    expect(find.textContaining('Colour: Bright Red'), findsOneWidget);
+
+    // Log tab retains full blood flow & blood colour logging controls
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogPeriodScreen), findsOneWidget);
+    final logScroll = find
+        .descendant(
+          of: find.byType(LogPeriodScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.byType(BloodColorPickerSection),
+      200,
+      scrollable: logScroll,
+    );
+    expect(find.byType(BloodColorPickerSection), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Medium'), findsOneWidget);
+    expect(find.text('Heavy'), findsOneWidget);
+
+    // Back to Calendar -> tap Log Mood or Note -> opens Track scrolled to Daily Moods
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(moodCard);
+    await tester.pumpAndSettle();
+    await tester.tap(moodCard);
+    await tester.pumpAndSettle();
+    expect(find.byType(SymptomMoodScreen), findsOneWidget);
+    expect(find.text('Daily Moods'), findsOneWidget);
+
+    // Back to Calendar -> tap Ovulation & Fertility -> opens fertility module
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(fertilityCard);
+    await tester.pumpAndSettle();
+    await tester.tap(fertilityCard);
+    await tester.pumpAndSettle();
+    expect(find.byType(OvulationFertilityScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

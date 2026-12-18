@@ -16,6 +16,8 @@ class PmosRepository {
   PmosRepository(this._db);
 
   static const String primaryConsentId = 'primary_research_consent';
+  static const String primaryClinicalAssessmentId =
+      'primary_clinical_assessment';
 
   final AppDatabase _db;
   static const _uuid = Uuid();
@@ -218,6 +220,179 @@ class PmosRepository {
   }
 
   // ---------------------------------------------------------------------------
+  // Stage 2: Clinical Assessment, Labs, Ultrasound & AMH
+  // ---------------------------------------------------------------------------
+
+  PmosClinicalAssessmentModel _mapClinicalAssessmentRow(
+    PmosClinicalAssessment? row,
+  ) {
+    if (row == null || row.deletedAt != null) {
+      return const PmosClinicalAssessmentModel(id: primaryClinicalAssessmentId);
+    }
+    return PmosClinicalAssessmentModel(
+      id: row.id,
+      physical:
+          PmosPhysicalAssessmentData.fromJsonString(row.physicalAssessmentsJson),
+      labTests: PmosLabTestRecord.decodeList(row.labTestsJson),
+      ultrasoundExamDate: row.ultrasoundExamDate,
+      ultrasoundMorphologyAssessed: row.ultrasoundMorphologyAssessed,
+      ultrasoundFindings: row.ultrasoundFindings,
+      ultrasoundMeasurements: row.ultrasoundMeasurements,
+      amhTestDate: row.amhTestDate,
+      amhResultValue: row.amhResultValue,
+      amhUnit: row.amhUnit,
+      amhReferenceInfo: row.amhReferenceInfo,
+    );
+  }
+
+  Stream<PmosClinicalAssessmentModel> watchClinicalAssessment() {
+    return (_db.select(_db.pmosClinicalAssessments)
+          ..where((t) => t.id.equals(primaryClinicalAssessmentId))
+          ..limit(1))
+        .watchSingleOrNull()
+        .map(_mapClinicalAssessmentRow);
+  }
+
+  Future<PmosClinicalAssessmentModel> getClinicalAssessment() async {
+    final row = await (_db.select(_db.pmosClinicalAssessments)
+          ..where((t) => t.id.equals(primaryClinicalAssessmentId))
+          ..limit(1))
+        .getSingleOrNull();
+    return _mapClinicalAssessmentRow(row);
+  }
+
+  Future<void> saveClinicalAssessment({
+    PmosPhysicalAssessmentData? physical,
+    List<PmosLabTestRecord>? labTests,
+    String? ultrasoundExamDate,
+    bool clearUltrasoundExamDate = false,
+    bool? ultrasoundMorphologyAssessed,
+    String? ultrasoundFindings,
+    String? ultrasoundMeasurements,
+    String? amhTestDate,
+    bool clearAmhTestDate = false,
+    String? amhResultValue,
+    String? amhUnit,
+    String? amhReferenceInfo,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final current = await getClinicalAssessment();
+    final existing = await (_db.select(_db.pmosClinicalAssessments)
+          ..where((t) => t.id.equals(primaryClinicalAssessmentId))
+          ..limit(1))
+        .getSingleOrNull();
+
+    String? cleanText(String? v) {
+      if (v == null) return null;
+      final t = v.trim();
+      return t.isEmpty ? null : t;
+    }
+
+    final nextPhysical = physical ?? current.physical;
+    final nextLabs = labTests ?? current.labTests;
+    final nextUsDate = clearUltrasoundExamDate
+        ? null
+        : (ultrasoundExamDate ?? current.ultrasoundExamDate);
+    final nextUsAssessed =
+        ultrasoundMorphologyAssessed ?? current.ultrasoundMorphologyAssessed;
+    final nextUsFindings = ultrasoundFindings != null
+        ? cleanText(ultrasoundFindings)
+        : current.ultrasoundFindings;
+    final nextUsMeas = ultrasoundMeasurements != null
+        ? cleanText(ultrasoundMeasurements)
+        : current.ultrasoundMeasurements;
+    final nextAmhDate =
+        clearAmhTestDate ? null : (amhTestDate ?? current.amhTestDate);
+    final nextAmhVal = amhResultValue != null
+        ? cleanText(amhResultValue)
+        : current.amhResultValue;
+    final nextAmhUnit =
+        amhUnit != null ? cleanText(amhUnit) : current.amhUnit;
+    final nextAmhRef = amhReferenceInfo != null
+        ? cleanText(amhReferenceInfo)
+        : current.amhReferenceInfo;
+
+    if (existing == null) {
+      await _db.into(_db.pmosClinicalAssessments).insert(
+            PmosClinicalAssessmentsCompanion.insert(
+              id: primaryClinicalAssessmentId,
+              physicalAssessmentsJson: Value(nextPhysical.toJsonString()),
+              labTestsJson: Value(PmosLabTestRecord.encodeList(nextLabs)),
+              ultrasoundExamDate: Value(nextUsDate),
+              ultrasoundMorphologyAssessed: Value(nextUsAssessed),
+              ultrasoundFindings: Value(nextUsFindings),
+              ultrasoundMeasurements: Value(nextUsMeas),
+              amhTestDate: Value(nextAmhDate),
+              amhResultValue: Value(nextAmhVal),
+              amhUnit: Value(nextAmhUnit),
+              amhReferenceInfo: Value(nextAmhRef),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+    } else {
+      await (_db.update(_db.pmosClinicalAssessments)
+            ..where((t) => t.id.equals(primaryClinicalAssessmentId)))
+          .write(
+        PmosClinicalAssessmentsCompanion(
+          physicalAssessmentsJson: Value(nextPhysical.toJsonString()),
+          labTestsJson: Value(PmosLabTestRecord.encodeList(nextLabs)),
+          ultrasoundExamDate: Value(nextUsDate),
+          ultrasoundMorphologyAssessed: Value(nextUsAssessed),
+          ultrasoundFindings: Value(nextUsFindings),
+          ultrasoundMeasurements: Value(nextUsMeas),
+          amhTestDate: Value(nextAmhDate),
+          amhResultValue: Value(nextAmhVal),
+          amhUnit: Value(nextAmhUnit),
+          amhReferenceInfo: Value(nextAmhRef),
+          updatedAt: Value(now),
+          deletedAt: const Value(null),
+        ),
+      );
+    }
+  }
+
+  Future<void> upsertLabTest({
+    String? id,
+    required String testName,
+    required String resultValue,
+    String? unit,
+    String? referenceRange,
+    String? testDate,
+    String? laboratoryName,
+    required LabEntrySource entrySource,
+  }) async {
+    final current = await getClinicalAssessment();
+    final updated = List<PmosLabTestRecord>.from(current.labTests);
+    final testId = id ?? _uuid.v4();
+    String? clean(String? v) => v?.trim().isNotEmpty == true ? v!.trim() : null;
+
+    final record = PmosLabTestRecord(
+      id: testId,
+      testName: testName.trim(),
+      resultValue: resultValue.trim(),
+      unit: clean(unit),
+      referenceRange: clean(referenceRange),
+      testDate: clean(testDate),
+      laboratoryName: clean(laboratoryName),
+      entrySource: entrySource,
+    );
+    final idx = updated.indexWhere((t) => t.id == testId);
+    if (idx >= 0) {
+      updated[idx] = record;
+    } else {
+      updated.insert(0, record);
+    }
+    await saveClinicalAssessment(labTests: updated);
+  }
+
+  Future<void> deleteLabTest(String testId) async {
+    final current = await getClinicalAssessment();
+    final updated = current.labTests.where((t) => t.id != testId).toList();
+    await saveClinicalAssessment(labTests: updated);
+  }
+
+  // ---------------------------------------------------------------------------
   // Explicit Research Data Consent & Access Control
   // ---------------------------------------------------------------------------
 
@@ -409,6 +584,27 @@ class PmosRepository {
             })
         .toList();
 
+    final clinicalAssessment = await getClinicalAssessment();
+    final assessmentsExport = <Map<String, dynamic>>[];
+    if (clinicalAssessment.hasAnyTestsRecorded ||
+        clinicalAssessment.physical.hasAnyAssessment) {
+      final rawRow = await (_db.select(_db.pmosClinicalAssessments)
+            ..where((t) => t.id.equals(primaryClinicalAssessmentId))
+            ..limit(1))
+          .getSingleOrNull();
+      if (rawRow != null && consent.isRecordEligible(rawRow.createdAt)) {
+        assessmentsExport.add({
+          'recordType': 'pmos_clinical_assessment',
+          'hasClinicianEvaluation':
+              clinicalAssessment.physical.hasAnyAssessment,
+          'labTestsCount': clinicalAssessment.labTests.length,
+          'hasUltrasound':
+              clinicalAssessment.ultrasoundMorphologyAssessed ?? false,
+          'hasAmh': clinicalAssessment.amhResultValue != null,
+        });
+      }
+    }
+
     return {
       'consentVersion': consent.consentVersion,
       'consentScope': consent.scope.storageKey,
@@ -416,6 +612,7 @@ class PmosRepository {
       'deIdentified': true,
       'screenings': screenings,
       'clinicalRecords': clinical,
+      'clinicalAssessments': assessmentsExport,
       'menstrualPeriods': periods,
       'symptoms': symptoms,
     };

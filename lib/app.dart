@@ -8,10 +8,20 @@ import 'core/theme/flora_theme.dart';
 import 'features/calendar/calendar_screen.dart';
 import 'features/cycle_insights/cycle_insights_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/fertility/ovulation_fertility_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/period_tracking/log_period_screen.dart';
+import 'features/pmos/clinical_assessment_screen.dart';
 import 'features/pmos/clinical_info_screen.dart';
 import 'features/pmos/pmos_screening_screen.dart';
+import 'features/pregnancy/contraception_entry_page.dart';
+import 'features/pregnancy/intercourse_entry_page.dart';
+import 'features/pregnancy/intercourse_tracker_page.dart';
+import 'features/pregnancy/pregnancy_assessment_history_page.dart';
+import 'features/pregnancy/pregnancy_assessment_page.dart';
+import 'features/pregnancy/pregnancy_results_page.dart';
+import 'features/pregnancy/pregnancy_test_tracker_page.dart';
+import 'features/pregnancy/widgets/pregnancy_widgets.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/symptom_tracking/symptom_mood_screen.dart';
 import 'shared/providers/app_providers.dart';
@@ -55,6 +65,62 @@ class _FloraAppState extends ConsumerState<FloraApp> {
           path: '/pmos/clinical',
           builder: (context, state) => const ClinicalInfoScreen(),
         ),
+        GoRoute(
+          path: '/pmos/clinical-assessment',
+          builder: (context, state) => const ClinicalAssessmentScreen(),
+        ),
+        GoRoute(
+          path: '/fertility',
+          builder: (context, state) => OvulationFertilityScreen(
+            initialDate: state.extra as DateTime?,
+          ),
+        ),
+        ShellRoute(
+          builder: (context, state, child) => PregnancyShellScaffold(
+            location: state.uri.path,
+            child: child,
+          ),
+          routes: [
+            GoRoute(
+              path: '/pregnancy',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: PregnancyAssessmentPage(),
+              ),
+            ),
+            GoRoute(
+              path: '/pregnancy/intercourse',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: IntercourseTrackerPage(),
+              ),
+            ),
+            GoRoute(
+              path: '/pregnancy/results',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: PregnancyResultsPage(),
+              ),
+            ),
+            GoRoute(
+              path: '/pregnancy/tests',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: PregnancyTestTrackerPage(),
+              ),
+            ),
+            GoRoute(
+              path: '/pregnancy/history',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: PregnancyAssessmentHistoryPage(),
+              ),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/pregnancy/intercourse/entry',
+          builder: (context, state) => const IntercourseEntryPage(),
+        ),
+        GoRoute(
+          path: '/pregnancy/contraception',
+          builder: (context, state) => const ContraceptionEntryPage(),
+        ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
             return FloraScaffold(navigationShell: navigationShell);
@@ -95,8 +161,19 @@ class _FloraAppState extends ConsumerState<FloraApp> {
                 GoRoute(
                   path: '/track',
                   builder: (context, state) {
-                    final date = state.extra as DateTime?;
-                    return SymptomMoodScreen(initialDate: date);
+                    final extra = state.extra;
+                    DateTime? date;
+                    TrackSection? section;
+                    if (extra is DateTime) {
+                      date = extra;
+                    } else if (extra is Map<String, dynamic>) {
+                      date = extra['date'] as DateTime?;
+                      section = extra['section'] as TrackSection?;
+                    }
+                    return SymptomMoodScreen(
+                      initialDate: date,
+                      initialSection: section,
+                    );
                   },
                 ),
               ],

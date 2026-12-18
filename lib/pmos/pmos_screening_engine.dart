@@ -14,10 +14,10 @@ enum _DomainAssessment {
 /// acne alone, scalp hair loss alone, BMI, family history, or lifestyle decide an outcome.
 abstract final class PmosScreeningEngine {
   static const String introDescription =
-      'Flora\'s PMOS Screening helps you understand whether certain menstrual, hormonal, and metabolic patterns may warrant further medical evaluation. By answering a few questions about your health and symptoms, you can receive an informational overview of potential indicators associated with PMOS.\n\nThis screening does not diagnose PMOS. A qualified healthcare professional must conduct an appropriate clinical assessment.';
+      'Flora\'s PMOS Assessment helps you understand whether certain menstrual, hormonal, and metabolic patterns may warrant further medical evaluation. By answering a few questions about your health and symptoms and organizing relevant clinical notes, you can receive a clear informational overview ahead of seeing a clinician.\n\nQuestionnaires cannot diagnose PMOS. A qualified healthcare professional must conduct an appropriate clinical assessment.';
 
   static const String screeningDisclaimer =
-      'This screening tool is intended for informational purposes only. It does not diagnose PMOS or replace professional medical advice. Please consult a qualified healthcare professional for proper evaluation.';
+      'This assessment support tool is intended for informational purposes only. Questionnaires cannot diagnose PMOS or replace professional medical evaluation. Please consult a qualified healthcare professional for diagnosis and care.';
 
   static const String virilizationEvaluationMessage =
       'You reported rapid-onset unwanted hair growth or voice deepening. Because sudden or rapidly progressing changes warrant timely clinical assessment, consider speaking promptly with a qualified healthcare professional.';

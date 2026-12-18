@@ -2,10 +2,12 @@
 abstract final class AppConstants {
   static const String appName = 'Flora';
   static const String tagline = 'Grow with your rhythm.';
-  static const String appVersion = '2.0.0';
-  static const int backupSchemaVersion = 3;
+  static const String appVersion = '2.5.1';
+  static const int backupSchemaVersion = 6;
   static const String predictionAlgorithmVersion = 'wma-v1.0';
   static const String researchConsentVersion = 'pmos-consent-v1.0';
+  static const String pregnancyResearchConsentVersion =
+      'pregnancy-consent-v1.0';
 
   // Google Drive synchronization constants
   static const String driveAppDataScope =

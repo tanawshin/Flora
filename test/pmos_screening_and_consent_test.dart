@@ -312,21 +312,47 @@ void main() {
           sourceType: ClinicalSourceType.medicalReport,
           hormonalTestResults: 'TSH normal',
         );
+        await pmosA.saveClinicalAssessment(
+          physical: const PmosPhysicalAssessmentData(
+            assessedAndrogenExcess: true,
+            clinicianNotes: 'Reviewed hirsutism score',
+          ),
+          ultrasoundExamDate: '2026-12-01',
+          ultrasoundMorphologyAssessed: true,
+          ultrasoundFindings: 'PCOM morphology noted by specialist',
+          amhTestDate: '2026-12-02',
+          amhResultValue: '5.4',
+          amhUnit: 'ng/mL',
+        );
+        await pmosA.upsertLabTest(
+          testName: 'Total testosterone',
+          resultValue: '62',
+          unit: 'ng/dL',
+          referenceRange: '15-70',
+          entrySource: LabEntrySource.fromReport,
+        );
         await pmosA.grantResearchConsent(scope: ResearchConsentScope.futureOnly);
 
         final payload = await syncA.buildBackupPayload();
-        expect(payload.schemaVersion, 3);
+        expect(payload.schemaVersion, AppConstants.backupSchemaVersion);
         expect(payload.pmosScreenings.length, 1);
         expect(payload.clinicalRecords.length, 1);
+        expect(payload.pmosClinicalAssessments.length, 1);
         expect(payload.researchConsentRecords.length, 1);
 
         await syncB.mergeBackupPayload(payload);
 
         final syncedScreenings = await pmosB.watchCompletedScreenings().first;
         final syncedClinical = await pmosB.getActiveClinicalRecords();
+        final syncedStage2 = await pmosB.getClinicalAssessment();
         final syncedConsent = await pmosB.getResearchConsent();
         expect(syncedScreenings.length, 1);
         expect(syncedClinical.length, 1);
+        expect(syncedStage2.physical.assessedAndrogenExcess, isTrue);
+        expect(syncedStage2.ultrasoundMorphologyAssessed, isTrue);
+        expect(syncedStage2.amhResultValue, '5.4');
+        expect(syncedStage2.labTests.length, 1);
+        expect(syncedStage2.labTests.first.testName, 'Total testosterone');
         expect(syncedConsent.isConsented, isTrue);
 
         // Withdraw on A and verify withdrawal propagates to B
@@ -465,6 +491,151 @@ void main() {
           doctorAssessment: 'Migrated clean',
         );
         expect((await pmosRepo.getActiveClinicalRecords()).length, 1);
+      } finally {
+        await upgradedDb.close();
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      }
+    });
+
+    test('Stage 2 Clinical Assessment CRUD, de-identified export inclusion, and v4 -> v5 migration preserve data',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('flora_mig_v5_');
+      final dbFile = File('${tempDir.path}/flora_v4.sqlite');
+      final rawDb = sqlite.sqlite3.open(dbFile.path);
+      rawDb.execute('''
+        CREATE TABLE user_profiles (
+          id TEXT NOT NULL PRIMARY KEY,
+          display_name TEXT,
+          email TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          preferred_cycle_length INTEGER,
+          preferred_bleeding_duration INTEGER,
+          onboarding_completed INTEGER NOT NULL DEFAULT 0,
+          theme_preference TEXT NOT NULL DEFAULT 'light'
+        );
+        CREATE TABLE menstrual_periods (
+          id TEXT NOT NULL PRIMARY KEY,
+          start_date TEXT NOT NULL,
+          end_date TEXT,
+          flow_intensity TEXT,
+          notes TEXT,
+          entry_method TEXT NOT NULL,
+          is_ongoing INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          deleted_at INTEGER
+        );
+        CREATE TABLE daily_bleeding_records (
+          id TEXT NOT NULL PRIMARY KEY,
+          period_id TEXT,
+          date TEXT NOT NULL,
+          flow_intensity TEXT,
+          bleeding_status TEXT NOT NULL,
+          blood_color TEXT,
+          notes TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          deleted_at INTEGER
+        );
+        CREATE TABLE daily_symptoms (
+          id TEXT NOT NULL PRIMARY KEY,
+          date TEXT NOT NULL,
+          symptom_type TEXT NOT NULL,
+          severity INTEGER NOT NULL DEFAULT 3,
+          notes TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          deleted_at INTEGER
+        );
+        CREATE TABLE pmos_screenings (
+          id TEXT NOT NULL PRIMARY KEY,
+          status TEXT NOT NULL,
+          answers_json TEXT NOT NULL,
+          result_category TEXT,
+          result_summary_json TEXT,
+          started_at INTEGER NOT NULL,
+          completed_at INTEGER,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          deleted_at INTEGER
+        );
+        CREATE TABLE clinical_records (
+          id TEXT NOT NULL PRIMARY KEY,
+          prior_pmos_diagnosis TEXT,
+          diagnosis_terminology TEXT,
+          diagnosis_date TEXT,
+          doctor_assessment TEXT,
+          ultrasound_findings TEXT,
+          hormonal_test_results TEXT,
+          metabolic_test_results TEXT,
+          medication_history TEXT,
+          other_medical_history TEXT,
+          source_type TEXT NOT NULL DEFAULT 'userEntered',
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          deleted_at INTEGER
+        );
+        CREATE TABLE research_consent_records (
+          id TEXT NOT NULL PRIMARY KEY,
+          is_consented INTEGER NOT NULL DEFAULT 0,
+          scope TEXT NOT NULL DEFAULT 'futureOnly',
+          consent_version TEXT NOT NULL DEFAULT 'pmos-consent-v1.0',
+          granted_at INTEGER,
+          withdrawn_at INTEGER,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+        PRAGMA user_version = 4;
+      ''');
+      final nowEpoch = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
+      rawDb.execute(
+        "INSERT INTO menstrual_periods VALUES ('p4', '2026-11-01', '2026-11-05', 'medium', 'v4 period', 'dateRange', 0, $nowEpoch, $nowEpoch, NULL);",
+      );
+      rawDb.execute(
+        "INSERT INTO daily_bleeding_records VALUES ('d4', 'p4', '2026-11-01', 'medium', 'actualBleeding', 'brightRed', NULL, $nowEpoch, $nowEpoch, NULL);",
+      );
+      rawDb.close();
+
+      final upgradedDb = AppDatabase(NativeDatabase(dbFile));
+      try {
+        final periodRepo = PeriodRepository(
+          upgradedDb,
+          ProfileRepository(upgradedDb),
+          PredictionRepository(upgradedDb),
+        );
+        final pmosRepo = PmosRepository(upgradedDb);
+
+        final existingDays = await periodRepo.getAllActiveDailyRecords();
+        expect(existingDays.length, 1);
+        expect(existingDays.first.bloodColor, 'brightRed');
+
+        await pmosRepo.upsertLabTest(
+          testName: 'TSH',
+          resultValue: '2.1',
+          unit: 'mIU/L',
+          entrySource: LabEntrySource.fromReport,
+        );
+        await pmosRepo.saveClinicalAssessment(
+          amhResultValue: '4.1',
+          amhUnit: 'ng/mL',
+        );
+        final stage2 = await pmosRepo.getClinicalAssessment();
+        expect(stage2.labTests.length, 1);
+        expect(stage2.amhResultValue, '4.1');
+
+        // De-identified research export remains blocked until consent is ON
+        await expectLater(
+          pmosRepo.buildDeIdentifiedResearchDataset(),
+          throwsA(isA<ResearchConsentRequiredException>()),
+        );
+        await pmosRepo.grantResearchConsent(
+          scope: ResearchConsentScope.includeHistorical,
+        );
+        final export = await pmosRepo.buildDeIdentifiedResearchDataset();
+        expect((export['clinicalAssessments'] as List).length, 1);
       } finally {
         await upgradedDb.close();
         if (tempDir.existsSync()) {

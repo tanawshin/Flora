@@ -6124,6 +6124,915 @@ class ClinicalRecordsCompanion extends UpdateCompanion<ClinicalRecord> {
   }
 }
 
+class $PmosClinicalAssessmentsTable extends PmosClinicalAssessments
+    with TableInfo<$PmosClinicalAssessmentsTable, PmosClinicalAssessment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PmosClinicalAssessmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _physicalAssessmentsJsonMeta =
+      const VerificationMeta('physicalAssessmentsJson');
+  @override
+  late final GeneratedColumn<String> physicalAssessmentsJson =
+      GeneratedColumn<String>(
+        'physical_assessments_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
+  static const VerificationMeta _labTestsJsonMeta = const VerificationMeta(
+    'labTestsJson',
+  );
+  @override
+  late final GeneratedColumn<String> labTestsJson = GeneratedColumn<String>(
+    'lab_tests_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _ultrasoundExamDateMeta =
+      const VerificationMeta('ultrasoundExamDate');
+  @override
+  late final GeneratedColumn<String> ultrasoundExamDate =
+      GeneratedColumn<String>(
+        'ultrasound_exam_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ultrasoundMorphologyAssessedMeta =
+      const VerificationMeta('ultrasoundMorphologyAssessed');
+  @override
+  late final GeneratedColumn<bool> ultrasoundMorphologyAssessed =
+      GeneratedColumn<bool>(
+        'ultrasound_morphology_assessed',
+        aliasedName,
+        true,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("ultrasound_morphology_assessed" IN (0, 1))',
+        ),
+      );
+  static const VerificationMeta _ultrasoundFindingsMeta =
+      const VerificationMeta('ultrasoundFindings');
+  @override
+  late final GeneratedColumn<String> ultrasoundFindings =
+      GeneratedColumn<String>(
+        'ultrasound_findings',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ultrasoundMeasurementsMeta =
+      const VerificationMeta('ultrasoundMeasurements');
+  @override
+  late final GeneratedColumn<String> ultrasoundMeasurements =
+      GeneratedColumn<String>(
+        'ultrasound_measurements',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _amhTestDateMeta = const VerificationMeta(
+    'amhTestDate',
+  );
+  @override
+  late final GeneratedColumn<String> amhTestDate = GeneratedColumn<String>(
+    'amh_test_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amhResultValueMeta = const VerificationMeta(
+    'amhResultValue',
+  );
+  @override
+  late final GeneratedColumn<String> amhResultValue = GeneratedColumn<String>(
+    'amh_result_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amhUnitMeta = const VerificationMeta(
+    'amhUnit',
+  );
+  @override
+  late final GeneratedColumn<String> amhUnit = GeneratedColumn<String>(
+    'amh_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amhReferenceInfoMeta = const VerificationMeta(
+    'amhReferenceInfo',
+  );
+  @override
+  late final GeneratedColumn<String> amhReferenceInfo = GeneratedColumn<String>(
+    'amh_reference_info',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    physicalAssessmentsJson,
+    labTestsJson,
+    ultrasoundExamDate,
+    ultrasoundMorphologyAssessed,
+    ultrasoundFindings,
+    ultrasoundMeasurements,
+    amhTestDate,
+    amhResultValue,
+    amhUnit,
+    amhReferenceInfo,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pmos_clinical_assessments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PmosClinicalAssessment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('physical_assessments_json')) {
+      context.handle(
+        _physicalAssessmentsJsonMeta,
+        physicalAssessmentsJson.isAcceptableOrUnknown(
+          data['physical_assessments_json']!,
+          _physicalAssessmentsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lab_tests_json')) {
+      context.handle(
+        _labTestsJsonMeta,
+        labTestsJson.isAcceptableOrUnknown(
+          data['lab_tests_json']!,
+          _labTestsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultrasound_exam_date')) {
+      context.handle(
+        _ultrasoundExamDateMeta,
+        ultrasoundExamDate.isAcceptableOrUnknown(
+          data['ultrasound_exam_date']!,
+          _ultrasoundExamDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultrasound_morphology_assessed')) {
+      context.handle(
+        _ultrasoundMorphologyAssessedMeta,
+        ultrasoundMorphologyAssessed.isAcceptableOrUnknown(
+          data['ultrasound_morphology_assessed']!,
+          _ultrasoundMorphologyAssessedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultrasound_findings')) {
+      context.handle(
+        _ultrasoundFindingsMeta,
+        ultrasoundFindings.isAcceptableOrUnknown(
+          data['ultrasound_findings']!,
+          _ultrasoundFindingsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultrasound_measurements')) {
+      context.handle(
+        _ultrasoundMeasurementsMeta,
+        ultrasoundMeasurements.isAcceptableOrUnknown(
+          data['ultrasound_measurements']!,
+          _ultrasoundMeasurementsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amh_test_date')) {
+      context.handle(
+        _amhTestDateMeta,
+        amhTestDate.isAcceptableOrUnknown(
+          data['amh_test_date']!,
+          _amhTestDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amh_result_value')) {
+      context.handle(
+        _amhResultValueMeta,
+        amhResultValue.isAcceptableOrUnknown(
+          data['amh_result_value']!,
+          _amhResultValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amh_unit')) {
+      context.handle(
+        _amhUnitMeta,
+        amhUnit.isAcceptableOrUnknown(data['amh_unit']!, _amhUnitMeta),
+      );
+    }
+    if (data.containsKey('amh_reference_info')) {
+      context.handle(
+        _amhReferenceInfoMeta,
+        amhReferenceInfo.isAcceptableOrUnknown(
+          data['amh_reference_info']!,
+          _amhReferenceInfoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PmosClinicalAssessment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PmosClinicalAssessment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      physicalAssessmentsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}physical_assessments_json'],
+      )!,
+      labTestsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lab_tests_json'],
+      )!,
+      ultrasoundExamDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultrasound_exam_date'],
+      ),
+      ultrasoundMorphologyAssessed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ultrasound_morphology_assessed'],
+      ),
+      ultrasoundFindings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultrasound_findings'],
+      ),
+      ultrasoundMeasurements: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultrasound_measurements'],
+      ),
+      amhTestDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amh_test_date'],
+      ),
+      amhResultValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amh_result_value'],
+      ),
+      amhUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amh_unit'],
+      ),
+      amhReferenceInfo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amh_reference_info'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $PmosClinicalAssessmentsTable createAlias(String alias) {
+    return $PmosClinicalAssessmentsTable(attachedDatabase, alias);
+  }
+}
+
+class PmosClinicalAssessment extends DataClass
+    implements Insertable<PmosClinicalAssessment> {
+  final String id;
+  final String physicalAssessmentsJson;
+  final String labTestsJson;
+  final String? ultrasoundExamDate;
+  final bool? ultrasoundMorphologyAssessed;
+  final String? ultrasoundFindings;
+  final String? ultrasoundMeasurements;
+  final String? amhTestDate;
+  final String? amhResultValue;
+  final String? amhUnit;
+  final String? amhReferenceInfo;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const PmosClinicalAssessment({
+    required this.id,
+    required this.physicalAssessmentsJson,
+    required this.labTestsJson,
+    this.ultrasoundExamDate,
+    this.ultrasoundMorphologyAssessed,
+    this.ultrasoundFindings,
+    this.ultrasoundMeasurements,
+    this.amhTestDate,
+    this.amhResultValue,
+    this.amhUnit,
+    this.amhReferenceInfo,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['physical_assessments_json'] = Variable<String>(
+      physicalAssessmentsJson,
+    );
+    map['lab_tests_json'] = Variable<String>(labTestsJson);
+    if (!nullToAbsent || ultrasoundExamDate != null) {
+      map['ultrasound_exam_date'] = Variable<String>(ultrasoundExamDate);
+    }
+    if (!nullToAbsent || ultrasoundMorphologyAssessed != null) {
+      map['ultrasound_morphology_assessed'] = Variable<bool>(
+        ultrasoundMorphologyAssessed,
+      );
+    }
+    if (!nullToAbsent || ultrasoundFindings != null) {
+      map['ultrasound_findings'] = Variable<String>(ultrasoundFindings);
+    }
+    if (!nullToAbsent || ultrasoundMeasurements != null) {
+      map['ultrasound_measurements'] = Variable<String>(ultrasoundMeasurements);
+    }
+    if (!nullToAbsent || amhTestDate != null) {
+      map['amh_test_date'] = Variable<String>(amhTestDate);
+    }
+    if (!nullToAbsent || amhResultValue != null) {
+      map['amh_result_value'] = Variable<String>(amhResultValue);
+    }
+    if (!nullToAbsent || amhUnit != null) {
+      map['amh_unit'] = Variable<String>(amhUnit);
+    }
+    if (!nullToAbsent || amhReferenceInfo != null) {
+      map['amh_reference_info'] = Variable<String>(amhReferenceInfo);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  PmosClinicalAssessmentsCompanion toCompanion(bool nullToAbsent) {
+    return PmosClinicalAssessmentsCompanion(
+      id: Value(id),
+      physicalAssessmentsJson: Value(physicalAssessmentsJson),
+      labTestsJson: Value(labTestsJson),
+      ultrasoundExamDate: ultrasoundExamDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultrasoundExamDate),
+      ultrasoundMorphologyAssessed:
+          ultrasoundMorphologyAssessed == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultrasoundMorphologyAssessed),
+      ultrasoundFindings: ultrasoundFindings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultrasoundFindings),
+      ultrasoundMeasurements: ultrasoundMeasurements == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultrasoundMeasurements),
+      amhTestDate: amhTestDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amhTestDate),
+      amhResultValue: amhResultValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amhResultValue),
+      amhUnit: amhUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amhUnit),
+      amhReferenceInfo: amhReferenceInfo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amhReferenceInfo),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory PmosClinicalAssessment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PmosClinicalAssessment(
+      id: serializer.fromJson<String>(json['id']),
+      physicalAssessmentsJson: serializer.fromJson<String>(
+        json['physicalAssessmentsJson'],
+      ),
+      labTestsJson: serializer.fromJson<String>(json['labTestsJson']),
+      ultrasoundExamDate: serializer.fromJson<String?>(
+        json['ultrasoundExamDate'],
+      ),
+      ultrasoundMorphologyAssessed: serializer.fromJson<bool?>(
+        json['ultrasoundMorphologyAssessed'],
+      ),
+      ultrasoundFindings: serializer.fromJson<String?>(
+        json['ultrasoundFindings'],
+      ),
+      ultrasoundMeasurements: serializer.fromJson<String?>(
+        json['ultrasoundMeasurements'],
+      ),
+      amhTestDate: serializer.fromJson<String?>(json['amhTestDate']),
+      amhResultValue: serializer.fromJson<String?>(json['amhResultValue']),
+      amhUnit: serializer.fromJson<String?>(json['amhUnit']),
+      amhReferenceInfo: serializer.fromJson<String?>(json['amhReferenceInfo']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'physicalAssessmentsJson': serializer.toJson<String>(
+        physicalAssessmentsJson,
+      ),
+      'labTestsJson': serializer.toJson<String>(labTestsJson),
+      'ultrasoundExamDate': serializer.toJson<String?>(ultrasoundExamDate),
+      'ultrasoundMorphologyAssessed': serializer.toJson<bool?>(
+        ultrasoundMorphologyAssessed,
+      ),
+      'ultrasoundFindings': serializer.toJson<String?>(ultrasoundFindings),
+      'ultrasoundMeasurements': serializer.toJson<String?>(
+        ultrasoundMeasurements,
+      ),
+      'amhTestDate': serializer.toJson<String?>(amhTestDate),
+      'amhResultValue': serializer.toJson<String?>(amhResultValue),
+      'amhUnit': serializer.toJson<String?>(amhUnit),
+      'amhReferenceInfo': serializer.toJson<String?>(amhReferenceInfo),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  PmosClinicalAssessment copyWith({
+    String? id,
+    String? physicalAssessmentsJson,
+    String? labTestsJson,
+    Value<String?> ultrasoundExamDate = const Value.absent(),
+    Value<bool?> ultrasoundMorphologyAssessed = const Value.absent(),
+    Value<String?> ultrasoundFindings = const Value.absent(),
+    Value<String?> ultrasoundMeasurements = const Value.absent(),
+    Value<String?> amhTestDate = const Value.absent(),
+    Value<String?> amhResultValue = const Value.absent(),
+    Value<String?> amhUnit = const Value.absent(),
+    Value<String?> amhReferenceInfo = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => PmosClinicalAssessment(
+    id: id ?? this.id,
+    physicalAssessmentsJson:
+        physicalAssessmentsJson ?? this.physicalAssessmentsJson,
+    labTestsJson: labTestsJson ?? this.labTestsJson,
+    ultrasoundExamDate: ultrasoundExamDate.present
+        ? ultrasoundExamDate.value
+        : this.ultrasoundExamDate,
+    ultrasoundMorphologyAssessed: ultrasoundMorphologyAssessed.present
+        ? ultrasoundMorphologyAssessed.value
+        : this.ultrasoundMorphologyAssessed,
+    ultrasoundFindings: ultrasoundFindings.present
+        ? ultrasoundFindings.value
+        : this.ultrasoundFindings,
+    ultrasoundMeasurements: ultrasoundMeasurements.present
+        ? ultrasoundMeasurements.value
+        : this.ultrasoundMeasurements,
+    amhTestDate: amhTestDate.present ? amhTestDate.value : this.amhTestDate,
+    amhResultValue: amhResultValue.present
+        ? amhResultValue.value
+        : this.amhResultValue,
+    amhUnit: amhUnit.present ? amhUnit.value : this.amhUnit,
+    amhReferenceInfo: amhReferenceInfo.present
+        ? amhReferenceInfo.value
+        : this.amhReferenceInfo,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  PmosClinicalAssessment copyWithCompanion(
+    PmosClinicalAssessmentsCompanion data,
+  ) {
+    return PmosClinicalAssessment(
+      id: data.id.present ? data.id.value : this.id,
+      physicalAssessmentsJson: data.physicalAssessmentsJson.present
+          ? data.physicalAssessmentsJson.value
+          : this.physicalAssessmentsJson,
+      labTestsJson: data.labTestsJson.present
+          ? data.labTestsJson.value
+          : this.labTestsJson,
+      ultrasoundExamDate: data.ultrasoundExamDate.present
+          ? data.ultrasoundExamDate.value
+          : this.ultrasoundExamDate,
+      ultrasoundMorphologyAssessed: data.ultrasoundMorphologyAssessed.present
+          ? data.ultrasoundMorphologyAssessed.value
+          : this.ultrasoundMorphologyAssessed,
+      ultrasoundFindings: data.ultrasoundFindings.present
+          ? data.ultrasoundFindings.value
+          : this.ultrasoundFindings,
+      ultrasoundMeasurements: data.ultrasoundMeasurements.present
+          ? data.ultrasoundMeasurements.value
+          : this.ultrasoundMeasurements,
+      amhTestDate: data.amhTestDate.present
+          ? data.amhTestDate.value
+          : this.amhTestDate,
+      amhResultValue: data.amhResultValue.present
+          ? data.amhResultValue.value
+          : this.amhResultValue,
+      amhUnit: data.amhUnit.present ? data.amhUnit.value : this.amhUnit,
+      amhReferenceInfo: data.amhReferenceInfo.present
+          ? data.amhReferenceInfo.value
+          : this.amhReferenceInfo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PmosClinicalAssessment(')
+          ..write('id: $id, ')
+          ..write('physicalAssessmentsJson: $physicalAssessmentsJson, ')
+          ..write('labTestsJson: $labTestsJson, ')
+          ..write('ultrasoundExamDate: $ultrasoundExamDate, ')
+          ..write(
+            'ultrasoundMorphologyAssessed: $ultrasoundMorphologyAssessed, ',
+          )
+          ..write('ultrasoundFindings: $ultrasoundFindings, ')
+          ..write('ultrasoundMeasurements: $ultrasoundMeasurements, ')
+          ..write('amhTestDate: $amhTestDate, ')
+          ..write('amhResultValue: $amhResultValue, ')
+          ..write('amhUnit: $amhUnit, ')
+          ..write('amhReferenceInfo: $amhReferenceInfo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    physicalAssessmentsJson,
+    labTestsJson,
+    ultrasoundExamDate,
+    ultrasoundMorphologyAssessed,
+    ultrasoundFindings,
+    ultrasoundMeasurements,
+    amhTestDate,
+    amhResultValue,
+    amhUnit,
+    amhReferenceInfo,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PmosClinicalAssessment &&
+          other.id == this.id &&
+          other.physicalAssessmentsJson == this.physicalAssessmentsJson &&
+          other.labTestsJson == this.labTestsJson &&
+          other.ultrasoundExamDate == this.ultrasoundExamDate &&
+          other.ultrasoundMorphologyAssessed ==
+              this.ultrasoundMorphologyAssessed &&
+          other.ultrasoundFindings == this.ultrasoundFindings &&
+          other.ultrasoundMeasurements == this.ultrasoundMeasurements &&
+          other.amhTestDate == this.amhTestDate &&
+          other.amhResultValue == this.amhResultValue &&
+          other.amhUnit == this.amhUnit &&
+          other.amhReferenceInfo == this.amhReferenceInfo &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class PmosClinicalAssessmentsCompanion
+    extends UpdateCompanion<PmosClinicalAssessment> {
+  final Value<String> id;
+  final Value<String> physicalAssessmentsJson;
+  final Value<String> labTestsJson;
+  final Value<String?> ultrasoundExamDate;
+  final Value<bool?> ultrasoundMorphologyAssessed;
+  final Value<String?> ultrasoundFindings;
+  final Value<String?> ultrasoundMeasurements;
+  final Value<String?> amhTestDate;
+  final Value<String?> amhResultValue;
+  final Value<String?> amhUnit;
+  final Value<String?> amhReferenceInfo;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const PmosClinicalAssessmentsCompanion({
+    this.id = const Value.absent(),
+    this.physicalAssessmentsJson = const Value.absent(),
+    this.labTestsJson = const Value.absent(),
+    this.ultrasoundExamDate = const Value.absent(),
+    this.ultrasoundMorphologyAssessed = const Value.absent(),
+    this.ultrasoundFindings = const Value.absent(),
+    this.ultrasoundMeasurements = const Value.absent(),
+    this.amhTestDate = const Value.absent(),
+    this.amhResultValue = const Value.absent(),
+    this.amhUnit = const Value.absent(),
+    this.amhReferenceInfo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PmosClinicalAssessmentsCompanion.insert({
+    required String id,
+    this.physicalAssessmentsJson = const Value.absent(),
+    this.labTestsJson = const Value.absent(),
+    this.ultrasoundExamDate = const Value.absent(),
+    this.ultrasoundMorphologyAssessed = const Value.absent(),
+    this.ultrasoundFindings = const Value.absent(),
+    this.ultrasoundMeasurements = const Value.absent(),
+    this.amhTestDate = const Value.absent(),
+    this.amhResultValue = const Value.absent(),
+    this.amhUnit = const Value.absent(),
+    this.amhReferenceInfo = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PmosClinicalAssessment> custom({
+    Expression<String>? id,
+    Expression<String>? physicalAssessmentsJson,
+    Expression<String>? labTestsJson,
+    Expression<String>? ultrasoundExamDate,
+    Expression<bool>? ultrasoundMorphologyAssessed,
+    Expression<String>? ultrasoundFindings,
+    Expression<String>? ultrasoundMeasurements,
+    Expression<String>? amhTestDate,
+    Expression<String>? amhResultValue,
+    Expression<String>? amhUnit,
+    Expression<String>? amhReferenceInfo,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (physicalAssessmentsJson != null)
+        'physical_assessments_json': physicalAssessmentsJson,
+      if (labTestsJson != null) 'lab_tests_json': labTestsJson,
+      if (ultrasoundExamDate != null)
+        'ultrasound_exam_date': ultrasoundExamDate,
+      if (ultrasoundMorphologyAssessed != null)
+        'ultrasound_morphology_assessed': ultrasoundMorphologyAssessed,
+      if (ultrasoundFindings != null) 'ultrasound_findings': ultrasoundFindings,
+      if (ultrasoundMeasurements != null)
+        'ultrasound_measurements': ultrasoundMeasurements,
+      if (amhTestDate != null) 'amh_test_date': amhTestDate,
+      if (amhResultValue != null) 'amh_result_value': amhResultValue,
+      if (amhUnit != null) 'amh_unit': amhUnit,
+      if (amhReferenceInfo != null) 'amh_reference_info': amhReferenceInfo,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PmosClinicalAssessmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? physicalAssessmentsJson,
+    Value<String>? labTestsJson,
+    Value<String?>? ultrasoundExamDate,
+    Value<bool?>? ultrasoundMorphologyAssessed,
+    Value<String?>? ultrasoundFindings,
+    Value<String?>? ultrasoundMeasurements,
+    Value<String?>? amhTestDate,
+    Value<String?>? amhResultValue,
+    Value<String?>? amhUnit,
+    Value<String?>? amhReferenceInfo,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return PmosClinicalAssessmentsCompanion(
+      id: id ?? this.id,
+      physicalAssessmentsJson:
+          physicalAssessmentsJson ?? this.physicalAssessmentsJson,
+      labTestsJson: labTestsJson ?? this.labTestsJson,
+      ultrasoundExamDate: ultrasoundExamDate ?? this.ultrasoundExamDate,
+      ultrasoundMorphologyAssessed:
+          ultrasoundMorphologyAssessed ?? this.ultrasoundMorphologyAssessed,
+      ultrasoundFindings: ultrasoundFindings ?? this.ultrasoundFindings,
+      ultrasoundMeasurements:
+          ultrasoundMeasurements ?? this.ultrasoundMeasurements,
+      amhTestDate: amhTestDate ?? this.amhTestDate,
+      amhResultValue: amhResultValue ?? this.amhResultValue,
+      amhUnit: amhUnit ?? this.amhUnit,
+      amhReferenceInfo: amhReferenceInfo ?? this.amhReferenceInfo,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (physicalAssessmentsJson.present) {
+      map['physical_assessments_json'] = Variable<String>(
+        physicalAssessmentsJson.value,
+      );
+    }
+    if (labTestsJson.present) {
+      map['lab_tests_json'] = Variable<String>(labTestsJson.value);
+    }
+    if (ultrasoundExamDate.present) {
+      map['ultrasound_exam_date'] = Variable<String>(ultrasoundExamDate.value);
+    }
+    if (ultrasoundMorphologyAssessed.present) {
+      map['ultrasound_morphology_assessed'] = Variable<bool>(
+        ultrasoundMorphologyAssessed.value,
+      );
+    }
+    if (ultrasoundFindings.present) {
+      map['ultrasound_findings'] = Variable<String>(ultrasoundFindings.value);
+    }
+    if (ultrasoundMeasurements.present) {
+      map['ultrasound_measurements'] = Variable<String>(
+        ultrasoundMeasurements.value,
+      );
+    }
+    if (amhTestDate.present) {
+      map['amh_test_date'] = Variable<String>(amhTestDate.value);
+    }
+    if (amhResultValue.present) {
+      map['amh_result_value'] = Variable<String>(amhResultValue.value);
+    }
+    if (amhUnit.present) {
+      map['amh_unit'] = Variable<String>(amhUnit.value);
+    }
+    if (amhReferenceInfo.present) {
+      map['amh_reference_info'] = Variable<String>(amhReferenceInfo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PmosClinicalAssessmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('physicalAssessmentsJson: $physicalAssessmentsJson, ')
+          ..write('labTestsJson: $labTestsJson, ')
+          ..write('ultrasoundExamDate: $ultrasoundExamDate, ')
+          ..write(
+            'ultrasoundMorphologyAssessed: $ultrasoundMorphologyAssessed, ',
+          )
+          ..write('ultrasoundFindings: $ultrasoundFindings, ')
+          ..write('ultrasoundMeasurements: $ultrasoundMeasurements, ')
+          ..write('amhTestDate: $amhTestDate, ')
+          ..write('amhResultValue: $amhResultValue, ')
+          ..write('amhUnit: $amhUnit, ')
+          ..write('amhReferenceInfo: $amhReferenceInfo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ResearchConsentRecordsTable extends ResearchConsentRecords
     with TableInfo<$ResearchConsentRecordsTable, ResearchConsentRecord> {
   @override
@@ -6652,6 +7561,4594 @@ class ResearchConsentRecordsCompanion
   }
 }
 
+class $IntercourseEventsTable extends IntercourseEvents
+    with TableInfo<$IntercourseEventsTable, IntercourseEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IntercourseEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredDateMeta = const VerificationMeta(
+    'occurredDate',
+  );
+  @override
+  late final GeneratedColumn<String> occurredDate = GeneratedColumn<String>(
+    'occurred_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _approximateTimeMeta = const VerificationMeta(
+    'approximateTime',
+  );
+  @override
+  late final GeneratedColumn<String> approximateTime = GeneratedColumn<String>(
+    'approximate_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activityTypeMeta = const VerificationMeta(
+    'activityType',
+  );
+  @override
+  late final GeneratedColumn<String> activityType = GeneratedColumn<String>(
+    'activity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ejaculationStatusMeta = const VerificationMeta(
+    'ejaculationStatus',
+  );
+  @override
+  late final GeneratedColumn<String> ejaculationStatus =
+      GeneratedColumn<String>(
+        'ejaculation_status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _contraceptionUsedMeta = const VerificationMeta(
+    'contraceptionUsed',
+  );
+  @override
+  late final GeneratedColumn<bool> contraceptionUsed = GeneratedColumn<bool>(
+    'contraception_used',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("contraception_used" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _contraceptiveCategoryMeta =
+      const VerificationMeta('contraceptiveCategory');
+  @override
+  late final GeneratedColumn<String> contraceptiveCategory =
+      GeneratedColumn<String>(
+        'contraceptive_category',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _contraceptiveMethodMeta =
+      const VerificationMeta('contraceptiveMethod');
+  @override
+  late final GeneratedColumn<String> contraceptiveMethod =
+      GeneratedColumn<String>(
+        'contraceptive_method',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('none'),
+      );
+  static const VerificationMeta _contraceptiveDetailsJsonMeta =
+      const VerificationMeta('contraceptiveDetailsJson');
+  @override
+  late final GeneratedColumn<String> contraceptiveDetailsJson =
+      GeneratedColumn<String>(
+        'contraceptive_details_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
+  static const VerificationMeta _usedCorrectlyMeta = const VerificationMeta(
+    'usedCorrectly',
+  );
+  @override
+  late final GeneratedColumn<bool> usedCorrectly = GeneratedColumn<bool>(
+    'used_correctly',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("used_correctly" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _contraceptiveFailureReportedMeta =
+      const VerificationMeta('contraceptiveFailureReported');
+  @override
+  late final GeneratedColumn<bool> contraceptiveFailureReported =
+      GeneratedColumn<bool>(
+        'contraceptive_failure_reported',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("contraceptive_failure_reported" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurredDate,
+    approximateTime,
+    activityType,
+    ejaculationStatus,
+    contraceptionUsed,
+    contraceptiveCategory,
+    contraceptiveMethod,
+    contraceptiveDetailsJson,
+    usedCorrectly,
+    contraceptiveFailureReported,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'intercourse_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IntercourseEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_date')) {
+      context.handle(
+        _occurredDateMeta,
+        occurredDate.isAcceptableOrUnknown(
+          data['occurred_date']!,
+          _occurredDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredDateMeta);
+    }
+    if (data.containsKey('approximate_time')) {
+      context.handle(
+        _approximateTimeMeta,
+        approximateTime.isAcceptableOrUnknown(
+          data['approximate_time']!,
+          _approximateTimeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('activity_type')) {
+      context.handle(
+        _activityTypeMeta,
+        activityType.isAcceptableOrUnknown(
+          data['activity_type']!,
+          _activityTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activityTypeMeta);
+    }
+    if (data.containsKey('ejaculation_status')) {
+      context.handle(
+        _ejaculationStatusMeta,
+        ejaculationStatus.isAcceptableOrUnknown(
+          data['ejaculation_status']!,
+          _ejaculationStatusMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_ejaculationStatusMeta);
+    }
+    if (data.containsKey('contraception_used')) {
+      context.handle(
+        _contraceptionUsedMeta,
+        contraceptionUsed.isAcceptableOrUnknown(
+          data['contraception_used']!,
+          _contraceptionUsedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contraceptive_category')) {
+      context.handle(
+        _contraceptiveCategoryMeta,
+        contraceptiveCategory.isAcceptableOrUnknown(
+          data['contraceptive_category']!,
+          _contraceptiveCategoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contraceptive_method')) {
+      context.handle(
+        _contraceptiveMethodMeta,
+        contraceptiveMethod.isAcceptableOrUnknown(
+          data['contraceptive_method']!,
+          _contraceptiveMethodMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contraceptive_details_json')) {
+      context.handle(
+        _contraceptiveDetailsJsonMeta,
+        contraceptiveDetailsJson.isAcceptableOrUnknown(
+          data['contraceptive_details_json']!,
+          _contraceptiveDetailsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('used_correctly')) {
+      context.handle(
+        _usedCorrectlyMeta,
+        usedCorrectly.isAcceptableOrUnknown(
+          data['used_correctly']!,
+          _usedCorrectlyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contraceptive_failure_reported')) {
+      context.handle(
+        _contraceptiveFailureReportedMeta,
+        contraceptiveFailureReported.isAcceptableOrUnknown(
+          data['contraceptive_failure_reported']!,
+          _contraceptiveFailureReportedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  IntercourseEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IntercourseEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurred_date'],
+      )!,
+      approximateTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approximate_time'],
+      ),
+      activityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity_type'],
+      )!,
+      ejaculationStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ejaculation_status'],
+      )!,
+      contraceptionUsed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}contraception_used'],
+      )!,
+      contraceptiveCategory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contraceptive_category'],
+      ),
+      contraceptiveMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contraceptive_method'],
+      )!,
+      contraceptiveDetailsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contraceptive_details_json'],
+      )!,
+      usedCorrectly: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}used_correctly'],
+      ),
+      contraceptiveFailureReported: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}contraceptive_failure_reported'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $IntercourseEventsTable createAlias(String alias) {
+    return $IntercourseEventsTable(attachedDatabase, alias);
+  }
+}
+
+class IntercourseEvent extends DataClass
+    implements Insertable<IntercourseEvent> {
+  final String id;
+  final String occurredDate;
+  final String? approximateTime;
+  final String activityType;
+  final String ejaculationStatus;
+  final bool contraceptionUsed;
+  final String? contraceptiveCategory;
+  final String contraceptiveMethod;
+  final String contraceptiveDetailsJson;
+  final bool? usedCorrectly;
+  final bool contraceptiveFailureReported;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const IntercourseEvent({
+    required this.id,
+    required this.occurredDate,
+    this.approximateTime,
+    required this.activityType,
+    required this.ejaculationStatus,
+    required this.contraceptionUsed,
+    this.contraceptiveCategory,
+    required this.contraceptiveMethod,
+    required this.contraceptiveDetailsJson,
+    this.usedCorrectly,
+    required this.contraceptiveFailureReported,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_date'] = Variable<String>(occurredDate);
+    if (!nullToAbsent || approximateTime != null) {
+      map['approximate_time'] = Variable<String>(approximateTime);
+    }
+    map['activity_type'] = Variable<String>(activityType);
+    map['ejaculation_status'] = Variable<String>(ejaculationStatus);
+    map['contraception_used'] = Variable<bool>(contraceptionUsed);
+    if (!nullToAbsent || contraceptiveCategory != null) {
+      map['contraceptive_category'] = Variable<String>(contraceptiveCategory);
+    }
+    map['contraceptive_method'] = Variable<String>(contraceptiveMethod);
+    map['contraceptive_details_json'] = Variable<String>(
+      contraceptiveDetailsJson,
+    );
+    if (!nullToAbsent || usedCorrectly != null) {
+      map['used_correctly'] = Variable<bool>(usedCorrectly);
+    }
+    map['contraceptive_failure_reported'] = Variable<bool>(
+      contraceptiveFailureReported,
+    );
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  IntercourseEventsCompanion toCompanion(bool nullToAbsent) {
+    return IntercourseEventsCompanion(
+      id: Value(id),
+      occurredDate: Value(occurredDate),
+      approximateTime: approximateTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approximateTime),
+      activityType: Value(activityType),
+      ejaculationStatus: Value(ejaculationStatus),
+      contraceptionUsed: Value(contraceptionUsed),
+      contraceptiveCategory: contraceptiveCategory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contraceptiveCategory),
+      contraceptiveMethod: Value(contraceptiveMethod),
+      contraceptiveDetailsJson: Value(contraceptiveDetailsJson),
+      usedCorrectly: usedCorrectly == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usedCorrectly),
+      contraceptiveFailureReported: Value(contraceptiveFailureReported),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory IntercourseEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IntercourseEvent(
+      id: serializer.fromJson<String>(json['id']),
+      occurredDate: serializer.fromJson<String>(json['occurredDate']),
+      approximateTime: serializer.fromJson<String?>(json['approximateTime']),
+      activityType: serializer.fromJson<String>(json['activityType']),
+      ejaculationStatus: serializer.fromJson<String>(json['ejaculationStatus']),
+      contraceptionUsed: serializer.fromJson<bool>(json['contraceptionUsed']),
+      contraceptiveCategory: serializer.fromJson<String?>(
+        json['contraceptiveCategory'],
+      ),
+      contraceptiveMethod: serializer.fromJson<String>(
+        json['contraceptiveMethod'],
+      ),
+      contraceptiveDetailsJson: serializer.fromJson<String>(
+        json['contraceptiveDetailsJson'],
+      ),
+      usedCorrectly: serializer.fromJson<bool?>(json['usedCorrectly']),
+      contraceptiveFailureReported: serializer.fromJson<bool>(
+        json['contraceptiveFailureReported'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredDate': serializer.toJson<String>(occurredDate),
+      'approximateTime': serializer.toJson<String?>(approximateTime),
+      'activityType': serializer.toJson<String>(activityType),
+      'ejaculationStatus': serializer.toJson<String>(ejaculationStatus),
+      'contraceptionUsed': serializer.toJson<bool>(contraceptionUsed),
+      'contraceptiveCategory': serializer.toJson<String?>(
+        contraceptiveCategory,
+      ),
+      'contraceptiveMethod': serializer.toJson<String>(contraceptiveMethod),
+      'contraceptiveDetailsJson': serializer.toJson<String>(
+        contraceptiveDetailsJson,
+      ),
+      'usedCorrectly': serializer.toJson<bool?>(usedCorrectly),
+      'contraceptiveFailureReported': serializer.toJson<bool>(
+        contraceptiveFailureReported,
+      ),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  IntercourseEvent copyWith({
+    String? id,
+    String? occurredDate,
+    Value<String?> approximateTime = const Value.absent(),
+    String? activityType,
+    String? ejaculationStatus,
+    bool? contraceptionUsed,
+    Value<String?> contraceptiveCategory = const Value.absent(),
+    String? contraceptiveMethod,
+    String? contraceptiveDetailsJson,
+    Value<bool?> usedCorrectly = const Value.absent(),
+    bool? contraceptiveFailureReported,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => IntercourseEvent(
+    id: id ?? this.id,
+    occurredDate: occurredDate ?? this.occurredDate,
+    approximateTime: approximateTime.present
+        ? approximateTime.value
+        : this.approximateTime,
+    activityType: activityType ?? this.activityType,
+    ejaculationStatus: ejaculationStatus ?? this.ejaculationStatus,
+    contraceptionUsed: contraceptionUsed ?? this.contraceptionUsed,
+    contraceptiveCategory: contraceptiveCategory.present
+        ? contraceptiveCategory.value
+        : this.contraceptiveCategory,
+    contraceptiveMethod: contraceptiveMethod ?? this.contraceptiveMethod,
+    contraceptiveDetailsJson:
+        contraceptiveDetailsJson ?? this.contraceptiveDetailsJson,
+    usedCorrectly: usedCorrectly.present
+        ? usedCorrectly.value
+        : this.usedCorrectly,
+    contraceptiveFailureReported:
+        contraceptiveFailureReported ?? this.contraceptiveFailureReported,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  IntercourseEvent copyWithCompanion(IntercourseEventsCompanion data) {
+    return IntercourseEvent(
+      id: data.id.present ? data.id.value : this.id,
+      occurredDate: data.occurredDate.present
+          ? data.occurredDate.value
+          : this.occurredDate,
+      approximateTime: data.approximateTime.present
+          ? data.approximateTime.value
+          : this.approximateTime,
+      activityType: data.activityType.present
+          ? data.activityType.value
+          : this.activityType,
+      ejaculationStatus: data.ejaculationStatus.present
+          ? data.ejaculationStatus.value
+          : this.ejaculationStatus,
+      contraceptionUsed: data.contraceptionUsed.present
+          ? data.contraceptionUsed.value
+          : this.contraceptionUsed,
+      contraceptiveCategory: data.contraceptiveCategory.present
+          ? data.contraceptiveCategory.value
+          : this.contraceptiveCategory,
+      contraceptiveMethod: data.contraceptiveMethod.present
+          ? data.contraceptiveMethod.value
+          : this.contraceptiveMethod,
+      contraceptiveDetailsJson: data.contraceptiveDetailsJson.present
+          ? data.contraceptiveDetailsJson.value
+          : this.contraceptiveDetailsJson,
+      usedCorrectly: data.usedCorrectly.present
+          ? data.usedCorrectly.value
+          : this.usedCorrectly,
+      contraceptiveFailureReported: data.contraceptiveFailureReported.present
+          ? data.contraceptiveFailureReported.value
+          : this.contraceptiveFailureReported,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IntercourseEvent(')
+          ..write('id: $id, ')
+          ..write('occurredDate: $occurredDate, ')
+          ..write('approximateTime: $approximateTime, ')
+          ..write('activityType: $activityType, ')
+          ..write('ejaculationStatus: $ejaculationStatus, ')
+          ..write('contraceptionUsed: $contraceptionUsed, ')
+          ..write('contraceptiveCategory: $contraceptiveCategory, ')
+          ..write('contraceptiveMethod: $contraceptiveMethod, ')
+          ..write('contraceptiveDetailsJson: $contraceptiveDetailsJson, ')
+          ..write('usedCorrectly: $usedCorrectly, ')
+          ..write(
+            'contraceptiveFailureReported: $contraceptiveFailureReported, ',
+          )
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurredDate,
+    approximateTime,
+    activityType,
+    ejaculationStatus,
+    contraceptionUsed,
+    contraceptiveCategory,
+    contraceptiveMethod,
+    contraceptiveDetailsJson,
+    usedCorrectly,
+    contraceptiveFailureReported,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IntercourseEvent &&
+          other.id == this.id &&
+          other.occurredDate == this.occurredDate &&
+          other.approximateTime == this.approximateTime &&
+          other.activityType == this.activityType &&
+          other.ejaculationStatus == this.ejaculationStatus &&
+          other.contraceptionUsed == this.contraceptionUsed &&
+          other.contraceptiveCategory == this.contraceptiveCategory &&
+          other.contraceptiveMethod == this.contraceptiveMethod &&
+          other.contraceptiveDetailsJson == this.contraceptiveDetailsJson &&
+          other.usedCorrectly == this.usedCorrectly &&
+          other.contraceptiveFailureReported ==
+              this.contraceptiveFailureReported &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class IntercourseEventsCompanion extends UpdateCompanion<IntercourseEvent> {
+  final Value<String> id;
+  final Value<String> occurredDate;
+  final Value<String?> approximateTime;
+  final Value<String> activityType;
+  final Value<String> ejaculationStatus;
+  final Value<bool> contraceptionUsed;
+  final Value<String?> contraceptiveCategory;
+  final Value<String> contraceptiveMethod;
+  final Value<String> contraceptiveDetailsJson;
+  final Value<bool?> usedCorrectly;
+  final Value<bool> contraceptiveFailureReported;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const IntercourseEventsCompanion({
+    this.id = const Value.absent(),
+    this.occurredDate = const Value.absent(),
+    this.approximateTime = const Value.absent(),
+    this.activityType = const Value.absent(),
+    this.ejaculationStatus = const Value.absent(),
+    this.contraceptionUsed = const Value.absent(),
+    this.contraceptiveCategory = const Value.absent(),
+    this.contraceptiveMethod = const Value.absent(),
+    this.contraceptiveDetailsJson = const Value.absent(),
+    this.usedCorrectly = const Value.absent(),
+    this.contraceptiveFailureReported = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IntercourseEventsCompanion.insert({
+    required String id,
+    required String occurredDate,
+    this.approximateTime = const Value.absent(),
+    required String activityType,
+    required String ejaculationStatus,
+    this.contraceptionUsed = const Value.absent(),
+    this.contraceptiveCategory = const Value.absent(),
+    this.contraceptiveMethod = const Value.absent(),
+    this.contraceptiveDetailsJson = const Value.absent(),
+    this.usedCorrectly = const Value.absent(),
+    this.contraceptiveFailureReported = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredDate = Value(occurredDate),
+       activityType = Value(activityType),
+       ejaculationStatus = Value(ejaculationStatus),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<IntercourseEvent> custom({
+    Expression<String>? id,
+    Expression<String>? occurredDate,
+    Expression<String>? approximateTime,
+    Expression<String>? activityType,
+    Expression<String>? ejaculationStatus,
+    Expression<bool>? contraceptionUsed,
+    Expression<String>? contraceptiveCategory,
+    Expression<String>? contraceptiveMethod,
+    Expression<String>? contraceptiveDetailsJson,
+    Expression<bool>? usedCorrectly,
+    Expression<bool>? contraceptiveFailureReported,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredDate != null) 'occurred_date': occurredDate,
+      if (approximateTime != null) 'approximate_time': approximateTime,
+      if (activityType != null) 'activity_type': activityType,
+      if (ejaculationStatus != null) 'ejaculation_status': ejaculationStatus,
+      if (contraceptionUsed != null) 'contraception_used': contraceptionUsed,
+      if (contraceptiveCategory != null)
+        'contraceptive_category': contraceptiveCategory,
+      if (contraceptiveMethod != null)
+        'contraceptive_method': contraceptiveMethod,
+      if (contraceptiveDetailsJson != null)
+        'contraceptive_details_json': contraceptiveDetailsJson,
+      if (usedCorrectly != null) 'used_correctly': usedCorrectly,
+      if (contraceptiveFailureReported != null)
+        'contraceptive_failure_reported': contraceptiveFailureReported,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IntercourseEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? occurredDate,
+    Value<String?>? approximateTime,
+    Value<String>? activityType,
+    Value<String>? ejaculationStatus,
+    Value<bool>? contraceptionUsed,
+    Value<String?>? contraceptiveCategory,
+    Value<String>? contraceptiveMethod,
+    Value<String>? contraceptiveDetailsJson,
+    Value<bool?>? usedCorrectly,
+    Value<bool>? contraceptiveFailureReported,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return IntercourseEventsCompanion(
+      id: id ?? this.id,
+      occurredDate: occurredDate ?? this.occurredDate,
+      approximateTime: approximateTime ?? this.approximateTime,
+      activityType: activityType ?? this.activityType,
+      ejaculationStatus: ejaculationStatus ?? this.ejaculationStatus,
+      contraceptionUsed: contraceptionUsed ?? this.contraceptionUsed,
+      contraceptiveCategory:
+          contraceptiveCategory ?? this.contraceptiveCategory,
+      contraceptiveMethod: contraceptiveMethod ?? this.contraceptiveMethod,
+      contraceptiveDetailsJson:
+          contraceptiveDetailsJson ?? this.contraceptiveDetailsJson,
+      usedCorrectly: usedCorrectly ?? this.usedCorrectly,
+      contraceptiveFailureReported:
+          contraceptiveFailureReported ?? this.contraceptiveFailureReported,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredDate.present) {
+      map['occurred_date'] = Variable<String>(occurredDate.value);
+    }
+    if (approximateTime.present) {
+      map['approximate_time'] = Variable<String>(approximateTime.value);
+    }
+    if (activityType.present) {
+      map['activity_type'] = Variable<String>(activityType.value);
+    }
+    if (ejaculationStatus.present) {
+      map['ejaculation_status'] = Variable<String>(ejaculationStatus.value);
+    }
+    if (contraceptionUsed.present) {
+      map['contraception_used'] = Variable<bool>(contraceptionUsed.value);
+    }
+    if (contraceptiveCategory.present) {
+      map['contraceptive_category'] = Variable<String>(
+        contraceptiveCategory.value,
+      );
+    }
+    if (contraceptiveMethod.present) {
+      map['contraceptive_method'] = Variable<String>(contraceptiveMethod.value);
+    }
+    if (contraceptiveDetailsJson.present) {
+      map['contraceptive_details_json'] = Variable<String>(
+        contraceptiveDetailsJson.value,
+      );
+    }
+    if (usedCorrectly.present) {
+      map['used_correctly'] = Variable<bool>(usedCorrectly.value);
+    }
+    if (contraceptiveFailureReported.present) {
+      map['contraceptive_failure_reported'] = Variable<bool>(
+        contraceptiveFailureReported.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IntercourseEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredDate: $occurredDate, ')
+          ..write('approximateTime: $approximateTime, ')
+          ..write('activityType: $activityType, ')
+          ..write('ejaculationStatus: $ejaculationStatus, ')
+          ..write('contraceptionUsed: $contraceptionUsed, ')
+          ..write('contraceptiveCategory: $contraceptiveCategory, ')
+          ..write('contraceptiveMethod: $contraceptiveMethod, ')
+          ..write('contraceptiveDetailsJson: $contraceptiveDetailsJson, ')
+          ..write('usedCorrectly: $usedCorrectly, ')
+          ..write(
+            'contraceptiveFailureReported: $contraceptiveFailureReported, ',
+          )
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EmergencyContraceptionRecordsTable extends EmergencyContraceptionRecords
+    with
+        TableInfo<
+          $EmergencyContraceptionRecordsTable,
+          EmergencyContraceptionRecord
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EmergencyContraceptionRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intercourseEventIdMeta =
+      const VerificationMeta('intercourseEventId');
+  @override
+  late final GeneratedColumn<String> intercourseEventId =
+      GeneratedColumn<String>(
+        'intercourse_event_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _takenDateMeta = const VerificationMeta(
+    'takenDate',
+  );
+  @override
+  late final GeneratedColumn<String> takenDate = GeneratedColumn<String>(
+    'taken_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _approximateTimeMeta = const VerificationMeta(
+    'approximateTime',
+  );
+  @override
+  late final GeneratedColumn<String> approximateTime = GeneratedColumn<String>(
+    'approximate_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hoursElapsedSinceIntercourseMeta =
+      const VerificationMeta('hoursElapsedSinceIntercourse');
+  @override
+  late final GeneratedColumn<int> hoursElapsedSinceIntercourse =
+      GeneratedColumn<int>(
+        'hours_elapsed_since_intercourse',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _vomitedAfterTakingMeta =
+      const VerificationMeta('vomitedAfterTaking');
+  @override
+  late final GeneratedColumn<bool> vomitedAfterTaking = GeneratedColumn<bool>(
+    'vomited_after_taking',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("vomited_after_taking" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _additionalUnprotectedIntercourseAfterMeta =
+      const VerificationMeta('additionalUnprotectedIntercourseAfter');
+  @override
+  late final GeneratedColumn<bool> additionalUnprotectedIntercourseAfter =
+      GeneratedColumn<bool>(
+        'additional_unprotected_intercourse_after',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("additional_unprotected_intercourse_after" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    intercourseEventId,
+    method,
+    takenDate,
+    approximateTime,
+    hoursElapsedSinceIntercourse,
+    vomitedAfterTaking,
+    additionalUnprotectedIntercourseAfter,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'emergency_contraception_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EmergencyContraceptionRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('intercourse_event_id')) {
+      context.handle(
+        _intercourseEventIdMeta,
+        intercourseEventId.isAcceptableOrUnknown(
+          data['intercourse_event_id']!,
+          _intercourseEventIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('taken_date')) {
+      context.handle(
+        _takenDateMeta,
+        takenDate.isAcceptableOrUnknown(data['taken_date']!, _takenDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenDateMeta);
+    }
+    if (data.containsKey('approximate_time')) {
+      context.handle(
+        _approximateTimeMeta,
+        approximateTime.isAcceptableOrUnknown(
+          data['approximate_time']!,
+          _approximateTimeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hours_elapsed_since_intercourse')) {
+      context.handle(
+        _hoursElapsedSinceIntercourseMeta,
+        hoursElapsedSinceIntercourse.isAcceptableOrUnknown(
+          data['hours_elapsed_since_intercourse']!,
+          _hoursElapsedSinceIntercourseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vomited_after_taking')) {
+      context.handle(
+        _vomitedAfterTakingMeta,
+        vomitedAfterTaking.isAcceptableOrUnknown(
+          data['vomited_after_taking']!,
+          _vomitedAfterTakingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('additional_unprotected_intercourse_after')) {
+      context.handle(
+        _additionalUnprotectedIntercourseAfterMeta,
+        additionalUnprotectedIntercourseAfter.isAcceptableOrUnknown(
+          data['additional_unprotected_intercourse_after']!,
+          _additionalUnprotectedIntercourseAfterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EmergencyContraceptionRecord map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EmergencyContraceptionRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      intercourseEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}intercourse_event_id'],
+      ),
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      takenDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}taken_date'],
+      )!,
+      approximateTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approximate_time'],
+      ),
+      hoursElapsedSinceIntercourse: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hours_elapsed_since_intercourse'],
+      ),
+      vomitedAfterTaking: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}vomited_after_taking'],
+      ),
+      additionalUnprotectedIntercourseAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}additional_unprotected_intercourse_after'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $EmergencyContraceptionRecordsTable createAlias(String alias) {
+    return $EmergencyContraceptionRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class EmergencyContraceptionRecord extends DataClass
+    implements Insertable<EmergencyContraceptionRecord> {
+  final String id;
+  final String? intercourseEventId;
+  final String method;
+  final String takenDate;
+  final String? approximateTime;
+  final int? hoursElapsedSinceIntercourse;
+  final bool? vomitedAfterTaking;
+  final bool additionalUnprotectedIntercourseAfter;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const EmergencyContraceptionRecord({
+    required this.id,
+    this.intercourseEventId,
+    required this.method,
+    required this.takenDate,
+    this.approximateTime,
+    this.hoursElapsedSinceIntercourse,
+    this.vomitedAfterTaking,
+    required this.additionalUnprotectedIntercourseAfter,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || intercourseEventId != null) {
+      map['intercourse_event_id'] = Variable<String>(intercourseEventId);
+    }
+    map['method'] = Variable<String>(method);
+    map['taken_date'] = Variable<String>(takenDate);
+    if (!nullToAbsent || approximateTime != null) {
+      map['approximate_time'] = Variable<String>(approximateTime);
+    }
+    if (!nullToAbsent || hoursElapsedSinceIntercourse != null) {
+      map['hours_elapsed_since_intercourse'] = Variable<int>(
+        hoursElapsedSinceIntercourse,
+      );
+    }
+    if (!nullToAbsent || vomitedAfterTaking != null) {
+      map['vomited_after_taking'] = Variable<bool>(vomitedAfterTaking);
+    }
+    map['additional_unprotected_intercourse_after'] = Variable<bool>(
+      additionalUnprotectedIntercourseAfter,
+    );
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  EmergencyContraceptionRecordsCompanion toCompanion(bool nullToAbsent) {
+    return EmergencyContraceptionRecordsCompanion(
+      id: Value(id),
+      intercourseEventId: intercourseEventId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intercourseEventId),
+      method: Value(method),
+      takenDate: Value(takenDate),
+      approximateTime: approximateTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approximateTime),
+      hoursElapsedSinceIntercourse:
+          hoursElapsedSinceIntercourse == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hoursElapsedSinceIntercourse),
+      vomitedAfterTaking: vomitedAfterTaking == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vomitedAfterTaking),
+      additionalUnprotectedIntercourseAfter: Value(
+        additionalUnprotectedIntercourseAfter,
+      ),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory EmergencyContraceptionRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EmergencyContraceptionRecord(
+      id: serializer.fromJson<String>(json['id']),
+      intercourseEventId: serializer.fromJson<String?>(
+        json['intercourseEventId'],
+      ),
+      method: serializer.fromJson<String>(json['method']),
+      takenDate: serializer.fromJson<String>(json['takenDate']),
+      approximateTime: serializer.fromJson<String?>(json['approximateTime']),
+      hoursElapsedSinceIntercourse: serializer.fromJson<int?>(
+        json['hoursElapsedSinceIntercourse'],
+      ),
+      vomitedAfterTaking: serializer.fromJson<bool?>(
+        json['vomitedAfterTaking'],
+      ),
+      additionalUnprotectedIntercourseAfter: serializer.fromJson<bool>(
+        json['additionalUnprotectedIntercourseAfter'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'intercourseEventId': serializer.toJson<String?>(intercourseEventId),
+      'method': serializer.toJson<String>(method),
+      'takenDate': serializer.toJson<String>(takenDate),
+      'approximateTime': serializer.toJson<String?>(approximateTime),
+      'hoursElapsedSinceIntercourse': serializer.toJson<int?>(
+        hoursElapsedSinceIntercourse,
+      ),
+      'vomitedAfterTaking': serializer.toJson<bool?>(vomitedAfterTaking),
+      'additionalUnprotectedIntercourseAfter': serializer.toJson<bool>(
+        additionalUnprotectedIntercourseAfter,
+      ),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  EmergencyContraceptionRecord copyWith({
+    String? id,
+    Value<String?> intercourseEventId = const Value.absent(),
+    String? method,
+    String? takenDate,
+    Value<String?> approximateTime = const Value.absent(),
+    Value<int?> hoursElapsedSinceIntercourse = const Value.absent(),
+    Value<bool?> vomitedAfterTaking = const Value.absent(),
+    bool? additionalUnprotectedIntercourseAfter,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => EmergencyContraceptionRecord(
+    id: id ?? this.id,
+    intercourseEventId: intercourseEventId.present
+        ? intercourseEventId.value
+        : this.intercourseEventId,
+    method: method ?? this.method,
+    takenDate: takenDate ?? this.takenDate,
+    approximateTime: approximateTime.present
+        ? approximateTime.value
+        : this.approximateTime,
+    hoursElapsedSinceIntercourse: hoursElapsedSinceIntercourse.present
+        ? hoursElapsedSinceIntercourse.value
+        : this.hoursElapsedSinceIntercourse,
+    vomitedAfterTaking: vomitedAfterTaking.present
+        ? vomitedAfterTaking.value
+        : this.vomitedAfterTaking,
+    additionalUnprotectedIntercourseAfter:
+        additionalUnprotectedIntercourseAfter ??
+        this.additionalUnprotectedIntercourseAfter,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  EmergencyContraceptionRecord copyWithCompanion(
+    EmergencyContraceptionRecordsCompanion data,
+  ) {
+    return EmergencyContraceptionRecord(
+      id: data.id.present ? data.id.value : this.id,
+      intercourseEventId: data.intercourseEventId.present
+          ? data.intercourseEventId.value
+          : this.intercourseEventId,
+      method: data.method.present ? data.method.value : this.method,
+      takenDate: data.takenDate.present ? data.takenDate.value : this.takenDate,
+      approximateTime: data.approximateTime.present
+          ? data.approximateTime.value
+          : this.approximateTime,
+      hoursElapsedSinceIntercourse: data.hoursElapsedSinceIntercourse.present
+          ? data.hoursElapsedSinceIntercourse.value
+          : this.hoursElapsedSinceIntercourse,
+      vomitedAfterTaking: data.vomitedAfterTaking.present
+          ? data.vomitedAfterTaking.value
+          : this.vomitedAfterTaking,
+      additionalUnprotectedIntercourseAfter:
+          data.additionalUnprotectedIntercourseAfter.present
+          ? data.additionalUnprotectedIntercourseAfter.value
+          : this.additionalUnprotectedIntercourseAfter,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EmergencyContraceptionRecord(')
+          ..write('id: $id, ')
+          ..write('intercourseEventId: $intercourseEventId, ')
+          ..write('method: $method, ')
+          ..write('takenDate: $takenDate, ')
+          ..write('approximateTime: $approximateTime, ')
+          ..write(
+            'hoursElapsedSinceIntercourse: $hoursElapsedSinceIntercourse, ',
+          )
+          ..write('vomitedAfterTaking: $vomitedAfterTaking, ')
+          ..write(
+            'additionalUnprotectedIntercourseAfter: $additionalUnprotectedIntercourseAfter, ',
+          )
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    intercourseEventId,
+    method,
+    takenDate,
+    approximateTime,
+    hoursElapsedSinceIntercourse,
+    vomitedAfterTaking,
+    additionalUnprotectedIntercourseAfter,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EmergencyContraceptionRecord &&
+          other.id == this.id &&
+          other.intercourseEventId == this.intercourseEventId &&
+          other.method == this.method &&
+          other.takenDate == this.takenDate &&
+          other.approximateTime == this.approximateTime &&
+          other.hoursElapsedSinceIntercourse ==
+              this.hoursElapsedSinceIntercourse &&
+          other.vomitedAfterTaking == this.vomitedAfterTaking &&
+          other.additionalUnprotectedIntercourseAfter ==
+              this.additionalUnprotectedIntercourseAfter &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class EmergencyContraceptionRecordsCompanion
+    extends UpdateCompanion<EmergencyContraceptionRecord> {
+  final Value<String> id;
+  final Value<String?> intercourseEventId;
+  final Value<String> method;
+  final Value<String> takenDate;
+  final Value<String?> approximateTime;
+  final Value<int?> hoursElapsedSinceIntercourse;
+  final Value<bool?> vomitedAfterTaking;
+  final Value<bool> additionalUnprotectedIntercourseAfter;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const EmergencyContraceptionRecordsCompanion({
+    this.id = const Value.absent(),
+    this.intercourseEventId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.takenDate = const Value.absent(),
+    this.approximateTime = const Value.absent(),
+    this.hoursElapsedSinceIntercourse = const Value.absent(),
+    this.vomitedAfterTaking = const Value.absent(),
+    this.additionalUnprotectedIntercourseAfter = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EmergencyContraceptionRecordsCompanion.insert({
+    required String id,
+    this.intercourseEventId = const Value.absent(),
+    required String method,
+    required String takenDate,
+    this.approximateTime = const Value.absent(),
+    this.hoursElapsedSinceIntercourse = const Value.absent(),
+    this.vomitedAfterTaking = const Value.absent(),
+    this.additionalUnprotectedIntercourseAfter = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       method = Value(method),
+       takenDate = Value(takenDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<EmergencyContraceptionRecord> custom({
+    Expression<String>? id,
+    Expression<String>? intercourseEventId,
+    Expression<String>? method,
+    Expression<String>? takenDate,
+    Expression<String>? approximateTime,
+    Expression<int>? hoursElapsedSinceIntercourse,
+    Expression<bool>? vomitedAfterTaking,
+    Expression<bool>? additionalUnprotectedIntercourseAfter,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (intercourseEventId != null)
+        'intercourse_event_id': intercourseEventId,
+      if (method != null) 'method': method,
+      if (takenDate != null) 'taken_date': takenDate,
+      if (approximateTime != null) 'approximate_time': approximateTime,
+      if (hoursElapsedSinceIntercourse != null)
+        'hours_elapsed_since_intercourse': hoursElapsedSinceIntercourse,
+      if (vomitedAfterTaking != null)
+        'vomited_after_taking': vomitedAfterTaking,
+      if (additionalUnprotectedIntercourseAfter != null)
+        'additional_unprotected_intercourse_after':
+            additionalUnprotectedIntercourseAfter,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EmergencyContraceptionRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? intercourseEventId,
+    Value<String>? method,
+    Value<String>? takenDate,
+    Value<String?>? approximateTime,
+    Value<int?>? hoursElapsedSinceIntercourse,
+    Value<bool?>? vomitedAfterTaking,
+    Value<bool>? additionalUnprotectedIntercourseAfter,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return EmergencyContraceptionRecordsCompanion(
+      id: id ?? this.id,
+      intercourseEventId: intercourseEventId ?? this.intercourseEventId,
+      method: method ?? this.method,
+      takenDate: takenDate ?? this.takenDate,
+      approximateTime: approximateTime ?? this.approximateTime,
+      hoursElapsedSinceIntercourse:
+          hoursElapsedSinceIntercourse ?? this.hoursElapsedSinceIntercourse,
+      vomitedAfterTaking: vomitedAfterTaking ?? this.vomitedAfterTaking,
+      additionalUnprotectedIntercourseAfter:
+          additionalUnprotectedIntercourseAfter ??
+          this.additionalUnprotectedIntercourseAfter,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (intercourseEventId.present) {
+      map['intercourse_event_id'] = Variable<String>(intercourseEventId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (takenDate.present) {
+      map['taken_date'] = Variable<String>(takenDate.value);
+    }
+    if (approximateTime.present) {
+      map['approximate_time'] = Variable<String>(approximateTime.value);
+    }
+    if (hoursElapsedSinceIntercourse.present) {
+      map['hours_elapsed_since_intercourse'] = Variable<int>(
+        hoursElapsedSinceIntercourse.value,
+      );
+    }
+    if (vomitedAfterTaking.present) {
+      map['vomited_after_taking'] = Variable<bool>(vomitedAfterTaking.value);
+    }
+    if (additionalUnprotectedIntercourseAfter.present) {
+      map['additional_unprotected_intercourse_after'] = Variable<bool>(
+        additionalUnprotectedIntercourseAfter.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EmergencyContraceptionRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('intercourseEventId: $intercourseEventId, ')
+          ..write('method: $method, ')
+          ..write('takenDate: $takenDate, ')
+          ..write('approximateTime: $approximateTime, ')
+          ..write(
+            'hoursElapsedSinceIntercourse: $hoursElapsedSinceIntercourse, ',
+          )
+          ..write('vomitedAfterTaking: $vomitedAfterTaking, ')
+          ..write(
+            'additionalUnprotectedIntercourseAfter: $additionalUnprotectedIntercourseAfter, ',
+          )
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PregnancyTestRecordsTable extends PregnancyTestRecords
+    with TableInfo<$PregnancyTestRecordsTable, PregnancyTestRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PregnancyTestRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _testDateMeta = const VerificationMeta(
+    'testDate',
+  );
+  @override
+  late final GeneratedColumn<String> testDate = GeneratedColumn<String>(
+    'test_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _testTypeMeta = const VerificationMeta(
+    'testType',
+  );
+  @override
+  late final GeneratedColumn<String> testType = GeneratedColumn<String>(
+    'test_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resultMeta = const VerificationMeta('result');
+  @override
+  late final GeneratedColumn<String> result = GeneratedColumn<String>(
+    'result',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _performedAccordingToInstructionsMeta =
+      const VerificationMeta('performedAccordingToInstructions');
+  @override
+  late final GeneratedColumn<bool> performedAccordingToInstructions =
+      GeneratedColumn<bool>(
+        'performed_according_to_instructions',
+        aliasedName,
+        true,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("performed_according_to_instructions" IN (0, 1))',
+        ),
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    testDate,
+    testType,
+    result,
+    performedAccordingToInstructions,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pregnancy_test_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PregnancyTestRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('test_date')) {
+      context.handle(
+        _testDateMeta,
+        testDate.isAcceptableOrUnknown(data['test_date']!, _testDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_testDateMeta);
+    }
+    if (data.containsKey('test_type')) {
+      context.handle(
+        _testTypeMeta,
+        testType.isAcceptableOrUnknown(data['test_type']!, _testTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_testTypeMeta);
+    }
+    if (data.containsKey('result')) {
+      context.handle(
+        _resultMeta,
+        result.isAcceptableOrUnknown(data['result']!, _resultMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_resultMeta);
+    }
+    if (data.containsKey('performed_according_to_instructions')) {
+      context.handle(
+        _performedAccordingToInstructionsMeta,
+        performedAccordingToInstructions.isAcceptableOrUnknown(
+          data['performed_according_to_instructions']!,
+          _performedAccordingToInstructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PregnancyTestRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PregnancyTestRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      testDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}test_date'],
+      )!,
+      testType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}test_type'],
+      )!,
+      result: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}result'],
+      )!,
+      performedAccordingToInstructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}performed_according_to_instructions'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $PregnancyTestRecordsTable createAlias(String alias) {
+    return $PregnancyTestRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class PregnancyTestRecord extends DataClass
+    implements Insertable<PregnancyTestRecord> {
+  final String id;
+  final String testDate;
+  final String testType;
+  final String result;
+  final bool? performedAccordingToInstructions;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const PregnancyTestRecord({
+    required this.id,
+    required this.testDate,
+    required this.testType,
+    required this.result,
+    this.performedAccordingToInstructions,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['test_date'] = Variable<String>(testDate);
+    map['test_type'] = Variable<String>(testType);
+    map['result'] = Variable<String>(result);
+    if (!nullToAbsent || performedAccordingToInstructions != null) {
+      map['performed_according_to_instructions'] = Variable<bool>(
+        performedAccordingToInstructions,
+      );
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  PregnancyTestRecordsCompanion toCompanion(bool nullToAbsent) {
+    return PregnancyTestRecordsCompanion(
+      id: Value(id),
+      testDate: Value(testDate),
+      testType: Value(testType),
+      result: Value(result),
+      performedAccordingToInstructions:
+          performedAccordingToInstructions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(performedAccordingToInstructions),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory PregnancyTestRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PregnancyTestRecord(
+      id: serializer.fromJson<String>(json['id']),
+      testDate: serializer.fromJson<String>(json['testDate']),
+      testType: serializer.fromJson<String>(json['testType']),
+      result: serializer.fromJson<String>(json['result']),
+      performedAccordingToInstructions: serializer.fromJson<bool?>(
+        json['performedAccordingToInstructions'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'testDate': serializer.toJson<String>(testDate),
+      'testType': serializer.toJson<String>(testType),
+      'result': serializer.toJson<String>(result),
+      'performedAccordingToInstructions': serializer.toJson<bool?>(
+        performedAccordingToInstructions,
+      ),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  PregnancyTestRecord copyWith({
+    String? id,
+    String? testDate,
+    String? testType,
+    String? result,
+    Value<bool?> performedAccordingToInstructions = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => PregnancyTestRecord(
+    id: id ?? this.id,
+    testDate: testDate ?? this.testDate,
+    testType: testType ?? this.testType,
+    result: result ?? this.result,
+    performedAccordingToInstructions: performedAccordingToInstructions.present
+        ? performedAccordingToInstructions.value
+        : this.performedAccordingToInstructions,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  PregnancyTestRecord copyWithCompanion(PregnancyTestRecordsCompanion data) {
+    return PregnancyTestRecord(
+      id: data.id.present ? data.id.value : this.id,
+      testDate: data.testDate.present ? data.testDate.value : this.testDate,
+      testType: data.testType.present ? data.testType.value : this.testType,
+      result: data.result.present ? data.result.value : this.result,
+      performedAccordingToInstructions:
+          data.performedAccordingToInstructions.present
+          ? data.performedAccordingToInstructions.value
+          : this.performedAccordingToInstructions,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PregnancyTestRecord(')
+          ..write('id: $id, ')
+          ..write('testDate: $testDate, ')
+          ..write('testType: $testType, ')
+          ..write('result: $result, ')
+          ..write(
+            'performedAccordingToInstructions: $performedAccordingToInstructions, ',
+          )
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    testDate,
+    testType,
+    result,
+    performedAccordingToInstructions,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PregnancyTestRecord &&
+          other.id == this.id &&
+          other.testDate == this.testDate &&
+          other.testType == this.testType &&
+          other.result == this.result &&
+          other.performedAccordingToInstructions ==
+              this.performedAccordingToInstructions &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class PregnancyTestRecordsCompanion
+    extends UpdateCompanion<PregnancyTestRecord> {
+  final Value<String> id;
+  final Value<String> testDate;
+  final Value<String> testType;
+  final Value<String> result;
+  final Value<bool?> performedAccordingToInstructions;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const PregnancyTestRecordsCompanion({
+    this.id = const Value.absent(),
+    this.testDate = const Value.absent(),
+    this.testType = const Value.absent(),
+    this.result = const Value.absent(),
+    this.performedAccordingToInstructions = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PregnancyTestRecordsCompanion.insert({
+    required String id,
+    required String testDate,
+    required String testType,
+    required String result,
+    this.performedAccordingToInstructions = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       testDate = Value(testDate),
+       testType = Value(testType),
+       result = Value(result),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PregnancyTestRecord> custom({
+    Expression<String>? id,
+    Expression<String>? testDate,
+    Expression<String>? testType,
+    Expression<String>? result,
+    Expression<bool>? performedAccordingToInstructions,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (testDate != null) 'test_date': testDate,
+      if (testType != null) 'test_type': testType,
+      if (result != null) 'result': result,
+      if (performedAccordingToInstructions != null)
+        'performed_according_to_instructions': performedAccordingToInstructions,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PregnancyTestRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? testDate,
+    Value<String>? testType,
+    Value<String>? result,
+    Value<bool?>? performedAccordingToInstructions,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return PregnancyTestRecordsCompanion(
+      id: id ?? this.id,
+      testDate: testDate ?? this.testDate,
+      testType: testType ?? this.testType,
+      result: result ?? this.result,
+      performedAccordingToInstructions:
+          performedAccordingToInstructions ??
+          this.performedAccordingToInstructions,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (testDate.present) {
+      map['test_date'] = Variable<String>(testDate.value);
+    }
+    if (testType.present) {
+      map['test_type'] = Variable<String>(testType.value);
+    }
+    if (result.present) {
+      map['result'] = Variable<String>(result.value);
+    }
+    if (performedAccordingToInstructions.present) {
+      map['performed_according_to_instructions'] = Variable<bool>(
+        performedAccordingToInstructions.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PregnancyTestRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('testDate: $testDate, ')
+          ..write('testType: $testType, ')
+          ..write('result: $result, ')
+          ..write(
+            'performedAccordingToInstructions: $performedAccordingToInstructions, ',
+          )
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PregnancyAssessmentSnapshotsTable extends PregnancyAssessmentSnapshots
+    with
+        TableInfo<
+          $PregnancyAssessmentSnapshotsTable,
+          PregnancyAssessmentSnapshot
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PregnancyAssessmentSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assessedAtMeta = const VerificationMeta(
+    'assessedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> assessedAt = GeneratedColumn<DateTime>(
+    'assessed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latestRelevantExposureDateMeta =
+      const VerificationMeta('latestRelevantExposureDate');
+  @override
+  late final GeneratedColumn<String> latestRelevantExposureDate =
+      GeneratedColumn<String>(
+        'latest_relevant_exposure_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _exposureClassificationMeta =
+      const VerificationMeta('exposureClassification');
+  @override
+  late final GeneratedColumn<String> exposureClassification =
+      GeneratedColumn<String>(
+        'exposure_classification',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _contraceptiveReliabilityMeta =
+      const VerificationMeta('contraceptiveReliability');
+  @override
+  late final GeneratedColumn<String> contraceptiveReliability =
+      GeneratedColumn<String>(
+        'contraceptive_reliability',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _cycleTimingConfidenceMeta =
+      const VerificationMeta('cycleTimingConfidence');
+  @override
+  late final GeneratedColumn<String> cycleTimingConfidence =
+      GeneratedColumn<String>(
+        'cycle_timing_confidence',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _ecTimeSensitiveMeta = const VerificationMeta(
+    'ecTimeSensitive',
+  );
+  @override
+  late final GeneratedColumn<bool> ecTimeSensitive = GeneratedColumn<bool>(
+    'ec_time_sensitive',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ec_time_sensitive" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _recommendedTestingDateMeta =
+      const VerificationMeta('recommendedTestingDate');
+  @override
+  late final GeneratedColumn<String> recommendedTestingDate =
+      GeneratedColumn<String>(
+        'recommended_testing_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _earliestTestingDateMeta =
+      const VerificationMeta('earliestTestingDate');
+  @override
+  late final GeneratedColumn<String> earliestTestingDate =
+      GeneratedColumn<String>(
+        'earliest_testing_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _testingStatusMeta = const VerificationMeta(
+    'testingStatus',
+  );
+  @override
+  late final GeneratedColumn<String> testingStatus = GeneratedColumn<String>(
+    'testing_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _summaryJsonMeta = const VerificationMeta(
+    'summaryJson',
+  );
+  @override
+  late final GeneratedColumn<String> summaryJson = GeneratedColumn<String>(
+    'summary_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    assessedAt,
+    latestRelevantExposureDate,
+    exposureClassification,
+    contraceptiveReliability,
+    cycleTimingConfidence,
+    ecTimeSensitive,
+    recommendedTestingDate,
+    earliestTestingDate,
+    testingStatus,
+    summaryJson,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pregnancy_assessment_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PregnancyAssessmentSnapshot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('assessed_at')) {
+      context.handle(
+        _assessedAtMeta,
+        assessedAt.isAcceptableOrUnknown(data['assessed_at']!, _assessedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assessedAtMeta);
+    }
+    if (data.containsKey('latest_relevant_exposure_date')) {
+      context.handle(
+        _latestRelevantExposureDateMeta,
+        latestRelevantExposureDate.isAcceptableOrUnknown(
+          data['latest_relevant_exposure_date']!,
+          _latestRelevantExposureDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('exposure_classification')) {
+      context.handle(
+        _exposureClassificationMeta,
+        exposureClassification.isAcceptableOrUnknown(
+          data['exposure_classification']!,
+          _exposureClassificationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exposureClassificationMeta);
+    }
+    if (data.containsKey('contraceptive_reliability')) {
+      context.handle(
+        _contraceptiveReliabilityMeta,
+        contraceptiveReliability.isAcceptableOrUnknown(
+          data['contraceptive_reliability']!,
+          _contraceptiveReliabilityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contraceptiveReliabilityMeta);
+    }
+    if (data.containsKey('cycle_timing_confidence')) {
+      context.handle(
+        _cycleTimingConfidenceMeta,
+        cycleTimingConfidence.isAcceptableOrUnknown(
+          data['cycle_timing_confidence']!,
+          _cycleTimingConfidenceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cycleTimingConfidenceMeta);
+    }
+    if (data.containsKey('ec_time_sensitive')) {
+      context.handle(
+        _ecTimeSensitiveMeta,
+        ecTimeSensitive.isAcceptableOrUnknown(
+          data['ec_time_sensitive']!,
+          _ecTimeSensitiveMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recommended_testing_date')) {
+      context.handle(
+        _recommendedTestingDateMeta,
+        recommendedTestingDate.isAcceptableOrUnknown(
+          data['recommended_testing_date']!,
+          _recommendedTestingDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('earliest_testing_date')) {
+      context.handle(
+        _earliestTestingDateMeta,
+        earliestTestingDate.isAcceptableOrUnknown(
+          data['earliest_testing_date']!,
+          _earliestTestingDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('testing_status')) {
+      context.handle(
+        _testingStatusMeta,
+        testingStatus.isAcceptableOrUnknown(
+          data['testing_status']!,
+          _testingStatusMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_testingStatusMeta);
+    }
+    if (data.containsKey('summary_json')) {
+      context.handle(
+        _summaryJsonMeta,
+        summaryJson.isAcceptableOrUnknown(
+          data['summary_json']!,
+          _summaryJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_summaryJsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PregnancyAssessmentSnapshot map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PregnancyAssessmentSnapshot(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      assessedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}assessed_at'],
+      )!,
+      latestRelevantExposureDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}latest_relevant_exposure_date'],
+      ),
+      exposureClassification: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exposure_classification'],
+      )!,
+      contraceptiveReliability: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contraceptive_reliability'],
+      )!,
+      cycleTimingConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cycle_timing_confidence'],
+      )!,
+      ecTimeSensitive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ec_time_sensitive'],
+      )!,
+      recommendedTestingDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recommended_testing_date'],
+      ),
+      earliestTestingDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}earliest_testing_date'],
+      ),
+      testingStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}testing_status'],
+      )!,
+      summaryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $PregnancyAssessmentSnapshotsTable createAlias(String alias) {
+    return $PregnancyAssessmentSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class PregnancyAssessmentSnapshot extends DataClass
+    implements Insertable<PregnancyAssessmentSnapshot> {
+  final String id;
+  final DateTime assessedAt;
+  final String? latestRelevantExposureDate;
+  final String exposureClassification;
+  final String contraceptiveReliability;
+  final String cycleTimingConfidence;
+  final bool ecTimeSensitive;
+  final String? recommendedTestingDate;
+  final String? earliestTestingDate;
+  final String testingStatus;
+  final String summaryJson;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const PregnancyAssessmentSnapshot({
+    required this.id,
+    required this.assessedAt,
+    this.latestRelevantExposureDate,
+    required this.exposureClassification,
+    required this.contraceptiveReliability,
+    required this.cycleTimingConfidence,
+    required this.ecTimeSensitive,
+    this.recommendedTestingDate,
+    this.earliestTestingDate,
+    required this.testingStatus,
+    required this.summaryJson,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['assessed_at'] = Variable<DateTime>(assessedAt);
+    if (!nullToAbsent || latestRelevantExposureDate != null) {
+      map['latest_relevant_exposure_date'] = Variable<String>(
+        latestRelevantExposureDate,
+      );
+    }
+    map['exposure_classification'] = Variable<String>(exposureClassification);
+    map['contraceptive_reliability'] = Variable<String>(
+      contraceptiveReliability,
+    );
+    map['cycle_timing_confidence'] = Variable<String>(cycleTimingConfidence);
+    map['ec_time_sensitive'] = Variable<bool>(ecTimeSensitive);
+    if (!nullToAbsent || recommendedTestingDate != null) {
+      map['recommended_testing_date'] = Variable<String>(
+        recommendedTestingDate,
+      );
+    }
+    if (!nullToAbsent || earliestTestingDate != null) {
+      map['earliest_testing_date'] = Variable<String>(earliestTestingDate);
+    }
+    map['testing_status'] = Variable<String>(testingStatus);
+    map['summary_json'] = Variable<String>(summaryJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  PregnancyAssessmentSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return PregnancyAssessmentSnapshotsCompanion(
+      id: Value(id),
+      assessedAt: Value(assessedAt),
+      latestRelevantExposureDate:
+          latestRelevantExposureDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latestRelevantExposureDate),
+      exposureClassification: Value(exposureClassification),
+      contraceptiveReliability: Value(contraceptiveReliability),
+      cycleTimingConfidence: Value(cycleTimingConfidence),
+      ecTimeSensitive: Value(ecTimeSensitive),
+      recommendedTestingDate: recommendedTestingDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recommendedTestingDate),
+      earliestTestingDate: earliestTestingDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(earliestTestingDate),
+      testingStatus: Value(testingStatus),
+      summaryJson: Value(summaryJson),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory PregnancyAssessmentSnapshot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PregnancyAssessmentSnapshot(
+      id: serializer.fromJson<String>(json['id']),
+      assessedAt: serializer.fromJson<DateTime>(json['assessedAt']),
+      latestRelevantExposureDate: serializer.fromJson<String?>(
+        json['latestRelevantExposureDate'],
+      ),
+      exposureClassification: serializer.fromJson<String>(
+        json['exposureClassification'],
+      ),
+      contraceptiveReliability: serializer.fromJson<String>(
+        json['contraceptiveReliability'],
+      ),
+      cycleTimingConfidence: serializer.fromJson<String>(
+        json['cycleTimingConfidence'],
+      ),
+      ecTimeSensitive: serializer.fromJson<bool>(json['ecTimeSensitive']),
+      recommendedTestingDate: serializer.fromJson<String?>(
+        json['recommendedTestingDate'],
+      ),
+      earliestTestingDate: serializer.fromJson<String?>(
+        json['earliestTestingDate'],
+      ),
+      testingStatus: serializer.fromJson<String>(json['testingStatus']),
+      summaryJson: serializer.fromJson<String>(json['summaryJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'assessedAt': serializer.toJson<DateTime>(assessedAt),
+      'latestRelevantExposureDate': serializer.toJson<String?>(
+        latestRelevantExposureDate,
+      ),
+      'exposureClassification': serializer.toJson<String>(
+        exposureClassification,
+      ),
+      'contraceptiveReliability': serializer.toJson<String>(
+        contraceptiveReliability,
+      ),
+      'cycleTimingConfidence': serializer.toJson<String>(cycleTimingConfidence),
+      'ecTimeSensitive': serializer.toJson<bool>(ecTimeSensitive),
+      'recommendedTestingDate': serializer.toJson<String?>(
+        recommendedTestingDate,
+      ),
+      'earliestTestingDate': serializer.toJson<String?>(earliestTestingDate),
+      'testingStatus': serializer.toJson<String>(testingStatus),
+      'summaryJson': serializer.toJson<String>(summaryJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  PregnancyAssessmentSnapshot copyWith({
+    String? id,
+    DateTime? assessedAt,
+    Value<String?> latestRelevantExposureDate = const Value.absent(),
+    String? exposureClassification,
+    String? contraceptiveReliability,
+    String? cycleTimingConfidence,
+    bool? ecTimeSensitive,
+    Value<String?> recommendedTestingDate = const Value.absent(),
+    Value<String?> earliestTestingDate = const Value.absent(),
+    String? testingStatus,
+    String? summaryJson,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => PregnancyAssessmentSnapshot(
+    id: id ?? this.id,
+    assessedAt: assessedAt ?? this.assessedAt,
+    latestRelevantExposureDate: latestRelevantExposureDate.present
+        ? latestRelevantExposureDate.value
+        : this.latestRelevantExposureDate,
+    exposureClassification:
+        exposureClassification ?? this.exposureClassification,
+    contraceptiveReliability:
+        contraceptiveReliability ?? this.contraceptiveReliability,
+    cycleTimingConfidence: cycleTimingConfidence ?? this.cycleTimingConfidence,
+    ecTimeSensitive: ecTimeSensitive ?? this.ecTimeSensitive,
+    recommendedTestingDate: recommendedTestingDate.present
+        ? recommendedTestingDate.value
+        : this.recommendedTestingDate,
+    earliestTestingDate: earliestTestingDate.present
+        ? earliestTestingDate.value
+        : this.earliestTestingDate,
+    testingStatus: testingStatus ?? this.testingStatus,
+    summaryJson: summaryJson ?? this.summaryJson,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  PregnancyAssessmentSnapshot copyWithCompanion(
+    PregnancyAssessmentSnapshotsCompanion data,
+  ) {
+    return PregnancyAssessmentSnapshot(
+      id: data.id.present ? data.id.value : this.id,
+      assessedAt: data.assessedAt.present
+          ? data.assessedAt.value
+          : this.assessedAt,
+      latestRelevantExposureDate: data.latestRelevantExposureDate.present
+          ? data.latestRelevantExposureDate.value
+          : this.latestRelevantExposureDate,
+      exposureClassification: data.exposureClassification.present
+          ? data.exposureClassification.value
+          : this.exposureClassification,
+      contraceptiveReliability: data.contraceptiveReliability.present
+          ? data.contraceptiveReliability.value
+          : this.contraceptiveReliability,
+      cycleTimingConfidence: data.cycleTimingConfidence.present
+          ? data.cycleTimingConfidence.value
+          : this.cycleTimingConfidence,
+      ecTimeSensitive: data.ecTimeSensitive.present
+          ? data.ecTimeSensitive.value
+          : this.ecTimeSensitive,
+      recommendedTestingDate: data.recommendedTestingDate.present
+          ? data.recommendedTestingDate.value
+          : this.recommendedTestingDate,
+      earliestTestingDate: data.earliestTestingDate.present
+          ? data.earliestTestingDate.value
+          : this.earliestTestingDate,
+      testingStatus: data.testingStatus.present
+          ? data.testingStatus.value
+          : this.testingStatus,
+      summaryJson: data.summaryJson.present
+          ? data.summaryJson.value
+          : this.summaryJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PregnancyAssessmentSnapshot(')
+          ..write('id: $id, ')
+          ..write('assessedAt: $assessedAt, ')
+          ..write('latestRelevantExposureDate: $latestRelevantExposureDate, ')
+          ..write('exposureClassification: $exposureClassification, ')
+          ..write('contraceptiveReliability: $contraceptiveReliability, ')
+          ..write('cycleTimingConfidence: $cycleTimingConfidence, ')
+          ..write('ecTimeSensitive: $ecTimeSensitive, ')
+          ..write('recommendedTestingDate: $recommendedTestingDate, ')
+          ..write('earliestTestingDate: $earliestTestingDate, ')
+          ..write('testingStatus: $testingStatus, ')
+          ..write('summaryJson: $summaryJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    assessedAt,
+    latestRelevantExposureDate,
+    exposureClassification,
+    contraceptiveReliability,
+    cycleTimingConfidence,
+    ecTimeSensitive,
+    recommendedTestingDate,
+    earliestTestingDate,
+    testingStatus,
+    summaryJson,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PregnancyAssessmentSnapshot &&
+          other.id == this.id &&
+          other.assessedAt == this.assessedAt &&
+          other.latestRelevantExposureDate == this.latestRelevantExposureDate &&
+          other.exposureClassification == this.exposureClassification &&
+          other.contraceptiveReliability == this.contraceptiveReliability &&
+          other.cycleTimingConfidence == this.cycleTimingConfidence &&
+          other.ecTimeSensitive == this.ecTimeSensitive &&
+          other.recommendedTestingDate == this.recommendedTestingDate &&
+          other.earliestTestingDate == this.earliestTestingDate &&
+          other.testingStatus == this.testingStatus &&
+          other.summaryJson == this.summaryJson &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class PregnancyAssessmentSnapshotsCompanion
+    extends UpdateCompanion<PregnancyAssessmentSnapshot> {
+  final Value<String> id;
+  final Value<DateTime> assessedAt;
+  final Value<String?> latestRelevantExposureDate;
+  final Value<String> exposureClassification;
+  final Value<String> contraceptiveReliability;
+  final Value<String> cycleTimingConfidence;
+  final Value<bool> ecTimeSensitive;
+  final Value<String?> recommendedTestingDate;
+  final Value<String?> earliestTestingDate;
+  final Value<String> testingStatus;
+  final Value<String> summaryJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const PregnancyAssessmentSnapshotsCompanion({
+    this.id = const Value.absent(),
+    this.assessedAt = const Value.absent(),
+    this.latestRelevantExposureDate = const Value.absent(),
+    this.exposureClassification = const Value.absent(),
+    this.contraceptiveReliability = const Value.absent(),
+    this.cycleTimingConfidence = const Value.absent(),
+    this.ecTimeSensitive = const Value.absent(),
+    this.recommendedTestingDate = const Value.absent(),
+    this.earliestTestingDate = const Value.absent(),
+    this.testingStatus = const Value.absent(),
+    this.summaryJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PregnancyAssessmentSnapshotsCompanion.insert({
+    required String id,
+    required DateTime assessedAt,
+    this.latestRelevantExposureDate = const Value.absent(),
+    required String exposureClassification,
+    required String contraceptiveReliability,
+    required String cycleTimingConfidence,
+    this.ecTimeSensitive = const Value.absent(),
+    this.recommendedTestingDate = const Value.absent(),
+    this.earliestTestingDate = const Value.absent(),
+    required String testingStatus,
+    required String summaryJson,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       assessedAt = Value(assessedAt),
+       exposureClassification = Value(exposureClassification),
+       contraceptiveReliability = Value(contraceptiveReliability),
+       cycleTimingConfidence = Value(cycleTimingConfidence),
+       testingStatus = Value(testingStatus),
+       summaryJson = Value(summaryJson),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PregnancyAssessmentSnapshot> custom({
+    Expression<String>? id,
+    Expression<DateTime>? assessedAt,
+    Expression<String>? latestRelevantExposureDate,
+    Expression<String>? exposureClassification,
+    Expression<String>? contraceptiveReliability,
+    Expression<String>? cycleTimingConfidence,
+    Expression<bool>? ecTimeSensitive,
+    Expression<String>? recommendedTestingDate,
+    Expression<String>? earliestTestingDate,
+    Expression<String>? testingStatus,
+    Expression<String>? summaryJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (assessedAt != null) 'assessed_at': assessedAt,
+      if (latestRelevantExposureDate != null)
+        'latest_relevant_exposure_date': latestRelevantExposureDate,
+      if (exposureClassification != null)
+        'exposure_classification': exposureClassification,
+      if (contraceptiveReliability != null)
+        'contraceptive_reliability': contraceptiveReliability,
+      if (cycleTimingConfidence != null)
+        'cycle_timing_confidence': cycleTimingConfidence,
+      if (ecTimeSensitive != null) 'ec_time_sensitive': ecTimeSensitive,
+      if (recommendedTestingDate != null)
+        'recommended_testing_date': recommendedTestingDate,
+      if (earliestTestingDate != null)
+        'earliest_testing_date': earliestTestingDate,
+      if (testingStatus != null) 'testing_status': testingStatus,
+      if (summaryJson != null) 'summary_json': summaryJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PregnancyAssessmentSnapshotsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? assessedAt,
+    Value<String?>? latestRelevantExposureDate,
+    Value<String>? exposureClassification,
+    Value<String>? contraceptiveReliability,
+    Value<String>? cycleTimingConfidence,
+    Value<bool>? ecTimeSensitive,
+    Value<String?>? recommendedTestingDate,
+    Value<String?>? earliestTestingDate,
+    Value<String>? testingStatus,
+    Value<String>? summaryJson,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return PregnancyAssessmentSnapshotsCompanion(
+      id: id ?? this.id,
+      assessedAt: assessedAt ?? this.assessedAt,
+      latestRelevantExposureDate:
+          latestRelevantExposureDate ?? this.latestRelevantExposureDate,
+      exposureClassification:
+          exposureClassification ?? this.exposureClassification,
+      contraceptiveReliability:
+          contraceptiveReliability ?? this.contraceptiveReliability,
+      cycleTimingConfidence:
+          cycleTimingConfidence ?? this.cycleTimingConfidence,
+      ecTimeSensitive: ecTimeSensitive ?? this.ecTimeSensitive,
+      recommendedTestingDate:
+          recommendedTestingDate ?? this.recommendedTestingDate,
+      earliestTestingDate: earliestTestingDate ?? this.earliestTestingDate,
+      testingStatus: testingStatus ?? this.testingStatus,
+      summaryJson: summaryJson ?? this.summaryJson,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (assessedAt.present) {
+      map['assessed_at'] = Variable<DateTime>(assessedAt.value);
+    }
+    if (latestRelevantExposureDate.present) {
+      map['latest_relevant_exposure_date'] = Variable<String>(
+        latestRelevantExposureDate.value,
+      );
+    }
+    if (exposureClassification.present) {
+      map['exposure_classification'] = Variable<String>(
+        exposureClassification.value,
+      );
+    }
+    if (contraceptiveReliability.present) {
+      map['contraceptive_reliability'] = Variable<String>(
+        contraceptiveReliability.value,
+      );
+    }
+    if (cycleTimingConfidence.present) {
+      map['cycle_timing_confidence'] = Variable<String>(
+        cycleTimingConfidence.value,
+      );
+    }
+    if (ecTimeSensitive.present) {
+      map['ec_time_sensitive'] = Variable<bool>(ecTimeSensitive.value);
+    }
+    if (recommendedTestingDate.present) {
+      map['recommended_testing_date'] = Variable<String>(
+        recommendedTestingDate.value,
+      );
+    }
+    if (earliestTestingDate.present) {
+      map['earliest_testing_date'] = Variable<String>(
+        earliestTestingDate.value,
+      );
+    }
+    if (testingStatus.present) {
+      map['testing_status'] = Variable<String>(testingStatus.value);
+    }
+    if (summaryJson.present) {
+      map['summary_json'] = Variable<String>(summaryJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PregnancyAssessmentSnapshotsCompanion(')
+          ..write('id: $id, ')
+          ..write('assessedAt: $assessedAt, ')
+          ..write('latestRelevantExposureDate: $latestRelevantExposureDate, ')
+          ..write('exposureClassification: $exposureClassification, ')
+          ..write('contraceptiveReliability: $contraceptiveReliability, ')
+          ..write('cycleTimingConfidence: $cycleTimingConfidence, ')
+          ..write('ecTimeSensitive: $ecTimeSensitive, ')
+          ..write('recommendedTestingDate: $recommendedTestingDate, ')
+          ..write('earliestTestingDate: $earliestTestingDate, ')
+          ..write('testingStatus: $testingStatus, ')
+          ..write('summaryJson: $summaryJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PregnancyConsentRecordsTable extends PregnancyConsentRecords
+    with TableInfo<$PregnancyConsentRecordsTable, PregnancyConsentRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PregnancyConsentRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isConsentedMeta = const VerificationMeta(
+    'isConsented',
+  );
+  @override
+  late final GeneratedColumn<bool> isConsented = GeneratedColumn<bool>(
+    'is_consented',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_consented" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('futureOnly'),
+  );
+  static const VerificationMeta _consentVersionMeta = const VerificationMeta(
+    'consentVersion',
+  );
+  @override
+  late final GeneratedColumn<String> consentVersion = GeneratedColumn<String>(
+    'consent_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pregnancy-consent-v1.0'),
+  );
+  static const VerificationMeta _grantedAtMeta = const VerificationMeta(
+    'grantedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> grantedAt = GeneratedColumn<DateTime>(
+    'granted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _withdrawnAtMeta = const VerificationMeta(
+    'withdrawnAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> withdrawnAt = GeneratedColumn<DateTime>(
+    'withdrawn_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    isConsented,
+    scope,
+    consentVersion,
+    grantedAt,
+    withdrawnAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pregnancy_consent_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PregnancyConsentRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('is_consented')) {
+      context.handle(
+        _isConsentedMeta,
+        isConsented.isAcceptableOrUnknown(
+          data['is_consented']!,
+          _isConsentedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    }
+    if (data.containsKey('consent_version')) {
+      context.handle(
+        _consentVersionMeta,
+        consentVersion.isAcceptableOrUnknown(
+          data['consent_version']!,
+          _consentVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('granted_at')) {
+      context.handle(
+        _grantedAtMeta,
+        grantedAt.isAcceptableOrUnknown(data['granted_at']!, _grantedAtMeta),
+      );
+    }
+    if (data.containsKey('withdrawn_at')) {
+      context.handle(
+        _withdrawnAtMeta,
+        withdrawnAt.isAcceptableOrUnknown(
+          data['withdrawn_at']!,
+          _withdrawnAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PregnancyConsentRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PregnancyConsentRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      isConsented: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_consented'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      consentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consent_version'],
+      )!,
+      grantedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}granted_at'],
+      ),
+      withdrawnAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}withdrawn_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PregnancyConsentRecordsTable createAlias(String alias) {
+    return $PregnancyConsentRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class PregnancyConsentRecord extends DataClass
+    implements Insertable<PregnancyConsentRecord> {
+  final String id;
+  final bool isConsented;
+  final String scope;
+  final String consentVersion;
+  final DateTime? grantedAt;
+  final DateTime? withdrawnAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const PregnancyConsentRecord({
+    required this.id,
+    required this.isConsented,
+    required this.scope,
+    required this.consentVersion,
+    this.grantedAt,
+    this.withdrawnAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['is_consented'] = Variable<bool>(isConsented);
+    map['scope'] = Variable<String>(scope);
+    map['consent_version'] = Variable<String>(consentVersion);
+    if (!nullToAbsent || grantedAt != null) {
+      map['granted_at'] = Variable<DateTime>(grantedAt);
+    }
+    if (!nullToAbsent || withdrawnAt != null) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PregnancyConsentRecordsCompanion toCompanion(bool nullToAbsent) {
+    return PregnancyConsentRecordsCompanion(
+      id: Value(id),
+      isConsented: Value(isConsented),
+      scope: Value(scope),
+      consentVersion: Value(consentVersion),
+      grantedAt: grantedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grantedAt),
+      withdrawnAt: withdrawnAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(withdrawnAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PregnancyConsentRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PregnancyConsentRecord(
+      id: serializer.fromJson<String>(json['id']),
+      isConsented: serializer.fromJson<bool>(json['isConsented']),
+      scope: serializer.fromJson<String>(json['scope']),
+      consentVersion: serializer.fromJson<String>(json['consentVersion']),
+      grantedAt: serializer.fromJson<DateTime?>(json['grantedAt']),
+      withdrawnAt: serializer.fromJson<DateTime?>(json['withdrawnAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'isConsented': serializer.toJson<bool>(isConsented),
+      'scope': serializer.toJson<String>(scope),
+      'consentVersion': serializer.toJson<String>(consentVersion),
+      'grantedAt': serializer.toJson<DateTime?>(grantedAt),
+      'withdrawnAt': serializer.toJson<DateTime?>(withdrawnAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PregnancyConsentRecord copyWith({
+    String? id,
+    bool? isConsented,
+    String? scope,
+    String? consentVersion,
+    Value<DateTime?> grantedAt = const Value.absent(),
+    Value<DateTime?> withdrawnAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => PregnancyConsentRecord(
+    id: id ?? this.id,
+    isConsented: isConsented ?? this.isConsented,
+    scope: scope ?? this.scope,
+    consentVersion: consentVersion ?? this.consentVersion,
+    grantedAt: grantedAt.present ? grantedAt.value : this.grantedAt,
+    withdrawnAt: withdrawnAt.present ? withdrawnAt.value : this.withdrawnAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PregnancyConsentRecord copyWithCompanion(
+    PregnancyConsentRecordsCompanion data,
+  ) {
+    return PregnancyConsentRecord(
+      id: data.id.present ? data.id.value : this.id,
+      isConsented: data.isConsented.present
+          ? data.isConsented.value
+          : this.isConsented,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      consentVersion: data.consentVersion.present
+          ? data.consentVersion.value
+          : this.consentVersion,
+      grantedAt: data.grantedAt.present ? data.grantedAt.value : this.grantedAt,
+      withdrawnAt: data.withdrawnAt.present
+          ? data.withdrawnAt.value
+          : this.withdrawnAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PregnancyConsentRecord(')
+          ..write('id: $id, ')
+          ..write('isConsented: $isConsented, ')
+          ..write('scope: $scope, ')
+          ..write('consentVersion: $consentVersion, ')
+          ..write('grantedAt: $grantedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    isConsented,
+    scope,
+    consentVersion,
+    grantedAt,
+    withdrawnAt,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PregnancyConsentRecord &&
+          other.id == this.id &&
+          other.isConsented == this.isConsented &&
+          other.scope == this.scope &&
+          other.consentVersion == this.consentVersion &&
+          other.grantedAt == this.grantedAt &&
+          other.withdrawnAt == this.withdrawnAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PregnancyConsentRecordsCompanion
+    extends UpdateCompanion<PregnancyConsentRecord> {
+  final Value<String> id;
+  final Value<bool> isConsented;
+  final Value<String> scope;
+  final Value<String> consentVersion;
+  final Value<DateTime?> grantedAt;
+  final Value<DateTime?> withdrawnAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PregnancyConsentRecordsCompanion({
+    this.id = const Value.absent(),
+    this.isConsented = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.consentVersion = const Value.absent(),
+    this.grantedAt = const Value.absent(),
+    this.withdrawnAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PregnancyConsentRecordsCompanion.insert({
+    required String id,
+    this.isConsented = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.consentVersion = const Value.absent(),
+    this.grantedAt = const Value.absent(),
+    this.withdrawnAt = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PregnancyConsentRecord> custom({
+    Expression<String>? id,
+    Expression<bool>? isConsented,
+    Expression<String>? scope,
+    Expression<String>? consentVersion,
+    Expression<DateTime>? grantedAt,
+    Expression<DateTime>? withdrawnAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (isConsented != null) 'is_consented': isConsented,
+      if (scope != null) 'scope': scope,
+      if (consentVersion != null) 'consent_version': consentVersion,
+      if (grantedAt != null) 'granted_at': grantedAt,
+      if (withdrawnAt != null) 'withdrawn_at': withdrawnAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PregnancyConsentRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? isConsented,
+    Value<String>? scope,
+    Value<String>? consentVersion,
+    Value<DateTime?>? grantedAt,
+    Value<DateTime?>? withdrawnAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PregnancyConsentRecordsCompanion(
+      id: id ?? this.id,
+      isConsented: isConsented ?? this.isConsented,
+      scope: scope ?? this.scope,
+      consentVersion: consentVersion ?? this.consentVersion,
+      grantedAt: grantedAt ?? this.grantedAt,
+      withdrawnAt: withdrawnAt ?? this.withdrawnAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (isConsented.present) {
+      map['is_consented'] = Variable<bool>(isConsented.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (consentVersion.present) {
+      map['consent_version'] = Variable<String>(consentVersion.value);
+    }
+    if (grantedAt.present) {
+      map['granted_at'] = Variable<DateTime>(grantedAt.value);
+    }
+    if (withdrawnAt.present) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PregnancyConsentRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('isConsented: $isConsented, ')
+          ..write('scope: $scope, ')
+          ..write('consentVersion: $consentVersion, ')
+          ..write('grantedAt: $grantedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FertilityObservationsTable extends FertilityObservations
+    with TableInfo<$FertilityObservationsTable, FertilityObservation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FertilityObservationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bbtValueMeta = const VerificationMeta(
+    'bbtValue',
+  );
+  @override
+  late final GeneratedColumn<double> bbtValue = GeneratedColumn<double>(
+    'bbt_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bbtUnitMeta = const VerificationMeta(
+    'bbtUnit',
+  );
+  @override
+  late final GeneratedColumn<String> bbtUnit = GeneratedColumn<String>(
+    'bbt_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('celsius'),
+  );
+  static const VerificationMeta _bbtMeasurementTimeMeta =
+      const VerificationMeta('bbtMeasurementTime');
+  @override
+  late final GeneratedColumn<String> bbtMeasurementTime =
+      GeneratedColumn<String>(
+        'bbt_measurement_time',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _cervicalMucusMeta = const VerificationMeta(
+    'cervicalMucus',
+  );
+  @override
+  late final GeneratedColumn<String> cervicalMucus = GeneratedColumn<String>(
+    'cervical_mucus',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cervicalMucusCustomMeta =
+      const VerificationMeta('cervicalMucusCustom');
+  @override
+  late final GeneratedColumn<String> cervicalMucusCustom =
+      GeneratedColumn<String>(
+        'cervical_mucus_custom',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ovulationTestResultMeta =
+      const VerificationMeta('ovulationTestResult');
+  @override
+  late final GeneratedColumn<String> ovulationTestResult =
+      GeneratedColumn<String>(
+        'ovulation_test_result',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ovulationSymptomsJsonMeta =
+      const VerificationMeta('ovulationSymptomsJson');
+  @override
+  late final GeneratedColumn<String> ovulationSymptomsJson =
+      GeneratedColumn<String>(
+        'ovulation_symptoms_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    date,
+    bbtValue,
+    bbtUnit,
+    bbtMeasurementTime,
+    cervicalMucus,
+    cervicalMucusCustom,
+    ovulationTestResult,
+    ovulationSymptomsJson,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fertility_observations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FertilityObservation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('bbt_value')) {
+      context.handle(
+        _bbtValueMeta,
+        bbtValue.isAcceptableOrUnknown(data['bbt_value']!, _bbtValueMeta),
+      );
+    }
+    if (data.containsKey('bbt_unit')) {
+      context.handle(
+        _bbtUnitMeta,
+        bbtUnit.isAcceptableOrUnknown(data['bbt_unit']!, _bbtUnitMeta),
+      );
+    }
+    if (data.containsKey('bbt_measurement_time')) {
+      context.handle(
+        _bbtMeasurementTimeMeta,
+        bbtMeasurementTime.isAcceptableOrUnknown(
+          data['bbt_measurement_time']!,
+          _bbtMeasurementTimeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cervical_mucus')) {
+      context.handle(
+        _cervicalMucusMeta,
+        cervicalMucus.isAcceptableOrUnknown(
+          data['cervical_mucus']!,
+          _cervicalMucusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cervical_mucus_custom')) {
+      context.handle(
+        _cervicalMucusCustomMeta,
+        cervicalMucusCustom.isAcceptableOrUnknown(
+          data['cervical_mucus_custom']!,
+          _cervicalMucusCustomMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ovulation_test_result')) {
+      context.handle(
+        _ovulationTestResultMeta,
+        ovulationTestResult.isAcceptableOrUnknown(
+          data['ovulation_test_result']!,
+          _ovulationTestResultMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ovulation_symptoms_json')) {
+      context.handle(
+        _ovulationSymptomsJsonMeta,
+        ovulationSymptomsJson.isAcceptableOrUnknown(
+          data['ovulation_symptoms_json']!,
+          _ovulationSymptomsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FertilityObservation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FertilityObservation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      bbtValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}bbt_value'],
+      ),
+      bbtUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bbt_unit'],
+      )!,
+      bbtMeasurementTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bbt_measurement_time'],
+      ),
+      cervicalMucus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cervical_mucus'],
+      ),
+      cervicalMucusCustom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cervical_mucus_custom'],
+      ),
+      ovulationTestResult: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ovulation_test_result'],
+      ),
+      ovulationSymptomsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ovulation_symptoms_json'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $FertilityObservationsTable createAlias(String alias) {
+    return $FertilityObservationsTable(attachedDatabase, alias);
+  }
+}
+
+class FertilityObservation extends DataClass
+    implements Insertable<FertilityObservation> {
+  final String id;
+  final String date;
+  final double? bbtValue;
+  final String bbtUnit;
+  final String? bbtMeasurementTime;
+  final String? cervicalMucus;
+  final String? cervicalMucusCustom;
+  final String? ovulationTestResult;
+  final String ovulationSymptomsJson;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const FertilityObservation({
+    required this.id,
+    required this.date,
+    this.bbtValue,
+    required this.bbtUnit,
+    this.bbtMeasurementTime,
+    this.cervicalMucus,
+    this.cervicalMucusCustom,
+    this.ovulationTestResult,
+    required this.ovulationSymptomsJson,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['date'] = Variable<String>(date);
+    if (!nullToAbsent || bbtValue != null) {
+      map['bbt_value'] = Variable<double>(bbtValue);
+    }
+    map['bbt_unit'] = Variable<String>(bbtUnit);
+    if (!nullToAbsent || bbtMeasurementTime != null) {
+      map['bbt_measurement_time'] = Variable<String>(bbtMeasurementTime);
+    }
+    if (!nullToAbsent || cervicalMucus != null) {
+      map['cervical_mucus'] = Variable<String>(cervicalMucus);
+    }
+    if (!nullToAbsent || cervicalMucusCustom != null) {
+      map['cervical_mucus_custom'] = Variable<String>(cervicalMucusCustom);
+    }
+    if (!nullToAbsent || ovulationTestResult != null) {
+      map['ovulation_test_result'] = Variable<String>(ovulationTestResult);
+    }
+    map['ovulation_symptoms_json'] = Variable<String>(ovulationSymptomsJson);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  FertilityObservationsCompanion toCompanion(bool nullToAbsent) {
+    return FertilityObservationsCompanion(
+      id: Value(id),
+      date: Value(date),
+      bbtValue: bbtValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bbtValue),
+      bbtUnit: Value(bbtUnit),
+      bbtMeasurementTime: bbtMeasurementTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bbtMeasurementTime),
+      cervicalMucus: cervicalMucus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cervicalMucus),
+      cervicalMucusCustom: cervicalMucusCustom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cervicalMucusCustom),
+      ovulationTestResult: ovulationTestResult == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ovulationTestResult),
+      ovulationSymptomsJson: Value(ovulationSymptomsJson),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory FertilityObservation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FertilityObservation(
+      id: serializer.fromJson<String>(json['id']),
+      date: serializer.fromJson<String>(json['date']),
+      bbtValue: serializer.fromJson<double?>(json['bbtValue']),
+      bbtUnit: serializer.fromJson<String>(json['bbtUnit']),
+      bbtMeasurementTime: serializer.fromJson<String?>(
+        json['bbtMeasurementTime'],
+      ),
+      cervicalMucus: serializer.fromJson<String?>(json['cervicalMucus']),
+      cervicalMucusCustom: serializer.fromJson<String?>(
+        json['cervicalMucusCustom'],
+      ),
+      ovulationTestResult: serializer.fromJson<String?>(
+        json['ovulationTestResult'],
+      ),
+      ovulationSymptomsJson: serializer.fromJson<String>(
+        json['ovulationSymptomsJson'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'date': serializer.toJson<String>(date),
+      'bbtValue': serializer.toJson<double?>(bbtValue),
+      'bbtUnit': serializer.toJson<String>(bbtUnit),
+      'bbtMeasurementTime': serializer.toJson<String?>(bbtMeasurementTime),
+      'cervicalMucus': serializer.toJson<String?>(cervicalMucus),
+      'cervicalMucusCustom': serializer.toJson<String?>(cervicalMucusCustom),
+      'ovulationTestResult': serializer.toJson<String?>(ovulationTestResult),
+      'ovulationSymptomsJson': serializer.toJson<String>(ovulationSymptomsJson),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  FertilityObservation copyWith({
+    String? id,
+    String? date,
+    Value<double?> bbtValue = const Value.absent(),
+    String? bbtUnit,
+    Value<String?> bbtMeasurementTime = const Value.absent(),
+    Value<String?> cervicalMucus = const Value.absent(),
+    Value<String?> cervicalMucusCustom = const Value.absent(),
+    Value<String?> ovulationTestResult = const Value.absent(),
+    String? ovulationSymptomsJson,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => FertilityObservation(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    bbtValue: bbtValue.present ? bbtValue.value : this.bbtValue,
+    bbtUnit: bbtUnit ?? this.bbtUnit,
+    bbtMeasurementTime: bbtMeasurementTime.present
+        ? bbtMeasurementTime.value
+        : this.bbtMeasurementTime,
+    cervicalMucus: cervicalMucus.present
+        ? cervicalMucus.value
+        : this.cervicalMucus,
+    cervicalMucusCustom: cervicalMucusCustom.present
+        ? cervicalMucusCustom.value
+        : this.cervicalMucusCustom,
+    ovulationTestResult: ovulationTestResult.present
+        ? ovulationTestResult.value
+        : this.ovulationTestResult,
+    ovulationSymptomsJson: ovulationSymptomsJson ?? this.ovulationSymptomsJson,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  FertilityObservation copyWithCompanion(FertilityObservationsCompanion data) {
+    return FertilityObservation(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      bbtValue: data.bbtValue.present ? data.bbtValue.value : this.bbtValue,
+      bbtUnit: data.bbtUnit.present ? data.bbtUnit.value : this.bbtUnit,
+      bbtMeasurementTime: data.bbtMeasurementTime.present
+          ? data.bbtMeasurementTime.value
+          : this.bbtMeasurementTime,
+      cervicalMucus: data.cervicalMucus.present
+          ? data.cervicalMucus.value
+          : this.cervicalMucus,
+      cervicalMucusCustom: data.cervicalMucusCustom.present
+          ? data.cervicalMucusCustom.value
+          : this.cervicalMucusCustom,
+      ovulationTestResult: data.ovulationTestResult.present
+          ? data.ovulationTestResult.value
+          : this.ovulationTestResult,
+      ovulationSymptomsJson: data.ovulationSymptomsJson.present
+          ? data.ovulationSymptomsJson.value
+          : this.ovulationSymptomsJson,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FertilityObservation(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('bbtValue: $bbtValue, ')
+          ..write('bbtUnit: $bbtUnit, ')
+          ..write('bbtMeasurementTime: $bbtMeasurementTime, ')
+          ..write('cervicalMucus: $cervicalMucus, ')
+          ..write('cervicalMucusCustom: $cervicalMucusCustom, ')
+          ..write('ovulationTestResult: $ovulationTestResult, ')
+          ..write('ovulationSymptomsJson: $ovulationSymptomsJson, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    date,
+    bbtValue,
+    bbtUnit,
+    bbtMeasurementTime,
+    cervicalMucus,
+    cervicalMucusCustom,
+    ovulationTestResult,
+    ovulationSymptomsJson,
+    notes,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FertilityObservation &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.bbtValue == this.bbtValue &&
+          other.bbtUnit == this.bbtUnit &&
+          other.bbtMeasurementTime == this.bbtMeasurementTime &&
+          other.cervicalMucus == this.cervicalMucus &&
+          other.cervicalMucusCustom == this.cervicalMucusCustom &&
+          other.ovulationTestResult == this.ovulationTestResult &&
+          other.ovulationSymptomsJson == this.ovulationSymptomsJson &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class FertilityObservationsCompanion
+    extends UpdateCompanion<FertilityObservation> {
+  final Value<String> id;
+  final Value<String> date;
+  final Value<double?> bbtValue;
+  final Value<String> bbtUnit;
+  final Value<String?> bbtMeasurementTime;
+  final Value<String?> cervicalMucus;
+  final Value<String?> cervicalMucusCustom;
+  final Value<String?> ovulationTestResult;
+  final Value<String> ovulationSymptomsJson;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const FertilityObservationsCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.bbtValue = const Value.absent(),
+    this.bbtUnit = const Value.absent(),
+    this.bbtMeasurementTime = const Value.absent(),
+    this.cervicalMucus = const Value.absent(),
+    this.cervicalMucusCustom = const Value.absent(),
+    this.ovulationTestResult = const Value.absent(),
+    this.ovulationSymptomsJson = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FertilityObservationsCompanion.insert({
+    required String id,
+    required String date,
+    this.bbtValue = const Value.absent(),
+    this.bbtUnit = const Value.absent(),
+    this.bbtMeasurementTime = const Value.absent(),
+    this.cervicalMucus = const Value.absent(),
+    this.cervicalMucusCustom = const Value.absent(),
+    this.ovulationTestResult = const Value.absent(),
+    this.ovulationSymptomsJson = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       date = Value(date),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<FertilityObservation> custom({
+    Expression<String>? id,
+    Expression<String>? date,
+    Expression<double>? bbtValue,
+    Expression<String>? bbtUnit,
+    Expression<String>? bbtMeasurementTime,
+    Expression<String>? cervicalMucus,
+    Expression<String>? cervicalMucusCustom,
+    Expression<String>? ovulationTestResult,
+    Expression<String>? ovulationSymptomsJson,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (bbtValue != null) 'bbt_value': bbtValue,
+      if (bbtUnit != null) 'bbt_unit': bbtUnit,
+      if (bbtMeasurementTime != null)
+        'bbt_measurement_time': bbtMeasurementTime,
+      if (cervicalMucus != null) 'cervical_mucus': cervicalMucus,
+      if (cervicalMucusCustom != null)
+        'cervical_mucus_custom': cervicalMucusCustom,
+      if (ovulationTestResult != null)
+        'ovulation_test_result': ovulationTestResult,
+      if (ovulationSymptomsJson != null)
+        'ovulation_symptoms_json': ovulationSymptomsJson,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FertilityObservationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? date,
+    Value<double?>? bbtValue,
+    Value<String>? bbtUnit,
+    Value<String?>? bbtMeasurementTime,
+    Value<String?>? cervicalMucus,
+    Value<String?>? cervicalMucusCustom,
+    Value<String?>? ovulationTestResult,
+    Value<String>? ovulationSymptomsJson,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return FertilityObservationsCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      bbtValue: bbtValue ?? this.bbtValue,
+      bbtUnit: bbtUnit ?? this.bbtUnit,
+      bbtMeasurementTime: bbtMeasurementTime ?? this.bbtMeasurementTime,
+      cervicalMucus: cervicalMucus ?? this.cervicalMucus,
+      cervicalMucusCustom: cervicalMucusCustom ?? this.cervicalMucusCustom,
+      ovulationTestResult: ovulationTestResult ?? this.ovulationTestResult,
+      ovulationSymptomsJson:
+          ovulationSymptomsJson ?? this.ovulationSymptomsJson,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (bbtValue.present) {
+      map['bbt_value'] = Variable<double>(bbtValue.value);
+    }
+    if (bbtUnit.present) {
+      map['bbt_unit'] = Variable<String>(bbtUnit.value);
+    }
+    if (bbtMeasurementTime.present) {
+      map['bbt_measurement_time'] = Variable<String>(bbtMeasurementTime.value);
+    }
+    if (cervicalMucus.present) {
+      map['cervical_mucus'] = Variable<String>(cervicalMucus.value);
+    }
+    if (cervicalMucusCustom.present) {
+      map['cervical_mucus_custom'] = Variable<String>(
+        cervicalMucusCustom.value,
+      );
+    }
+    if (ovulationTestResult.present) {
+      map['ovulation_test_result'] = Variable<String>(
+        ovulationTestResult.value,
+      );
+    }
+    if (ovulationSymptomsJson.present) {
+      map['ovulation_symptoms_json'] = Variable<String>(
+        ovulationSymptomsJson.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FertilityObservationsCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('bbtValue: $bbtValue, ')
+          ..write('bbtUnit: $bbtUnit, ')
+          ..write('bbtMeasurementTime: $bbtMeasurementTime, ')
+          ..write('cervicalMucus: $cervicalMucus, ')
+          ..write('cervicalMucusCustom: $cervicalMucusCustom, ')
+          ..write('ovulationTestResult: $ovulationTestResult, ')
+          ..write('ovulationSymptomsJson: $ovulationSymptomsJson, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6672,8 +12169,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ClinicalRecordsTable clinicalRecords = $ClinicalRecordsTable(
     this,
   );
+  late final $PmosClinicalAssessmentsTable pmosClinicalAssessments =
+      $PmosClinicalAssessmentsTable(this);
   late final $ResearchConsentRecordsTable researchConsentRecords =
       $ResearchConsentRecordsTable(this);
+  late final $IntercourseEventsTable intercourseEvents =
+      $IntercourseEventsTable(this);
+  late final $EmergencyContraceptionRecordsTable emergencyContraceptionRecords =
+      $EmergencyContraceptionRecordsTable(this);
+  late final $PregnancyTestRecordsTable pregnancyTestRecords =
+      $PregnancyTestRecordsTable(this);
+  late final $PregnancyAssessmentSnapshotsTable pregnancyAssessmentSnapshots =
+      $PregnancyAssessmentSnapshotsTable(this);
+  late final $PregnancyConsentRecordsTable pregnancyConsentRecords =
+      $PregnancyConsentRecordsTable(this);
+  late final $FertilityObservationsTable fertilityObservations =
+      $FertilityObservationsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6689,7 +12200,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncMetadataTable,
     pmosScreenings,
     clinicalRecords,
+    pmosClinicalAssessments,
     researchConsentRecords,
+    intercourseEvents,
+    emergencyContraceptionRecords,
+    pregnancyTestRecords,
+    pregnancyAssessmentSnapshots,
+    pregnancyConsentRecords,
+    fertilityObservations,
   ];
 }
 
@@ -9759,6 +15277,428 @@ typedef $$ClinicalRecordsTableProcessedTableManager =
       ClinicalRecord,
       PrefetchHooks Function()
     >;
+typedef $$PmosClinicalAssessmentsTableCreateCompanionBuilder =
+    PmosClinicalAssessmentsCompanion Function({
+      required String id,
+      Value<String> physicalAssessmentsJson,
+      Value<String> labTestsJson,
+      Value<String?> ultrasoundExamDate,
+      Value<bool?> ultrasoundMorphologyAssessed,
+      Value<String?> ultrasoundFindings,
+      Value<String?> ultrasoundMeasurements,
+      Value<String?> amhTestDate,
+      Value<String?> amhResultValue,
+      Value<String?> amhUnit,
+      Value<String?> amhReferenceInfo,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$PmosClinicalAssessmentsTableUpdateCompanionBuilder =
+    PmosClinicalAssessmentsCompanion Function({
+      Value<String> id,
+      Value<String> physicalAssessmentsJson,
+      Value<String> labTestsJson,
+      Value<String?> ultrasoundExamDate,
+      Value<bool?> ultrasoundMorphologyAssessed,
+      Value<String?> ultrasoundFindings,
+      Value<String?> ultrasoundMeasurements,
+      Value<String?> amhTestDate,
+      Value<String?> amhResultValue,
+      Value<String?> amhUnit,
+      Value<String?> amhReferenceInfo,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$PmosClinicalAssessmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $PmosClinicalAssessmentsTable> {
+  $$PmosClinicalAssessmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get physicalAssessmentsJson => $composableBuilder(
+    column: $table.physicalAssessmentsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get labTestsJson => $composableBuilder(
+    column: $table.labTestsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultrasoundExamDate => $composableBuilder(
+    column: $table.ultrasoundExamDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ultrasoundMorphologyAssessed => $composableBuilder(
+    column: $table.ultrasoundMorphologyAssessed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultrasoundFindings => $composableBuilder(
+    column: $table.ultrasoundFindings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultrasoundMeasurements => $composableBuilder(
+    column: $table.ultrasoundMeasurements,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amhTestDate => $composableBuilder(
+    column: $table.amhTestDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amhResultValue => $composableBuilder(
+    column: $table.amhResultValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amhUnit => $composableBuilder(
+    column: $table.amhUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amhReferenceInfo => $composableBuilder(
+    column: $table.amhReferenceInfo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PmosClinicalAssessmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PmosClinicalAssessmentsTable> {
+  $$PmosClinicalAssessmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get physicalAssessmentsJson => $composableBuilder(
+    column: $table.physicalAssessmentsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get labTestsJson => $composableBuilder(
+    column: $table.labTestsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultrasoundExamDate => $composableBuilder(
+    column: $table.ultrasoundExamDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ultrasoundMorphologyAssessed => $composableBuilder(
+    column: $table.ultrasoundMorphologyAssessed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultrasoundFindings => $composableBuilder(
+    column: $table.ultrasoundFindings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultrasoundMeasurements => $composableBuilder(
+    column: $table.ultrasoundMeasurements,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amhTestDate => $composableBuilder(
+    column: $table.amhTestDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amhResultValue => $composableBuilder(
+    column: $table.amhResultValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amhUnit => $composableBuilder(
+    column: $table.amhUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amhReferenceInfo => $composableBuilder(
+    column: $table.amhReferenceInfo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PmosClinicalAssessmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PmosClinicalAssessmentsTable> {
+  $$PmosClinicalAssessmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get physicalAssessmentsJson => $composableBuilder(
+    column: $table.physicalAssessmentsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get labTestsJson => $composableBuilder(
+    column: $table.labTestsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultrasoundExamDate => $composableBuilder(
+    column: $table.ultrasoundExamDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get ultrasoundMorphologyAssessed => $composableBuilder(
+    column: $table.ultrasoundMorphologyAssessed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultrasoundFindings => $composableBuilder(
+    column: $table.ultrasoundFindings,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultrasoundMeasurements => $composableBuilder(
+    column: $table.ultrasoundMeasurements,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get amhTestDate => $composableBuilder(
+    column: $table.amhTestDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get amhResultValue => $composableBuilder(
+    column: $table.amhResultValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get amhUnit =>
+      $composableBuilder(column: $table.amhUnit, builder: (column) => column);
+
+  GeneratedColumn<String> get amhReferenceInfo => $composableBuilder(
+    column: $table.amhReferenceInfo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$PmosClinicalAssessmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PmosClinicalAssessmentsTable,
+          PmosClinicalAssessment,
+          $$PmosClinicalAssessmentsTableFilterComposer,
+          $$PmosClinicalAssessmentsTableOrderingComposer,
+          $$PmosClinicalAssessmentsTableAnnotationComposer,
+          $$PmosClinicalAssessmentsTableCreateCompanionBuilder,
+          $$PmosClinicalAssessmentsTableUpdateCompanionBuilder,
+          (
+            PmosClinicalAssessment,
+            BaseReferences<
+              _$AppDatabase,
+              $PmosClinicalAssessmentsTable,
+              PmosClinicalAssessment
+            >,
+          ),
+          PmosClinicalAssessment,
+          PrefetchHooks Function()
+        > {
+  $$PmosClinicalAssessmentsTableTableManager(
+    _$AppDatabase db,
+    $PmosClinicalAssessmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PmosClinicalAssessmentsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PmosClinicalAssessmentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PmosClinicalAssessmentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> physicalAssessmentsJson = const Value.absent(),
+                Value<String> labTestsJson = const Value.absent(),
+                Value<String?> ultrasoundExamDate = const Value.absent(),
+                Value<bool?> ultrasoundMorphologyAssessed =
+                    const Value.absent(),
+                Value<String?> ultrasoundFindings = const Value.absent(),
+                Value<String?> ultrasoundMeasurements = const Value.absent(),
+                Value<String?> amhTestDate = const Value.absent(),
+                Value<String?> amhResultValue = const Value.absent(),
+                Value<String?> amhUnit = const Value.absent(),
+                Value<String?> amhReferenceInfo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PmosClinicalAssessmentsCompanion(
+                id: id,
+                physicalAssessmentsJson: physicalAssessmentsJson,
+                labTestsJson: labTestsJson,
+                ultrasoundExamDate: ultrasoundExamDate,
+                ultrasoundMorphologyAssessed: ultrasoundMorphologyAssessed,
+                ultrasoundFindings: ultrasoundFindings,
+                ultrasoundMeasurements: ultrasoundMeasurements,
+                amhTestDate: amhTestDate,
+                amhResultValue: amhResultValue,
+                amhUnit: amhUnit,
+                amhReferenceInfo: amhReferenceInfo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> physicalAssessmentsJson = const Value.absent(),
+                Value<String> labTestsJson = const Value.absent(),
+                Value<String?> ultrasoundExamDate = const Value.absent(),
+                Value<bool?> ultrasoundMorphologyAssessed =
+                    const Value.absent(),
+                Value<String?> ultrasoundFindings = const Value.absent(),
+                Value<String?> ultrasoundMeasurements = const Value.absent(),
+                Value<String?> amhTestDate = const Value.absent(),
+                Value<String?> amhResultValue = const Value.absent(),
+                Value<String?> amhUnit = const Value.absent(),
+                Value<String?> amhReferenceInfo = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PmosClinicalAssessmentsCompanion.insert(
+                id: id,
+                physicalAssessmentsJson: physicalAssessmentsJson,
+                labTestsJson: labTestsJson,
+                ultrasoundExamDate: ultrasoundExamDate,
+                ultrasoundMorphologyAssessed: ultrasoundMorphologyAssessed,
+                ultrasoundFindings: ultrasoundFindings,
+                ultrasoundMeasurements: ultrasoundMeasurements,
+                amhTestDate: amhTestDate,
+                amhResultValue: amhResultValue,
+                amhUnit: amhUnit,
+                amhReferenceInfo: amhReferenceInfo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PmosClinicalAssessmentsTable,
+                    PmosClinicalAssessment
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PmosClinicalAssessmentsTable,
+                    PmosClinicalAssessment
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PmosClinicalAssessmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PmosClinicalAssessmentsTable,
+      PmosClinicalAssessment,
+      $$PmosClinicalAssessmentsTableFilterComposer,
+      $$PmosClinicalAssessmentsTableOrderingComposer,
+      $$PmosClinicalAssessmentsTableAnnotationComposer,
+      $$PmosClinicalAssessmentsTableCreateCompanionBuilder,
+      $$PmosClinicalAssessmentsTableUpdateCompanionBuilder,
+      (
+        PmosClinicalAssessment,
+        BaseReferences<
+          _$AppDatabase,
+          $PmosClinicalAssessmentsTable,
+          PmosClinicalAssessment
+        >,
+      ),
+      PmosClinicalAssessment,
+      PrefetchHooks Function()
+    >;
 typedef $$ResearchConsentRecordsTableCreateCompanionBuilder =
     ResearchConsentRecordsCompanion Function({
       required String id,
@@ -10053,6 +15993,2242 @@ typedef $$ResearchConsentRecordsTableProcessedTableManager =
       ResearchConsentRecord,
       PrefetchHooks Function()
     >;
+typedef $$IntercourseEventsTableCreateCompanionBuilder =
+    IntercourseEventsCompanion Function({
+      required String id,
+      required String occurredDate,
+      Value<String?> approximateTime,
+      required String activityType,
+      required String ejaculationStatus,
+      Value<bool> contraceptionUsed,
+      Value<String?> contraceptiveCategory,
+      Value<String> contraceptiveMethod,
+      Value<String> contraceptiveDetailsJson,
+      Value<bool?> usedCorrectly,
+      Value<bool> contraceptiveFailureReported,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$IntercourseEventsTableUpdateCompanionBuilder =
+    IntercourseEventsCompanion Function({
+      Value<String> id,
+      Value<String> occurredDate,
+      Value<String?> approximateTime,
+      Value<String> activityType,
+      Value<String> ejaculationStatus,
+      Value<bool> contraceptionUsed,
+      Value<String?> contraceptiveCategory,
+      Value<String> contraceptiveMethod,
+      Value<String> contraceptiveDetailsJson,
+      Value<bool?> usedCorrectly,
+      Value<bool> contraceptiveFailureReported,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$IntercourseEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $IntercourseEventsTable> {
+  $$IntercourseEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurredDate => $composableBuilder(
+    column: $table.occurredDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get approximateTime => $composableBuilder(
+    column: $table.approximateTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ejaculationStatus => $composableBuilder(
+    column: $table.ejaculationStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get contraceptionUsed => $composableBuilder(
+    column: $table.contraceptionUsed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contraceptiveCategory => $composableBuilder(
+    column: $table.contraceptiveCategory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contraceptiveMethod => $composableBuilder(
+    column: $table.contraceptiveMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contraceptiveDetailsJson => $composableBuilder(
+    column: $table.contraceptiveDetailsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get usedCorrectly => $composableBuilder(
+    column: $table.usedCorrectly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get contraceptiveFailureReported => $composableBuilder(
+    column: $table.contraceptiveFailureReported,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$IntercourseEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $IntercourseEventsTable> {
+  $$IntercourseEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurredDate => $composableBuilder(
+    column: $table.occurredDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get approximateTime => $composableBuilder(
+    column: $table.approximateTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ejaculationStatus => $composableBuilder(
+    column: $table.ejaculationStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get contraceptionUsed => $composableBuilder(
+    column: $table.contraceptionUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contraceptiveCategory => $composableBuilder(
+    column: $table.contraceptiveCategory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contraceptiveMethod => $composableBuilder(
+    column: $table.contraceptiveMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contraceptiveDetailsJson => $composableBuilder(
+    column: $table.contraceptiveDetailsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get usedCorrectly => $composableBuilder(
+    column: $table.usedCorrectly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get contraceptiveFailureReported => $composableBuilder(
+    column: $table.contraceptiveFailureReported,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$IntercourseEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IntercourseEventsTable> {
+  $$IntercourseEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get occurredDate => $composableBuilder(
+    column: $table.occurredDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get approximateTime => $composableBuilder(
+    column: $table.approximateTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ejaculationStatus => $composableBuilder(
+    column: $table.ejaculationStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get contraceptionUsed => $composableBuilder(
+    column: $table.contraceptionUsed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contraceptiveCategory => $composableBuilder(
+    column: $table.contraceptiveCategory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contraceptiveMethod => $composableBuilder(
+    column: $table.contraceptiveMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contraceptiveDetailsJson => $composableBuilder(
+    column: $table.contraceptiveDetailsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get usedCorrectly => $composableBuilder(
+    column: $table.usedCorrectly,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get contraceptiveFailureReported => $composableBuilder(
+    column: $table.contraceptiveFailureReported,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$IntercourseEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IntercourseEventsTable,
+          IntercourseEvent,
+          $$IntercourseEventsTableFilterComposer,
+          $$IntercourseEventsTableOrderingComposer,
+          $$IntercourseEventsTableAnnotationComposer,
+          $$IntercourseEventsTableCreateCompanionBuilder,
+          $$IntercourseEventsTableUpdateCompanionBuilder,
+          (
+            IntercourseEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $IntercourseEventsTable,
+              IntercourseEvent
+            >,
+          ),
+          IntercourseEvent,
+          PrefetchHooks Function()
+        > {
+  $$IntercourseEventsTableTableManager(
+    _$AppDatabase db,
+    $IntercourseEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IntercourseEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IntercourseEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IntercourseEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> occurredDate = const Value.absent(),
+                Value<String?> approximateTime = const Value.absent(),
+                Value<String> activityType = const Value.absent(),
+                Value<String> ejaculationStatus = const Value.absent(),
+                Value<bool> contraceptionUsed = const Value.absent(),
+                Value<String?> contraceptiveCategory = const Value.absent(),
+                Value<String> contraceptiveMethod = const Value.absent(),
+                Value<String> contraceptiveDetailsJson = const Value.absent(),
+                Value<bool?> usedCorrectly = const Value.absent(),
+                Value<bool> contraceptiveFailureReported = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => IntercourseEventsCompanion(
+                id: id,
+                occurredDate: occurredDate,
+                approximateTime: approximateTime,
+                activityType: activityType,
+                ejaculationStatus: ejaculationStatus,
+                contraceptionUsed: contraceptionUsed,
+                contraceptiveCategory: contraceptiveCategory,
+                contraceptiveMethod: contraceptiveMethod,
+                contraceptiveDetailsJson: contraceptiveDetailsJson,
+                usedCorrectly: usedCorrectly,
+                contraceptiveFailureReported: contraceptiveFailureReported,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String occurredDate,
+                Value<String?> approximateTime = const Value.absent(),
+                required String activityType,
+                required String ejaculationStatus,
+                Value<bool> contraceptionUsed = const Value.absent(),
+                Value<String?> contraceptiveCategory = const Value.absent(),
+                Value<String> contraceptiveMethod = const Value.absent(),
+                Value<String> contraceptiveDetailsJson = const Value.absent(),
+                Value<bool?> usedCorrectly = const Value.absent(),
+                Value<bool> contraceptiveFailureReported = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => IntercourseEventsCompanion.insert(
+                id: id,
+                occurredDate: occurredDate,
+                approximateTime: approximateTime,
+                activityType: activityType,
+                ejaculationStatus: ejaculationStatus,
+                contraceptionUsed: contraceptionUsed,
+                contraceptiveCategory: contraceptiveCategory,
+                contraceptiveMethod: contraceptiveMethod,
+                contraceptiveDetailsJson: contraceptiveDetailsJson,
+                usedCorrectly: usedCorrectly,
+                contraceptiveFailureReported: contraceptiveFailureReported,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IntercourseEventsTable, IntercourseEvent>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $IntercourseEventsTable,
+                    IntercourseEvent
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$IntercourseEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IntercourseEventsTable,
+      IntercourseEvent,
+      $$IntercourseEventsTableFilterComposer,
+      $$IntercourseEventsTableOrderingComposer,
+      $$IntercourseEventsTableAnnotationComposer,
+      $$IntercourseEventsTableCreateCompanionBuilder,
+      $$IntercourseEventsTableUpdateCompanionBuilder,
+      (
+        IntercourseEvent,
+        BaseReferences<
+          _$AppDatabase,
+          $IntercourseEventsTable,
+          IntercourseEvent
+        >,
+      ),
+      IntercourseEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$EmergencyContraceptionRecordsTableCreateCompanionBuilder =
+    EmergencyContraceptionRecordsCompanion Function({
+      required String id,
+      Value<String?> intercourseEventId,
+      required String method,
+      required String takenDate,
+      Value<String?> approximateTime,
+      Value<int?> hoursElapsedSinceIntercourse,
+      Value<bool?> vomitedAfterTaking,
+      Value<bool> additionalUnprotectedIntercourseAfter,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$EmergencyContraceptionRecordsTableUpdateCompanionBuilder =
+    EmergencyContraceptionRecordsCompanion Function({
+      Value<String> id,
+      Value<String?> intercourseEventId,
+      Value<String> method,
+      Value<String> takenDate,
+      Value<String?> approximateTime,
+      Value<int?> hoursElapsedSinceIntercourse,
+      Value<bool?> vomitedAfterTaking,
+      Value<bool> additionalUnprotectedIntercourseAfter,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$EmergencyContraceptionRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $EmergencyContraceptionRecordsTable> {
+  $$EmergencyContraceptionRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get intercourseEventId => $composableBuilder(
+    column: $table.intercourseEventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get takenDate => $composableBuilder(
+    column: $table.takenDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get approximateTime => $composableBuilder(
+    column: $table.approximateTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hoursElapsedSinceIntercourse => $composableBuilder(
+    column: $table.hoursElapsedSinceIntercourse,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get vomitedAfterTaking => $composableBuilder(
+    column: $table.vomitedAfterTaking,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get additionalUnprotectedIntercourseAfter =>
+      $composableBuilder(
+        column: $table.additionalUnprotectedIntercourseAfter,
+        builder: (column) => ColumnFilters(column),
+      );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EmergencyContraceptionRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $EmergencyContraceptionRecordsTable> {
+  $$EmergencyContraceptionRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intercourseEventId => $composableBuilder(
+    column: $table.intercourseEventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get takenDate => $composableBuilder(
+    column: $table.takenDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get approximateTime => $composableBuilder(
+    column: $table.approximateTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hoursElapsedSinceIntercourse => $composableBuilder(
+    column: $table.hoursElapsedSinceIntercourse,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get vomitedAfterTaking => $composableBuilder(
+    column: $table.vomitedAfterTaking,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get additionalUnprotectedIntercourseAfter =>
+      $composableBuilder(
+        column: $table.additionalUnprotectedIntercourseAfter,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EmergencyContraceptionRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EmergencyContraceptionRecordsTable> {
+  $$EmergencyContraceptionRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get intercourseEventId => $composableBuilder(
+    column: $table.intercourseEventId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get takenDate =>
+      $composableBuilder(column: $table.takenDate, builder: (column) => column);
+
+  GeneratedColumn<String> get approximateTime => $composableBuilder(
+    column: $table.approximateTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get hoursElapsedSinceIntercourse => $composableBuilder(
+    column: $table.hoursElapsedSinceIntercourse,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get vomitedAfterTaking => $composableBuilder(
+    column: $table.vomitedAfterTaking,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get additionalUnprotectedIntercourseAfter =>
+      $composableBuilder(
+        column: $table.additionalUnprotectedIntercourseAfter,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$EmergencyContraceptionRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EmergencyContraceptionRecordsTable,
+          EmergencyContraceptionRecord,
+          $$EmergencyContraceptionRecordsTableFilterComposer,
+          $$EmergencyContraceptionRecordsTableOrderingComposer,
+          $$EmergencyContraceptionRecordsTableAnnotationComposer,
+          $$EmergencyContraceptionRecordsTableCreateCompanionBuilder,
+          $$EmergencyContraceptionRecordsTableUpdateCompanionBuilder,
+          (
+            EmergencyContraceptionRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $EmergencyContraceptionRecordsTable,
+              EmergencyContraceptionRecord
+            >,
+          ),
+          EmergencyContraceptionRecord,
+          PrefetchHooks Function()
+        > {
+  $$EmergencyContraceptionRecordsTableTableManager(
+    _$AppDatabase db,
+    $EmergencyContraceptionRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EmergencyContraceptionRecordsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$EmergencyContraceptionRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$EmergencyContraceptionRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> intercourseEventId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String> takenDate = const Value.absent(),
+                Value<String?> approximateTime = const Value.absent(),
+                Value<int?> hoursElapsedSinceIntercourse = const Value.absent(),
+                Value<bool?> vomitedAfterTaking = const Value.absent(),
+                Value<bool> additionalUnprotectedIntercourseAfter =
+                    const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EmergencyContraceptionRecordsCompanion(
+                id: id,
+                intercourseEventId: intercourseEventId,
+                method: method,
+                takenDate: takenDate,
+                approximateTime: approximateTime,
+                hoursElapsedSinceIntercourse: hoursElapsedSinceIntercourse,
+                vomitedAfterTaking: vomitedAfterTaking,
+                additionalUnprotectedIntercourseAfter:
+                    additionalUnprotectedIntercourseAfter,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> intercourseEventId = const Value.absent(),
+                required String method,
+                required String takenDate,
+                Value<String?> approximateTime = const Value.absent(),
+                Value<int?> hoursElapsedSinceIntercourse = const Value.absent(),
+                Value<bool?> vomitedAfterTaking = const Value.absent(),
+                Value<bool> additionalUnprotectedIntercourseAfter =
+                    const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EmergencyContraceptionRecordsCompanion.insert(
+                id: id,
+                intercourseEventId: intercourseEventId,
+                method: method,
+                takenDate: takenDate,
+                approximateTime: approximateTime,
+                hoursElapsedSinceIntercourse: hoursElapsedSinceIntercourse,
+                vomitedAfterTaking: vomitedAfterTaking,
+                additionalUnprotectedIntercourseAfter:
+                    additionalUnprotectedIntercourseAfter,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $EmergencyContraceptionRecordsTable,
+                    EmergencyContraceptionRecord
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EmergencyContraceptionRecordsTable,
+                    EmergencyContraceptionRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EmergencyContraceptionRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EmergencyContraceptionRecordsTable,
+      EmergencyContraceptionRecord,
+      $$EmergencyContraceptionRecordsTableFilterComposer,
+      $$EmergencyContraceptionRecordsTableOrderingComposer,
+      $$EmergencyContraceptionRecordsTableAnnotationComposer,
+      $$EmergencyContraceptionRecordsTableCreateCompanionBuilder,
+      $$EmergencyContraceptionRecordsTableUpdateCompanionBuilder,
+      (
+        EmergencyContraceptionRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $EmergencyContraceptionRecordsTable,
+          EmergencyContraceptionRecord
+        >,
+      ),
+      EmergencyContraceptionRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$PregnancyTestRecordsTableCreateCompanionBuilder =
+    PregnancyTestRecordsCompanion Function({
+      required String id,
+      required String testDate,
+      required String testType,
+      required String result,
+      Value<bool?> performedAccordingToInstructions,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$PregnancyTestRecordsTableUpdateCompanionBuilder =
+    PregnancyTestRecordsCompanion Function({
+      Value<String> id,
+      Value<String> testDate,
+      Value<String> testType,
+      Value<String> result,
+      Value<bool?> performedAccordingToInstructions,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$PregnancyTestRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $PregnancyTestRecordsTable> {
+  $$PregnancyTestRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get testDate => $composableBuilder(
+    column: $table.testDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get testType => $composableBuilder(
+    column: $table.testType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get result => $composableBuilder(
+    column: $table.result,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get performedAccordingToInstructions =>
+      $composableBuilder(
+        column: $table.performedAccordingToInstructions,
+        builder: (column) => ColumnFilters(column),
+      );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PregnancyTestRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PregnancyTestRecordsTable> {
+  $$PregnancyTestRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get testDate => $composableBuilder(
+    column: $table.testDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get testType => $composableBuilder(
+    column: $table.testType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get result => $composableBuilder(
+    column: $table.result,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get performedAccordingToInstructions =>
+      $composableBuilder(
+        column: $table.performedAccordingToInstructions,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PregnancyTestRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PregnancyTestRecordsTable> {
+  $$PregnancyTestRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get testDate =>
+      $composableBuilder(column: $table.testDate, builder: (column) => column);
+
+  GeneratedColumn<String> get testType =>
+      $composableBuilder(column: $table.testType, builder: (column) => column);
+
+  GeneratedColumn<String> get result =>
+      $composableBuilder(column: $table.result, builder: (column) => column);
+
+  GeneratedColumn<bool> get performedAccordingToInstructions =>
+      $composableBuilder(
+        column: $table.performedAccordingToInstructions,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$PregnancyTestRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PregnancyTestRecordsTable,
+          PregnancyTestRecord,
+          $$PregnancyTestRecordsTableFilterComposer,
+          $$PregnancyTestRecordsTableOrderingComposer,
+          $$PregnancyTestRecordsTableAnnotationComposer,
+          $$PregnancyTestRecordsTableCreateCompanionBuilder,
+          $$PregnancyTestRecordsTableUpdateCompanionBuilder,
+          (
+            PregnancyTestRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $PregnancyTestRecordsTable,
+              PregnancyTestRecord
+            >,
+          ),
+          PregnancyTestRecord,
+          PrefetchHooks Function()
+        > {
+  $$PregnancyTestRecordsTableTableManager(
+    _$AppDatabase db,
+    $PregnancyTestRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PregnancyTestRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PregnancyTestRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PregnancyTestRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> testDate = const Value.absent(),
+                Value<String> testType = const Value.absent(),
+                Value<String> result = const Value.absent(),
+                Value<bool?> performedAccordingToInstructions =
+                    const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PregnancyTestRecordsCompanion(
+                id: id,
+                testDate: testDate,
+                testType: testType,
+                result: result,
+                performedAccordingToInstructions:
+                    performedAccordingToInstructions,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String testDate,
+                required String testType,
+                required String result,
+                Value<bool?> performedAccordingToInstructions =
+                    const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PregnancyTestRecordsCompanion.insert(
+                id: id,
+                testDate: testDate,
+                testType: testType,
+                result: result,
+                performedAccordingToInstructions:
+                    performedAccordingToInstructions,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PregnancyTestRecordsTable, PregnancyTestRecord>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PregnancyTestRecordsTable,
+                    PregnancyTestRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PregnancyTestRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PregnancyTestRecordsTable,
+      PregnancyTestRecord,
+      $$PregnancyTestRecordsTableFilterComposer,
+      $$PregnancyTestRecordsTableOrderingComposer,
+      $$PregnancyTestRecordsTableAnnotationComposer,
+      $$PregnancyTestRecordsTableCreateCompanionBuilder,
+      $$PregnancyTestRecordsTableUpdateCompanionBuilder,
+      (
+        PregnancyTestRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $PregnancyTestRecordsTable,
+          PregnancyTestRecord
+        >,
+      ),
+      PregnancyTestRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$PregnancyAssessmentSnapshotsTableCreateCompanionBuilder =
+    PregnancyAssessmentSnapshotsCompanion Function({
+      required String id,
+      required DateTime assessedAt,
+      Value<String?> latestRelevantExposureDate,
+      required String exposureClassification,
+      required String contraceptiveReliability,
+      required String cycleTimingConfidence,
+      Value<bool> ecTimeSensitive,
+      Value<String?> recommendedTestingDate,
+      Value<String?> earliestTestingDate,
+      required String testingStatus,
+      required String summaryJson,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$PregnancyAssessmentSnapshotsTableUpdateCompanionBuilder =
+    PregnancyAssessmentSnapshotsCompanion Function({
+      Value<String> id,
+      Value<DateTime> assessedAt,
+      Value<String?> latestRelevantExposureDate,
+      Value<String> exposureClassification,
+      Value<String> contraceptiveReliability,
+      Value<String> cycleTimingConfidence,
+      Value<bool> ecTimeSensitive,
+      Value<String?> recommendedTestingDate,
+      Value<String?> earliestTestingDate,
+      Value<String> testingStatus,
+      Value<String> summaryJson,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$PregnancyAssessmentSnapshotsTableFilterComposer
+    extends Composer<_$AppDatabase, $PregnancyAssessmentSnapshotsTable> {
+  $$PregnancyAssessmentSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get assessedAt => $composableBuilder(
+    column: $table.assessedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get latestRelevantExposureDate => $composableBuilder(
+    column: $table.latestRelevantExposureDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exposureClassification => $composableBuilder(
+    column: $table.exposureClassification,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contraceptiveReliability => $composableBuilder(
+    column: $table.contraceptiveReliability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cycleTimingConfidence => $composableBuilder(
+    column: $table.cycleTimingConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ecTimeSensitive => $composableBuilder(
+    column: $table.ecTimeSensitive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recommendedTestingDate => $composableBuilder(
+    column: $table.recommendedTestingDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get earliestTestingDate => $composableBuilder(
+    column: $table.earliestTestingDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get testingStatus => $composableBuilder(
+    column: $table.testingStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summaryJson => $composableBuilder(
+    column: $table.summaryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PregnancyAssessmentSnapshotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PregnancyAssessmentSnapshotsTable> {
+  $$PregnancyAssessmentSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get assessedAt => $composableBuilder(
+    column: $table.assessedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get latestRelevantExposureDate => $composableBuilder(
+    column: $table.latestRelevantExposureDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exposureClassification => $composableBuilder(
+    column: $table.exposureClassification,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contraceptiveReliability => $composableBuilder(
+    column: $table.contraceptiveReliability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cycleTimingConfidence => $composableBuilder(
+    column: $table.cycleTimingConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ecTimeSensitive => $composableBuilder(
+    column: $table.ecTimeSensitive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recommendedTestingDate => $composableBuilder(
+    column: $table.recommendedTestingDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get earliestTestingDate => $composableBuilder(
+    column: $table.earliestTestingDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get testingStatus => $composableBuilder(
+    column: $table.testingStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summaryJson => $composableBuilder(
+    column: $table.summaryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PregnancyAssessmentSnapshotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PregnancyAssessmentSnapshotsTable> {
+  $$PregnancyAssessmentSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get assessedAt => $composableBuilder(
+    column: $table.assessedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get latestRelevantExposureDate => $composableBuilder(
+    column: $table.latestRelevantExposureDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get exposureClassification => $composableBuilder(
+    column: $table.exposureClassification,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contraceptiveReliability => $composableBuilder(
+    column: $table.contraceptiveReliability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cycleTimingConfidence => $composableBuilder(
+    column: $table.cycleTimingConfidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get ecTimeSensitive => $composableBuilder(
+    column: $table.ecTimeSensitive,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recommendedTestingDate => $composableBuilder(
+    column: $table.recommendedTestingDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get earliestTestingDate => $composableBuilder(
+    column: $table.earliestTestingDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get testingStatus => $composableBuilder(
+    column: $table.testingStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get summaryJson => $composableBuilder(
+    column: $table.summaryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$PregnancyAssessmentSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PregnancyAssessmentSnapshotsTable,
+          PregnancyAssessmentSnapshot,
+          $$PregnancyAssessmentSnapshotsTableFilterComposer,
+          $$PregnancyAssessmentSnapshotsTableOrderingComposer,
+          $$PregnancyAssessmentSnapshotsTableAnnotationComposer,
+          $$PregnancyAssessmentSnapshotsTableCreateCompanionBuilder,
+          $$PregnancyAssessmentSnapshotsTableUpdateCompanionBuilder,
+          (
+            PregnancyAssessmentSnapshot,
+            BaseReferences<
+              _$AppDatabase,
+              $PregnancyAssessmentSnapshotsTable,
+              PregnancyAssessmentSnapshot
+            >,
+          ),
+          PregnancyAssessmentSnapshot,
+          PrefetchHooks Function()
+        > {
+  $$PregnancyAssessmentSnapshotsTableTableManager(
+    _$AppDatabase db,
+    $PregnancyAssessmentSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PregnancyAssessmentSnapshotsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PregnancyAssessmentSnapshotsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PregnancyAssessmentSnapshotsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> assessedAt = const Value.absent(),
+                Value<String?> latestRelevantExposureDate =
+                    const Value.absent(),
+                Value<String> exposureClassification = const Value.absent(),
+                Value<String> contraceptiveReliability = const Value.absent(),
+                Value<String> cycleTimingConfidence = const Value.absent(),
+                Value<bool> ecTimeSensitive = const Value.absent(),
+                Value<String?> recommendedTestingDate = const Value.absent(),
+                Value<String?> earliestTestingDate = const Value.absent(),
+                Value<String> testingStatus = const Value.absent(),
+                Value<String> summaryJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PregnancyAssessmentSnapshotsCompanion(
+                id: id,
+                assessedAt: assessedAt,
+                latestRelevantExposureDate: latestRelevantExposureDate,
+                exposureClassification: exposureClassification,
+                contraceptiveReliability: contraceptiveReliability,
+                cycleTimingConfidence: cycleTimingConfidence,
+                ecTimeSensitive: ecTimeSensitive,
+                recommendedTestingDate: recommendedTestingDate,
+                earliestTestingDate: earliestTestingDate,
+                testingStatus: testingStatus,
+                summaryJson: summaryJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime assessedAt,
+                Value<String?> latestRelevantExposureDate =
+                    const Value.absent(),
+                required String exposureClassification,
+                required String contraceptiveReliability,
+                required String cycleTimingConfidence,
+                Value<bool> ecTimeSensitive = const Value.absent(),
+                Value<String?> recommendedTestingDate = const Value.absent(),
+                Value<String?> earliestTestingDate = const Value.absent(),
+                required String testingStatus,
+                required String summaryJson,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PregnancyAssessmentSnapshotsCompanion.insert(
+                id: id,
+                assessedAt: assessedAt,
+                latestRelevantExposureDate: latestRelevantExposureDate,
+                exposureClassification: exposureClassification,
+                contraceptiveReliability: contraceptiveReliability,
+                cycleTimingConfidence: cycleTimingConfidence,
+                ecTimeSensitive: ecTimeSensitive,
+                recommendedTestingDate: recommendedTestingDate,
+                earliestTestingDate: earliestTestingDate,
+                testingStatus: testingStatus,
+                summaryJson: summaryJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PregnancyAssessmentSnapshotsTable,
+                    PregnancyAssessmentSnapshot
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PregnancyAssessmentSnapshotsTable,
+                    PregnancyAssessmentSnapshot
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PregnancyAssessmentSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PregnancyAssessmentSnapshotsTable,
+      PregnancyAssessmentSnapshot,
+      $$PregnancyAssessmentSnapshotsTableFilterComposer,
+      $$PregnancyAssessmentSnapshotsTableOrderingComposer,
+      $$PregnancyAssessmentSnapshotsTableAnnotationComposer,
+      $$PregnancyAssessmentSnapshotsTableCreateCompanionBuilder,
+      $$PregnancyAssessmentSnapshotsTableUpdateCompanionBuilder,
+      (
+        PregnancyAssessmentSnapshot,
+        BaseReferences<
+          _$AppDatabase,
+          $PregnancyAssessmentSnapshotsTable,
+          PregnancyAssessmentSnapshot
+        >,
+      ),
+      PregnancyAssessmentSnapshot,
+      PrefetchHooks Function()
+    >;
+typedef $$PregnancyConsentRecordsTableCreateCompanionBuilder =
+    PregnancyConsentRecordsCompanion Function({
+      required String id,
+      Value<bool> isConsented,
+      Value<String> scope,
+      Value<String> consentVersion,
+      Value<DateTime?> grantedAt,
+      Value<DateTime?> withdrawnAt,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$PregnancyConsentRecordsTableUpdateCompanionBuilder =
+    PregnancyConsentRecordsCompanion Function({
+      Value<String> id,
+      Value<bool> isConsented,
+      Value<String> scope,
+      Value<String> consentVersion,
+      Value<DateTime?> grantedAt,
+      Value<DateTime?> withdrawnAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$PregnancyConsentRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $PregnancyConsentRecordsTable> {
+  $$PregnancyConsentRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isConsented => $composableBuilder(
+    column: $table.isConsented,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consentVersion => $composableBuilder(
+    column: $table.consentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get grantedAt => $composableBuilder(
+    column: $table.grantedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PregnancyConsentRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PregnancyConsentRecordsTable> {
+  $$PregnancyConsentRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isConsented => $composableBuilder(
+    column: $table.isConsented,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consentVersion => $composableBuilder(
+    column: $table.consentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get grantedAt => $composableBuilder(
+    column: $table.grantedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PregnancyConsentRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PregnancyConsentRecordsTable> {
+  $$PregnancyConsentRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get isConsented => $composableBuilder(
+    column: $table.isConsented,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get consentVersion => $composableBuilder(
+    column: $table.consentVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get grantedAt =>
+      $composableBuilder(column: $table.grantedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PregnancyConsentRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PregnancyConsentRecordsTable,
+          PregnancyConsentRecord,
+          $$PregnancyConsentRecordsTableFilterComposer,
+          $$PregnancyConsentRecordsTableOrderingComposer,
+          $$PregnancyConsentRecordsTableAnnotationComposer,
+          $$PregnancyConsentRecordsTableCreateCompanionBuilder,
+          $$PregnancyConsentRecordsTableUpdateCompanionBuilder,
+          (
+            PregnancyConsentRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $PregnancyConsentRecordsTable,
+              PregnancyConsentRecord
+            >,
+          ),
+          PregnancyConsentRecord,
+          PrefetchHooks Function()
+        > {
+  $$PregnancyConsentRecordsTableTableManager(
+    _$AppDatabase db,
+    $PregnancyConsentRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PregnancyConsentRecordsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PregnancyConsentRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PregnancyConsentRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> isConsented = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String> consentVersion = const Value.absent(),
+                Value<DateTime?> grantedAt = const Value.absent(),
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PregnancyConsentRecordsCompanion(
+                id: id,
+                isConsented: isConsented,
+                scope: scope,
+                consentVersion: consentVersion,
+                grantedAt: grantedAt,
+                withdrawnAt: withdrawnAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> isConsented = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String> consentVersion = const Value.absent(),
+                Value<DateTime?> grantedAt = const Value.absent(),
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PregnancyConsentRecordsCompanion.insert(
+                id: id,
+                isConsented: isConsented,
+                scope: scope,
+                consentVersion: consentVersion,
+                grantedAt: grantedAt,
+                withdrawnAt: withdrawnAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PregnancyConsentRecordsTable,
+                    PregnancyConsentRecord
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PregnancyConsentRecordsTable,
+                    PregnancyConsentRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PregnancyConsentRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PregnancyConsentRecordsTable,
+      PregnancyConsentRecord,
+      $$PregnancyConsentRecordsTableFilterComposer,
+      $$PregnancyConsentRecordsTableOrderingComposer,
+      $$PregnancyConsentRecordsTableAnnotationComposer,
+      $$PregnancyConsentRecordsTableCreateCompanionBuilder,
+      $$PregnancyConsentRecordsTableUpdateCompanionBuilder,
+      (
+        PregnancyConsentRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $PregnancyConsentRecordsTable,
+          PregnancyConsentRecord
+        >,
+      ),
+      PregnancyConsentRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$FertilityObservationsTableCreateCompanionBuilder =
+    FertilityObservationsCompanion Function({
+      required String id,
+      required String date,
+      Value<double?> bbtValue,
+      Value<String> bbtUnit,
+      Value<String?> bbtMeasurementTime,
+      Value<String?> cervicalMucus,
+      Value<String?> cervicalMucusCustom,
+      Value<String?> ovulationTestResult,
+      Value<String> ovulationSymptomsJson,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$FertilityObservationsTableUpdateCompanionBuilder =
+    FertilityObservationsCompanion Function({
+      Value<String> id,
+      Value<String> date,
+      Value<double?> bbtValue,
+      Value<String> bbtUnit,
+      Value<String?> bbtMeasurementTime,
+      Value<String?> cervicalMucus,
+      Value<String?> cervicalMucusCustom,
+      Value<String?> ovulationTestResult,
+      Value<String> ovulationSymptomsJson,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$FertilityObservationsTableFilterComposer
+    extends Composer<_$AppDatabase, $FertilityObservationsTable> {
+  $$FertilityObservationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get bbtValue => $composableBuilder(
+    column: $table.bbtValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bbtUnit => $composableBuilder(
+    column: $table.bbtUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bbtMeasurementTime => $composableBuilder(
+    column: $table.bbtMeasurementTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cervicalMucus => $composableBuilder(
+    column: $table.cervicalMucus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cervicalMucusCustom => $composableBuilder(
+    column: $table.cervicalMucusCustom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ovulationTestResult => $composableBuilder(
+    column: $table.ovulationTestResult,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ovulationSymptomsJson => $composableBuilder(
+    column: $table.ovulationSymptomsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FertilityObservationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FertilityObservationsTable> {
+  $$FertilityObservationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get bbtValue => $composableBuilder(
+    column: $table.bbtValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bbtUnit => $composableBuilder(
+    column: $table.bbtUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bbtMeasurementTime => $composableBuilder(
+    column: $table.bbtMeasurementTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cervicalMucus => $composableBuilder(
+    column: $table.cervicalMucus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cervicalMucusCustom => $composableBuilder(
+    column: $table.cervicalMucusCustom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ovulationTestResult => $composableBuilder(
+    column: $table.ovulationTestResult,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ovulationSymptomsJson => $composableBuilder(
+    column: $table.ovulationSymptomsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FertilityObservationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FertilityObservationsTable> {
+  $$FertilityObservationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<double> get bbtValue =>
+      $composableBuilder(column: $table.bbtValue, builder: (column) => column);
+
+  GeneratedColumn<String> get bbtUnit =>
+      $composableBuilder(column: $table.bbtUnit, builder: (column) => column);
+
+  GeneratedColumn<String> get bbtMeasurementTime => $composableBuilder(
+    column: $table.bbtMeasurementTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cervicalMucus => $composableBuilder(
+    column: $table.cervicalMucus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cervicalMucusCustom => $composableBuilder(
+    column: $table.cervicalMucusCustom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ovulationTestResult => $composableBuilder(
+    column: $table.ovulationTestResult,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ovulationSymptomsJson => $composableBuilder(
+    column: $table.ovulationSymptomsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$FertilityObservationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FertilityObservationsTable,
+          FertilityObservation,
+          $$FertilityObservationsTableFilterComposer,
+          $$FertilityObservationsTableOrderingComposer,
+          $$FertilityObservationsTableAnnotationComposer,
+          $$FertilityObservationsTableCreateCompanionBuilder,
+          $$FertilityObservationsTableUpdateCompanionBuilder,
+          (
+            FertilityObservation,
+            BaseReferences<
+              _$AppDatabase,
+              $FertilityObservationsTable,
+              FertilityObservation
+            >,
+          ),
+          FertilityObservation,
+          PrefetchHooks Function()
+        > {
+  $$FertilityObservationsTableTableManager(
+    _$AppDatabase db,
+    $FertilityObservationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FertilityObservationsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FertilityObservationsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FertilityObservationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<double?> bbtValue = const Value.absent(),
+                Value<String> bbtUnit = const Value.absent(),
+                Value<String?> bbtMeasurementTime = const Value.absent(),
+                Value<String?> cervicalMucus = const Value.absent(),
+                Value<String?> cervicalMucusCustom = const Value.absent(),
+                Value<String?> ovulationTestResult = const Value.absent(),
+                Value<String> ovulationSymptomsJson = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FertilityObservationsCompanion(
+                id: id,
+                date: date,
+                bbtValue: bbtValue,
+                bbtUnit: bbtUnit,
+                bbtMeasurementTime: bbtMeasurementTime,
+                cervicalMucus: cervicalMucus,
+                cervicalMucusCustom: cervicalMucusCustom,
+                ovulationTestResult: ovulationTestResult,
+                ovulationSymptomsJson: ovulationSymptomsJson,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String date,
+                Value<double?> bbtValue = const Value.absent(),
+                Value<String> bbtUnit = const Value.absent(),
+                Value<String?> bbtMeasurementTime = const Value.absent(),
+                Value<String?> cervicalMucus = const Value.absent(),
+                Value<String?> cervicalMucusCustom = const Value.absent(),
+                Value<String?> ovulationTestResult = const Value.absent(),
+                Value<String> ovulationSymptomsJson = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FertilityObservationsCompanion.insert(
+                id: id,
+                date: date,
+                bbtValue: bbtValue,
+                bbtUnit: bbtUnit,
+                bbtMeasurementTime: bbtMeasurementTime,
+                cervicalMucus: cervicalMucus,
+                cervicalMucusCustom: cervicalMucusCustom,
+                ovulationTestResult: ovulationTestResult,
+                ovulationSymptomsJson: ovulationSymptomsJson,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FertilityObservationsTable,
+                    FertilityObservation
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FertilityObservationsTable,
+                    FertilityObservation
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FertilityObservationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FertilityObservationsTable,
+      FertilityObservation,
+      $$FertilityObservationsTableFilterComposer,
+      $$FertilityObservationsTableOrderingComposer,
+      $$FertilityObservationsTableAnnotationComposer,
+      $$FertilityObservationsTableCreateCompanionBuilder,
+      $$FertilityObservationsTableUpdateCompanionBuilder,
+      (
+        FertilityObservation,
+        BaseReferences<
+          _$AppDatabase,
+          $FertilityObservationsTable,
+          FertilityObservation
+        >,
+      ),
+      FertilityObservation,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10077,9 +18253,37 @@ class $AppDatabaseManager {
       $$PmosScreeningsTableTableManager(_db, _db.pmosScreenings);
   $$ClinicalRecordsTableTableManager get clinicalRecords =>
       $$ClinicalRecordsTableTableManager(_db, _db.clinicalRecords);
+  $$PmosClinicalAssessmentsTableTableManager get pmosClinicalAssessments =>
+      $$PmosClinicalAssessmentsTableTableManager(
+        _db,
+        _db.pmosClinicalAssessments,
+      );
   $$ResearchConsentRecordsTableTableManager get researchConsentRecords =>
       $$ResearchConsentRecordsTableTableManager(
         _db,
         _db.researchConsentRecords,
       );
+  $$IntercourseEventsTableTableManager get intercourseEvents =>
+      $$IntercourseEventsTableTableManager(_db, _db.intercourseEvents);
+  $$EmergencyContraceptionRecordsTableTableManager
+  get emergencyContraceptionRecords =>
+      $$EmergencyContraceptionRecordsTableTableManager(
+        _db,
+        _db.emergencyContraceptionRecords,
+      );
+  $$PregnancyTestRecordsTableTableManager get pregnancyTestRecords =>
+      $$PregnancyTestRecordsTableTableManager(_db, _db.pregnancyTestRecords);
+  $$PregnancyAssessmentSnapshotsTableTableManager
+  get pregnancyAssessmentSnapshots =>
+      $$PregnancyAssessmentSnapshotsTableTableManager(
+        _db,
+        _db.pregnancyAssessmentSnapshots,
+      );
+  $$PregnancyConsentRecordsTableTableManager get pregnancyConsentRecords =>
+      $$PregnancyConsentRecordsTableTableManager(
+        _db,
+        _db.pregnancyConsentRecords,
+      );
+  $$FertilityObservationsTableTableManager get fertilityObservations =>
+      $$FertilityObservationsTableTableManager(_db, _db.fertilityObservations);
 }

@@ -2,17 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/period_with_days.dart';
 import '../../pmos/pmos_models.dart';
 import '../../pmos/pmos_screening_engine.dart';
+import '../../pmos/pmos_theme_config.dart';
 import '../../prediction/cycle_calculator.dart';
 import '../../prediction/prediction_models.dart';
 import '../../shared/providers/app_providers.dart';
-import '../../shared/widgets/flora_card.dart';
-import '../../shared/widgets/flora_dialogs.dart';
+import 'widgets/pmos_widgets.dart';
 
 enum _PmosViewMode { hub, questionnaire, result }
 
@@ -201,23 +200,23 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
     }
   }
 
-  Future<void> _showLearnMoreDialog() async {
+  Future<void> _showLearnMoreDialog(BuildContext dialogContext) async {
     await showDialog<void>(
-      context: context,
-      builder: (ctx) => FloraDialog(
-        title: 'About Virtual PMOS Screening',
+      context: dialogContext,
+      builder: (ctx) => PmosDialog(
+        title: 'About PMOS Assessment',
         icon: Icons.info_outline_rounded,
         content: const Text(
-          'Flora\'s Virtual PMOS Screening uses an adaptive, five-category questionnaire covering menstrual history, hormonal/dermatological signs, metabolic context, family history, and general well-being.\n\n'
-          '• Completely optional and saved privately on your device.\n'
-          '• Uses separate adult and adolescent pathways so early post-menarche variations are handled cautiously.\n'
+          'Flora\'s PMOS Assessment Support uses a two-stage informational workflow:\n\n'
+          '• Stage 1 (Preliminary Symptom Assessment): an adaptive, five-category questionnaire covering menstrual history, hormonal/dermatological signs, metabolic context, family history, and general well-being, with separate adult and adolescent pathways.\n'
+          '• Stage 2 (Clinical Assessment & Medical Evidence): optional space for healthcare-recorded physical examinations, blood hormone/metabolic lab tests, pelvic ultrasound findings, and AMH records.\n'
           '• Skipped questions remain recorded as missing information rather than negative answers.\n'
-          '• Does not diagnose PMOS or replace medical evaluation, and does not alter Flora\'s cycle prediction engine or require clinical records or research consent.',
+          '• Neither Stage 1 nor Stage 2 diagnoses PMOS or replaces clinical evaluation, and neither alters Flora\'s cycle prediction engine.',
         ),
         actions: [
-          FloraDialogAction(
+          PmosDialogAction(
             label: 'Got it',
-            style: FloraDialogActionStyle.primary,
+            style: PmosDialogActionStyle.primary,
             onPressed: () => Navigator.of(ctx).pop(),
           ),
         ],
@@ -234,44 +233,50 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
     final periods =
         ref.watch(periodsWithDaysProvider).asData?.value ?? const [];
     final profile = ref.watch(userProfileStreamProvider).asData?.value;
+    final clinicalStatus = ref.watch(pmosClinicalStatusProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (_viewMode != _PmosViewMode.hub) {
-              setState(() => _viewMode = _PmosViewMode.hub);
-            } else if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
+    return PmosThemeScope(
+      child: Builder(
+        builder: (context) => Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: 'Back',
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: () {
+                if (_viewMode != _PmosViewMode.hub) {
+                  setState(() => _viewMode = _PmosViewMode.hub);
+                } else if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/home');
+                }
+              },
+            ),
+            title: const Text('PMOS Assessment'),
+            actions: [
+              if (_viewMode == _PmosViewMode.questionnaire)
+                TextButton(
+                  onPressed: () => setState(() => _viewMode = _PmosViewMode.hub),
+                  child: const Text('Save & Exit'),
+                ),
+            ],
+          ),
+          body: switch (_viewMode) {
+            _PmosViewMode.hub => _buildHubView(
+                context,
+                inProgressDraft: inProgressDraft,
+                completed: completedScreenings,
+                clinicalStatus: clinicalStatus,
+              ),
+            _PmosViewMode.questionnaire => _buildQuestionnaireView(
+                context,
+                periods: periods,
+                profile: profile,
+              ),
+            _PmosViewMode.result => _buildResultView(context, _viewedResult!),
           },
         ),
-        title: const Text('PMOS Screening'),
-        actions: [
-          if (_viewMode == _PmosViewMode.questionnaire)
-            TextButton(
-              onPressed: () => setState(() => _viewMode = _PmosViewMode.hub),
-              child: const Text('Save & Exit'),
-            ),
-        ],
       ),
-      body: switch (_viewMode) {
-        _PmosViewMode.hub => _buildHubView(
-            context,
-            inProgressDraft: inProgressDraft,
-            completed: completedScreenings,
-          ),
-        _PmosViewMode.questionnaire => _buildQuestionnaireView(
-            context,
-            periods: periods,
-            profile: profile,
-          ),
-        _PmosViewMode.result => _buildResultView(context, _viewedResult!),
-      },
     );
   }
 
@@ -279,13 +284,14 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
     BuildContext context, {
     required PmosScreening? inProgressDraft,
     required List<PmosScreening> completed,
+    required PmosClinicalStatusSummary clinicalStatus,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        FloraCard(
-          gradient: isDark ? null : FloraColors.heroGradient,
+        PmosCard(
+          softPink: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -295,22 +301,38 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? FloraColors.deepViolet.withValues(alpha: 0.4)
-                          : FloraColors.warmWhite,
+                          ? PmosColors.darkCardBackground
+                          : PmosColors.lightCardBackground,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
                       Icons.spa_outlined,
                       color: isDark
-                          ? FloraColors.paleLilac
-                          : FloraColors.deepViolet,
+                          ? PmosColors.darkPrimaryAccent
+                          : PmosColors.lightAccessibleButtonPink,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'Virtual PMOS Screening',
-                      style: Theme.of(context).textTheme.titleLarge,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Stage 1: Preliminary Symptom Assessment',
+                          style:
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: isDark
+                                        ? PmosColors.darkPrimaryAccent
+                                        : PmosColors.lightAccessibleButtonPink,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'PMOS Assessment',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -328,7 +350,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                     onPressed:
                         _busy ? null : () => _resumeScreening(inProgressDraft),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Resume Screening'),
+                    label: const Text('Resume Assessment'),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -337,7 +359,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _busy ? null : _startNewScreening,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Start Screening'),
+                    label: const Text('Start Assessment'),
                   ),
                 ),
               ] else ...[
@@ -346,7 +368,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                   child: FilledButton.icon(
                     onPressed: _busy ? null : _startNewScreening,
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Start Screening'),
+                    label: const Text('Start Assessment'),
                   ),
                 ),
               ],
@@ -355,7 +377,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _showLearnMoreDialog,
+                      onPressed: () => _showLearnMoreDialog(context),
                       child: const Text('Learn More'),
                     ),
                   ),
@@ -377,17 +399,100 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        FloraCard(
+        const SizedBox(height: 14),
+        PmosCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Clinical Information Status',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Flora separates user-reported symptoms, lab or imaging tests, clinical evaluation, and prior diagnoses.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _PmosStatusTag(
+                    label: 'Symptoms Reported',
+                    active: clinicalStatus.symptomsReported,
+                  ),
+                  _PmosStatusTag(
+                    label: 'Tests Recorded',
+                    active: clinicalStatus.testsRecorded,
+                  ),
+                  _PmosStatusTag(
+                    label: 'Clinical Evaluation Recorded',
+                    active: clinicalStatus.clinicalEvaluationRecorded,
+                  ),
+                  _PmosStatusTag(
+                    label: 'Previous Diagnosis Recorded',
+                    active: clinicalStatus.previousDiagnosisRecorded,
+                  ),
+                  const _PmosStatusTag(
+                    label: PmosClinicalStatusSummary.alwaysNotEstablishedLabel,
+                    active: false,
+                    highlightInformational: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        PmosCard(
+          onTap: () => context.push('/pmos/clinical-assessment'),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: (isDark
+                        ? PmosColors.darkPrimaryAccent
+                        : PmosColors.lightPrimaryAccent)
+                    .withValues(alpha: 0.16),
+                foregroundColor: isDark
+                    ? PmosColors.darkPrimaryAccent
+                    : PmosColors.lightAccessibleButtonPink,
+                child: const Icon(Icons.biotech_outlined),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Stage 2: Clinical Assessment',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Record hormone blood tests, physical evaluation, ultrasound & AMH observations separately from symptom screening.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        PmosCard(
           onTap: () => context.push('/pmos/clinical'),
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor:
-                    FloraColors.royalPurple.withValues(alpha: 0.14),
+                backgroundColor: (isDark
+                        ? PmosColors.darkPrimaryAccent
+                        : PmosColors.lightPrimaryAccent)
+                    .withValues(alpha: 0.16),
                 foregroundColor: isDark
-                    ? FloraColors.paleLilac
-                    : FloraColors.deepViolet,
+                    ? PmosColors.darkPrimaryAccent
+                    : PmosColors.lightAccessibleButtonPink,
                 child: const Icon(Icons.medical_information_outlined),
               ),
               const SizedBox(width: 14),
@@ -401,7 +506,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Voluntarily store prior assessments, labs, or ultrasound notes separately from screening.',
+                      'Voluntarily store prior diagnoses, medications, and clinician summary notes.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -413,14 +518,14 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
         ),
         const SizedBox(height: 22),
         Text(
-          'Screening History (${completed.length})',
+          'Assessment History (${completed.length})',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 10),
         if (completed.isEmpty)
-          FloraCard(
+          PmosCard(
             child: Text(
-              'No completed PMOS screenings yet. You can start whenever you wish—or skip this module completely.',
+              'No completed PMOS assessments yet. You can start whenever you wish—or skip this module completely.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           )
@@ -433,7 +538,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
             final when = (entry.completedAt ?? entry.updatedAt).toLocal();
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: FloraCard(
+              child: PmosCard(
                 onTap: res == null
                     ? null
                     : () => setState(() {
@@ -443,8 +548,12 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                 child: Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: FloraColors.deepViolet,
-                      foregroundColor: Colors.white,
+                      backgroundColor: isDark
+                          ? PmosColors.darkPrimaryAccent
+                          : PmosColors.lightAccessibleButtonPink,
+                      foregroundColor: isDark
+                          ? PmosColors.darkBackground
+                          : Colors.white,
                       child: const Icon(Icons.assignment_turned_in_outlined,
                           size: 18),
                     ),
@@ -469,25 +578,25 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Delete screening',
+                      tooltip: 'Delete assessment',
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () async {
                         final confirm = await showDialog<bool>(
                           context: context,
-                          builder: (ctx) => FloraDialog(
-                            title: 'Delete Screening Entry?',
+                          builder: (ctx) => PmosDialog(
+                            title: 'Delete Assessment Entry?',
                             content: const Text(
-                              'Remove this completed screening from your history?',
+                              'Remove this completed assessment from your history?',
                             ),
                             actions: [
-                              FloraDialogAction(
+                              PmosDialogAction(
                                 label: 'Cancel',
-                                style: FloraDialogActionStyle.text,
+                                style: PmosDialogActionStyle.text,
                                 onPressed: () => Navigator.of(ctx).pop(false),
                               ),
-                              FloraDialogAction(
+                              PmosDialogAction(
                                 label: 'Delete',
-                                style: FloraDialogActionStyle.destructive,
+                                style: PmosDialogActionStyle.destructive,
                                 onPressed: () => Navigator.of(ctx).pop(true),
                               ),
                             ],
@@ -594,7 +703,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                       onPressed: _busy ? null : _completeScreening,
                       icon: const Icon(Icons.check_circle_outline_rounded,
                           size: 18),
-                      label: const Text('View Screening Summary'),
+                      label: const Text('View Assessment Summary'),
                     ),
                 ],
               ),
@@ -654,7 +763,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
         if (periods.isNotEmpty ||
             avgCycleObserved != null ||
             avgBleedObserved != null) ...[
-          FloraCard(
+          PmosCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -698,7 +807,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
           ),
           const SizedBox(height: 14),
         ],
-        FloraCard(
+        PmosCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -952,7 +1061,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
         _answers.skinDarkeningOrThickening == TriStateAnswer.yes ||
             _answers.skinTags == TriStateAnswer.yes;
 
-    return FloraCard(
+    return PmosCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1218,7 +1327,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
 
   Widget _buildStep3MetabolicHealth(BuildContext context) {
     final bmi = _answers.computedBmi;
-    return FloraCard(
+    return PmosCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1287,13 +1396,13 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? FloraColors.eveningSurface
-                    : FloraColors.warmWhite,
+                    ? PmosColors.darkSoftPinkSurface
+                    : PmosColors.lightSoftPinkSurface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? FloraColors.eveningBorder
-                      : FloraColors.lightLavender,
+                      ? PmosColors.darkBorder
+                      : PmosColors.lightBorder,
                 ),
               ),
               child: Text(
@@ -1422,7 +1531,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
   }
 
   Widget _buildStep4FamilyHistory(BuildContext context) {
-    return FloraCard(
+    return PmosCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1523,7 +1632,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
             (_answers.averageSleepHours != null &&
                 _answers.averageSleepHours! < 7);
 
-    return FloraCard(
+    return PmosCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1762,7 +1871,7 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
         _answers.suddenRapidHairGrowth == TriStateAnswer.yes ||
             _answers.voiceDeepeningOrVirilization == TriStateAnswer.yes;
 
-    return FloraCard(
+    return PmosCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1870,10 +1979,14 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF4B2B44)
-                    : FloraColors.blush,
+                    ? const Color(0xFF4B2B39)
+                    : PmosColors.lightSoftPinkSurface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: FloraColors.dustyRose),
+                border: Border.all(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? PmosColors.darkSecondaryAccent
+                      : PmosColors.lightPrimaryAccent,
+                ),
               ),
               child: Text(
                 PmosScreeningEngine.virilizationEvaluationMessage,
@@ -1893,17 +2006,21 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        FloraCard(
-          backgroundColor:
-              isDark ? const Color(0xFF2D233D) : FloraColors.warmWhite,
-          borderColor:
-              isDark ? FloraColors.lavender : FloraColors.deepViolet,
+        PmosCard(
+          backgroundColor: isDark
+              ? PmosColors.darkSoftPinkSurface
+              : PmosColors.lightCardBackground,
+          borderColor: isDark
+              ? PmosColors.darkPrimaryAccent
+              : PmosColors.lightAccessibleButtonPink,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 Icons.info_outline_rounded,
-                color: isDark ? FloraColors.lavender : FloraColors.deepViolet,
+                color: isDark
+                    ? PmosColors.darkPrimaryAccent
+                    : PmosColors.lightAccessibleButtonPink,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1920,16 +2037,21 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
         if (result.hasVirilizationNotice &&
             result.virilizationMessage != null) ...[
           const SizedBox(height: 14),
-          FloraCard(
-            backgroundColor:
-                isDark ? const Color(0xFF4B2B44) : FloraColors.blush,
-            borderColor: FloraColors.dustyRose,
+          PmosCard(
+            backgroundColor: isDark
+                ? const Color(0xFF4B2B39)
+                : PmosColors.lightSoftPinkSurface,
+            borderColor: isDark
+                ? PmosColors.darkSecondaryAccent
+                : PmosColors.lightPrimaryAccent,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.health_and_safety_outlined,
-                  color: FloraColors.dustyRose,
+                  color: isDark
+                      ? PmosColors.darkPrimaryAccent
+                      : PmosColors.lightAccessibleButtonPink,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1945,8 +2067,8 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        FloraCard(
-          gradient: isDark ? null : FloraColors.heroGradient,
+        PmosCard(
+          softPink: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1955,16 +2077,16 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? FloraColors.deepViolet
-                      : FloraColors.warmWhite,
+                      ? PmosColors.darkCardBackground
+                      : PmosColors.lightCardBackground,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   result.pathway.label,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: isDark
-                            ? FloraColors.paleLilac
-                            : FloraColors.deepViolet,
+                            ? PmosColors.darkPrimaryAccent
+                            : PmosColors.lightAccessibleButtonPink,
                         fontWeight: FontWeight.w700,
                       ),
                 ),
@@ -1974,8 +2096,8 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
                 result.outcome.label,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: isDark
-                          ? FloraColors.paleLilac
-                          : FloraColors.deepViolet,
+                          ? PmosColors.darkPrimaryText
+                          : PmosColors.lightPrimaryText,
                     ),
               ),
               const SizedBox(height: 8),
@@ -2019,9 +2141,10 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
-            onPressed: () => setState(() => _viewMode = _PmosViewMode.hub),
-            child: const Text('Back to PMOS Overview'),
+          child: FilledButton.icon(
+            onPressed: () => context.push('/pmos/clinical-assessment'),
+            icon: const Icon(Icons.biotech_outlined),
+            label: const Text('Stage 2: Clinical Assessment'),
           ),
         ),
         const SizedBox(height: 10),
@@ -2030,6 +2153,14 @@ class _PmosScreeningScreenState extends ConsumerState<PmosScreeningScreen> {
           child: OutlinedButton(
             onPressed: () => context.push('/pmos/clinical'),
             child: const Text('My Clinical Information (Optional)'),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: TextButton(
+            onPressed: () => setState(() => _viewMode = _PmosViewMode.hub),
+            child: const Text('Back to PMOS Overview'),
           ),
         ),
       ],
@@ -2153,6 +2284,76 @@ class _FamilyHistoryBlock extends StatelessWidget {
   }
 }
 
+class _PmosStatusTag extends StatelessWidget {
+  const _PmosStatusTag({
+    required this.label,
+    required this.active,
+    this.highlightInformational = false,
+  });
+
+  final String label;
+  final bool active;
+  final bool highlightInformational;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = highlightInformational
+        ? (isDark
+            ? PmosColors.darkSoftPinkSurface
+            : PmosColors.lightSoftPinkSurface)
+        : active
+            ? (isDark
+                ? PmosColors.darkPrimaryAccent
+                : PmosColors.lightAccessibleButtonPink)
+            : (isDark
+                ? PmosColors.darkUnselectedState
+                : PmosColors.lightUnselectedState);
+    final fg = highlightInformational
+        ? (isDark ? PmosColors.darkPrimaryText : PmosColors.lightPrimaryText)
+        : active
+            ? (isDark ? PmosColors.darkBackground : Colors.white)
+            : (isDark
+                ? PmosColors.darkSecondaryText
+                : PmosColors.lightSecondaryText);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? PmosColors.darkBorder : PmosColors.lightBorder,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            highlightInformational
+                ? Icons.info_outline_rounded
+                : active
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+            size: 14,
+            color: fg,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ResultBulletCard extends StatelessWidget {
   const _ResultBulletCard({
     required this.title,
@@ -2166,7 +2367,7 @@ class _ResultBulletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloraCard(
+    return PmosCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

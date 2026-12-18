@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/models/period_with_days.dart';
+import '../../fertility/fertility_theme_config.dart';
+import '../../pmos/pmos_theme_config.dart';
 import '../../prediction/prediction_engine.dart';
 import '../../prediction/prediction_models.dart';
+import '../../pregnancy/pregnancy_theme_config.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
@@ -187,19 +190,27 @@ class DashboardScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 20),
+            Text(
+              'Reproductive Health',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
             FloraCard(
-              onTap: () => context.push('/pmos'),
+              onTap: () => context.push('/fertility'),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
                   CircleAvatar(
+                    radius: 20,
                     backgroundColor:
-                        FloraColors.royalPurple.withValues(alpha: 0.14),
+                        Theme.of(context).brightness == Brightness.dark
+                            ? FertilityColors.darkHighlightBackground
+                            : FertilityColors.lightHighlightBackground,
                     foregroundColor:
                         Theme.of(context).brightness == Brightness.dark
-                            ? FloraColors.paleLilac
-                            : FloraColors.deepViolet,
-                    child: const Icon(Icons.spa_outlined),
+                            ? FertilityColors.darkActiveSelection
+                            : FertilityColors.lightActiveSelection,
+                    child: const Icon(Icons.thermostat_outlined, size: 22),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -207,12 +218,93 @@ class DashboardScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'PMOS Screening',
+                          'Ovulation & Fertility',
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Optional informational overview of menstrual, hormonal, and metabolic patterns',
+                          'Estimated fertile window, BBT, cervical mucus & cycle phase insights',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            FloraCard(
+              onTap: () => context.push('/pmos'),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? PmosColors.darkUnselectedState
+                            : PmosColors.lightBorder,
+                    foregroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? PmosColors.darkPrimaryAccent
+                            : PmosColors.lightAccessibleButtonPink,
+                    child: const Icon(Icons.spa_outlined, size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PMOS Assessment',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Optional symptom overview, clinical assessment & medical records',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            FloraCard(
+              onTap: () => context.push('/pregnancy'),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? PregnancyColors.darkBorder
+                            : PregnancyColors.lightBorder,
+                    foregroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? PregnancyColors.darkPrimaryAccent
+                            : PregnancyColors.lightDarkAccent,
+                    child: const Icon(
+                      Icons.health_and_safety_outlined,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pregnancy Assessment',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Private exposure review, contraception logs & hCG test timing guidance',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],

@@ -2,13 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/database/app_database.dart';
 import '../../pmos/pmos_models.dart';
+import '../../pmos/pmos_theme_config.dart';
 import '../../shared/providers/app_providers.dart';
-import '../../shared/widgets/flora_card.dart';
-import '../../shared/widgets/flora_dialogs.dart';
+import 'widgets/pmos_widgets.dart';
 
 /// Optional, editable section for users to voluntarily store clinical records
 /// (such as prior PMOS or historically PCOS-labelled diagnoses, labs, or ultrasound notes).
@@ -53,7 +52,7 @@ class _ClinicalInfoScreenState extends ConsumerState<ClinicalInfoScreen> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => FloraDialog(
+        builder: (ctx, setDialogState) => PmosDialog(
           title: existing == null
               ? 'Add Clinical Information'
               : 'Edit Clinical Information',
@@ -134,8 +133,8 @@ class _ClinicalInfoScreenState extends ConsumerState<ClinicalInfoScreen> {
                       tooltip: 'Pick date',
                       icon: const Icon(Icons.calendar_today_outlined),
                       onPressed: () async {
-                        final picked = await showDatePicker(
-                          context: ctx,
+                        final picked = await showPmosDatePicker(
+                          ctx,
                           initialDate: diagnosisDate ?? FloraDateUtils.today(),
                           firstDate: DateTime(1950),
                           lastDate: FloraDateUtils.today(),
@@ -201,14 +200,14 @@ class _ClinicalInfoScreenState extends ConsumerState<ClinicalInfoScreen> {
             ],
           ),
           actions: [
-            FloraDialogAction(
+            PmosDialogAction(
               label: 'Cancel',
-              style: FloraDialogActionStyle.text,
+              style: PmosDialogActionStyle.text,
               onPressed: () => Navigator.of(ctx).pop(false),
             ),
-            FloraDialogAction(
+            PmosDialogAction(
               label: existing == null ? 'Save Record' : 'Save Changes',
-              style: FloraDialogActionStyle.primary,
+              style: PmosDialogActionStyle.primary,
               onPressed: () => Navigator.of(ctx).pop(true),
             ),
           ],
@@ -237,32 +236,34 @@ class _ClinicalInfoScreenState extends ConsumerState<ClinicalInfoScreen> {
       }
     }
 
-    terminologyCtrl.dispose();
-    assessmentCtrl.dispose();
-    ultrasoundCtrl.dispose();
-    hormonalCtrl.dispose();
-    metabolicCtrl.dispose();
-    medicationCtrl.dispose();
-    otherCtrl.dispose();
+    Future<void>.delayed(const Duration(milliseconds: 400), () {
+      terminologyCtrl.dispose();
+      assessmentCtrl.dispose();
+      ultrasoundCtrl.dispose();
+      hormonalCtrl.dispose();
+      metabolicCtrl.dispose();
+      medicationCtrl.dispose();
+      otherCtrl.dispose();
+    });
   }
 
   Future<void> _confirmDelete(ClinicalRecord record) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => FloraDialog(
+      builder: (ctx) => PmosDialog(
         title: 'Delete Clinical Record?',
         content: const Text(
           'This removes this clinical note from your active records.',
         ),
         actions: [
-          FloraDialogAction(
+          PmosDialogAction(
             label: 'Cancel',
-            style: FloraDialogActionStyle.text,
+            style: PmosDialogActionStyle.text,
             onPressed: () => Navigator.of(ctx).pop(false),
           ),
-          FloraDialogAction(
+          PmosDialogAction(
             label: 'Delete Record',
-            style: FloraDialogActionStyle.destructive,
+            style: PmosDialogActionStyle.destructive,
             onPressed: () => Navigator.of(ctx).pop(true),
           ),
         ],
@@ -277,163 +278,175 @@ class _ClinicalInfoScreenState extends ConsumerState<ClinicalInfoScreen> {
   Widget build(BuildContext context) {
     final records =
         ref.watch(clinicalRecordsStreamProvider).asData?.value ?? const [];
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-        ),
-        title: const Text('My Clinical Information'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          FloraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.medical_information_outlined,
-                      color: isDark
-                          ? FloraColors.lavender
-                          : FloraColors.deepViolet,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Optional Clinical Records',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'This section is completely optional and is never required for the Virtual PMOS Screening. Entries you add here are stored separately, display their source level clearly, and do not automatically alter screening outcomes or cycle predictions.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _openEditor(),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Add Clinical Record'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (records.isEmpty)
-            FloraCard(
-              child: Text(
-                'No clinical records added yet. You do not need lab results or medical reports to use Flora or PMOS Screening.',
-                style: Theme.of(context).textTheme.bodyMedium,
+    return PmosThemeScope(
+      child: Builder(
+        builder: (themedCtx) {
+          final isDark = Theme.of(themedCtx).brightness == Brightness.dark;
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
               ),
-            )
-          else
-            ...records.map((rec) {
-              final source = ClinicalSourceType.fromKey(rec.sourceType);
-              final priorDiag = TriStateAnswer.fromKey(rec.priorPmosDiagnosis);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: FloraCard(
+              title: const Text('My Clinical Information'),
+            ),
+            body: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              children: [
+                PmosCard(
+                  softPink: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                      Row(
                         children: [
-                          _SourceBadge(sourceType: source),
-                          if (rec.diagnosisDate != null)
-                            Text(
-                              'Date: ${rec.diagnosisDate}',
-                              style: Theme.of(context).textTheme.bodySmall,
+                          Icon(
+                            Icons.medical_information_outlined,
+                            color: isDark
+                                ? PmosColors.darkPrimaryAccent
+                                : PmosColors.lightAccessibleButtonPink,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Optional Clinical Records',
+                              style: Theme.of(themedCtx).textTheme.titleMedium,
                             ),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      if (priorDiag != null)
-                        _DetailLine(
-                          label: 'Prior PMOS / historical PCOS diagnosis',
-                          value: [
-                            priorDiag.label,
-                            if (rec.diagnosisTerminology != null)
-                              rec.diagnosisTerminology!,
-                          ].join(' • '),
-                        )
-                      else if (rec.diagnosisTerminology != null)
-                        _DetailLine(
-                          label: 'Recorded diagnosis label',
-                          value: rec.diagnosisTerminology!,
-                        ),
-                      if (rec.doctorAssessment != null)
-                        _DetailLine(
-                          label: 'Doctor\'s assessment',
-                          value: rec.doctorAssessment!,
-                        ),
-                      if (rec.ultrasoundFindings != null)
-                        _DetailLine(
-                          label: 'Ultrasound findings',
-                          value: rec.ultrasoundFindings!,
-                        ),
-                      if (rec.hormonalTestResults != null)
-                        _DetailLine(
-                          label: 'Hormonal test results',
-                          value: rec.hormonalTestResults!,
-                        ),
-                      if (rec.metabolicTestResults != null)
-                        _DetailLine(
-                          label: 'Metabolic test results',
-                          value: rec.metabolicTestResults!,
-                        ),
-                      if (rec.medicationHistory != null)
-                        _DetailLine(
-                          label: 'Medication history',
-                          value: rec.medicationHistory!,
-                        ),
-                      if (rec.otherMedicalHistory != null)
-                        _DetailLine(
-                          label: 'Other medical history',
-                          value: rec.otherMedicalHistory!,
-                        ),
                       const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: () => _openEditor(existing: rec),
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            label: const Text('Edit'),
-                          ),
-                          TextButton.icon(
-                            onPressed: () => _confirmDelete(rec),
-                            icon: const Icon(Icons.delete_outline, size: 18),
-                            label: const Text('Delete'),
-                          ),
-                        ],
+                      Text(
+                        'This section is completely optional and is never required for Stage 1 Preliminary Symptom Assessment. Entries you add here are stored separately, display their source level clearly, and do not automatically establish PMOS or override assessment results.',
+                        style: Theme.of(themedCtx).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => _openEditor(),
+                          icon: const Icon(Icons.add_rounded),
+                          label: const Text('Add Clinical Record'),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              );
-            }),
-        ],
+                const SizedBox(height: 18),
+                if (records.isEmpty)
+                  PmosCard(
+                    child: Text(
+                      'No clinical records added yet. You do not need lab results or medical reports to use Flora or PMOS Assessment.',
+                      style: Theme.of(themedCtx).textTheme.bodyMedium,
+                    ),
+                  )
+                else
+                  ...records.map((rec) {
+                    final source = ClinicalSourceType.fromKey(rec.sourceType);
+                    final priorDiag =
+                        TriStateAnswer.fromKey(rec.priorPmosDiagnosis);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: PmosCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                _SourceBadge(sourceType: source),
+                                if (rec.diagnosisDate != null)
+                                  Text(
+                                    'Date: ${rec.diagnosisDate}',
+                                    style:
+                                        Theme.of(themedCtx).textTheme.bodySmall,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            if (priorDiag != null)
+                              _DetailLine(
+                                label:
+                                    'Prior PMOS / historical PCOS diagnosis',
+                                value: [
+                                  priorDiag.label,
+                                  if (rec.diagnosisTerminology != null)
+                                    rec.diagnosisTerminology!,
+                                ].join(' • '),
+                              )
+                            else if (rec.diagnosisTerminology != null)
+                              _DetailLine(
+                                label: 'Recorded diagnosis label',
+                                value: rec.diagnosisTerminology!,
+                              ),
+                            if (rec.doctorAssessment != null)
+                              _DetailLine(
+                                label: 'Doctor\'s assessment',
+                                value: rec.doctorAssessment!,
+                              ),
+                            if (rec.ultrasoundFindings != null)
+                              _DetailLine(
+                                label: 'Ultrasound findings',
+                                value: rec.ultrasoundFindings!,
+                              ),
+                            if (rec.hormonalTestResults != null)
+                              _DetailLine(
+                                label: 'Hormonal test results',
+                                value: rec.hormonalTestResults!,
+                              ),
+                            if (rec.metabolicTestResults != null)
+                              _DetailLine(
+                                label: 'Metabolic test results',
+                                value: rec.metabolicTestResults!,
+                              ),
+                            if (rec.medicationHistory != null)
+                              _DetailLine(
+                                label: 'Medication history',
+                                value: rec.medicationHistory!,
+                              ),
+                            if (rec.otherMedicalHistory != null)
+                              _DetailLine(
+                                label: 'Other medical history',
+                                value: rec.otherMedicalHistory!,
+                              ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: () => _openEditor(existing: rec),
+                                  icon:
+                                      const Icon(Icons.edit_outlined, size: 18),
+                                  label: const Text('Edit'),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () => _confirmDelete(rec),
+                                  icon: const Icon(Icons.delete_outline,
+                                      size: 18),
+                                  label: const Text('Delete'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -453,16 +466,22 @@ class _SourceBadge extends StatelessWidget {
 
     switch (sourceType) {
       case ClinicalSourceType.clinicianConfirmed:
-        bg = isDark ? FloraColors.deepViolet : FloraColors.lightLavender;
-        fg = isDark ? Colors.white : FloraColors.deepViolet;
+        bg = isDark
+            ? PmosColors.darkPrimaryAccent
+            : PmosColors.lightAccessibleButtonPink;
+        fg = isDark ? PmosColors.darkBackground : Colors.white;
         icon = Icons.verified_outlined;
       case ClinicalSourceType.medicalReport:
-        bg = isDark ? const Color(0xFF2D3656) : FloraColors.powderBlue;
-        fg = isDark ? FloraColors.powderBlue : FloraColors.darkText;
+        bg = isDark
+            ? PmosColors.darkSoftPinkSurface
+            : PmosColors.lightSoftPinkSurface;
+        fg = isDark ? PmosColors.darkPrimaryText : PmosColors.lightPrimaryText;
         icon = Icons.description_outlined;
       case ClinicalSourceType.userEntered:
-        bg = isDark ? FloraColors.eveningSurface : FloraColors.warmWhite;
-        fg = isDark ? FloraColors.eveningText : FloraColors.darkText;
+        bg = isDark
+            ? PmosColors.darkUnselectedState
+            : PmosColors.lightUnselectedState;
+        fg = isDark ? PmosColors.darkPrimaryText : PmosColors.lightPrimaryText;
         icon = Icons.edit_note_rounded;
     }
 
@@ -472,7 +491,7 @@ class _SourceBadge extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? FloraColors.eveningBorder : FloraColors.lavender,
+          color: isDark ? PmosColors.darkBorder : PmosColors.lightBorder,
         ),
       ),
       child: Row(

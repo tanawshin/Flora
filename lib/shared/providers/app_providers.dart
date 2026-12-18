@@ -5,8 +5,10 @@ import '../../core/security/encryption_service.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/period_with_days.dart';
+import '../../data/repositories/fertility_repository.dart';
 import '../../data/repositories/period_repository.dart';
 import '../../data/repositories/pmos_repository.dart';
+import '../../data/repositories/pregnancy_repository.dart';
 import '../../data/repositories/prediction_repository.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/sync_repository.dart';
@@ -15,7 +17,11 @@ import '../../data/services/auth_service.dart';
 import '../../data/services/demo_data_service.dart';
 import '../../data/services/drive_sync_service.dart';
 import '../../data/services/notification_service.dart';
+import '../../fertility/fertility_estimator.dart';
+import '../../fertility/fertility_models.dart';
 import '../../pmos/pmos_models.dart';
+import '../../pregnancy/pregnancy_assessment_service.dart';
+import '../../pregnancy/pregnancy_models.dart';
 import '../../prediction/prediction_models.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -73,6 +79,14 @@ final syncRepositoryProvider = Provider<SyncRepository>((ref) {
 
 final pmosRepositoryProvider = Provider<PmosRepository>((ref) {
   return PmosRepository(ref.watch(appDatabaseProvider));
+});
+
+final pregnancyRepositoryProvider = Provider<PregnancyRepository>((ref) {
+  return PregnancyRepository(ref.watch(appDatabaseProvider));
+});
+
+final fertilityRepositoryProvider = Provider<FertilityRepository>((ref) {
+  return FertilityRepository(ref.watch(appDatabaseProvider));
 });
 
 final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
@@ -165,7 +179,103 @@ final clinicalRecordsStreamProvider =
   return ref.watch(pmosRepositoryProvider).watchClinicalRecords();
 });
 
+final clinicalAssessmentStreamProvider =
+    StreamProvider<PmosClinicalAssessmentModel>((ref) {
+  return ref.watch(pmosRepositoryProvider).watchClinicalAssessment();
+});
+
+final pmosClinicalStatusProvider =
+    Provider<PmosClinicalStatusSummary>((ref) {
+  final completed =
+      ref.watch(completedPmosScreeningsProvider).asData?.value ?? const [];
+  final clinicalRecords =
+      ref.watch(clinicalRecordsStreamProvider).asData?.value ?? const [];
+  final assessment = ref.watch(clinicalAssessmentStreamProvider).asData?.value;
+
+  final hasPriorDiagnosis = clinicalRecords.any(
+    (c) =>
+        c.priorPmosDiagnosis == 'yes' ||
+        (c.diagnosisTerminology?.trim().isNotEmpty ?? false),
+  );
+
+  return PmosClinicalStatusSummary(
+    symptomsReported: completed.isNotEmpty,
+    testsRecorded: assessment?.hasAnyTestsRecorded ?? false,
+    clinicalEvaluationRecorded: assessment?.physical.hasAnyAssessment ?? false,
+    previousDiagnosisRecorded: hasPriorDiagnosis,
+  );
+});
+
 final researchConsentStreamProvider =
     StreamProvider<ResearchConsentState>((ref) {
   return ref.watch(pmosRepositoryProvider).watchResearchConsent();
+});
+
+// Live Pregnancy Assessment streams & reactive report
+final intercourseEventsStreamProvider =
+    StreamProvider<List<IntercourseEventModel>>((ref) {
+  return ref.watch(pregnancyRepositoryProvider).watchIntercourseEvents();
+});
+
+final emergencyContraceptionStreamProvider =
+    StreamProvider<List<EmergencyContraceptionModel>>((ref) {
+  return ref.watch(pregnancyRepositoryProvider).watchEmergencyContraception();
+});
+
+final pregnancyTestsStreamProvider =
+    StreamProvider<List<PregnancyTestModel>>((ref) {
+  return ref.watch(pregnancyRepositoryProvider).watchPregnancyTests();
+});
+
+final pregnancySnapshotsStreamProvider =
+    StreamProvider<List<PregnancyAssessmentSnapshot>>((ref) {
+  return ref.watch(pregnancyRepositoryProvider).watchAssessmentSnapshots();
+});
+
+final pregnancyConsentStreamProvider =
+    StreamProvider<PregnancyConsentState>((ref) {
+  return ref.watch(pregnancyRepositoryProvider).watchPregnancyConsent();
+});
+
+final currentPregnancyAssessmentProvider =
+    Provider<PregnancyAssessmentReport>((ref) {
+  final events =
+      ref.watch(intercourseEventsStreamProvider).asData?.value ?? const [];
+  final ec =
+      ref.watch(emergencyContraceptionStreamProvider).asData?.value ?? const [];
+  final tests =
+      ref.watch(pregnancyTestsStreamProvider).asData?.value ?? const [];
+  final periods =
+      ref.watch(periodsWithDaysProvider).asData?.value ?? const <PeriodWithDays>[];
+  final prediction = ref.watch(currentPredictionProvider);
+
+  return PregnancyAssessmentService.assess(
+    intercourseEvents: events,
+    emergencyContraceptionRecords: ec,
+    pregnancyTests: tests,
+    periods: periods,
+    prediction: prediction,
+  );
+});
+
+// Live Ovulation & Fertility observations + cautious biological estimate
+final fertilityObservationsProvider =
+    StreamProvider<List<FertilityObservationModel>>((ref) {
+  return ref.watch(fertilityRepositoryProvider).watchAllObservations();
+});
+
+final currentFertilityEstimateProvider = Provider<FertilityEstimate>((ref) {
+  final periods =
+      ref.watch(periodsWithDaysProvider).asData?.value ?? const <PeriodWithDays>[];
+  final prediction = ref.watch(currentPredictionProvider);
+  final observations =
+      ref.watch(fertilityObservationsProvider).asData?.value ?? const [];
+  final profile = ref.watch(userProfileStreamProvider).asData?.value;
+
+  return FertilityEstimator.estimate(
+    periods: periods,
+    prediction: prediction,
+    observations: observations,
+    preferredCycleLength: profile?.preferredCycleLength,
+  );
 });

@@ -223,15 +223,15 @@ enum ResearchConsentScope {
 enum PmosScreeningOutcome {
   fewProminentIndicators(
     'fewProminentIndicators',
-    'Few Prominent Indicators',
+    'Limited Indicators Reported',
   ),
   someIndicatorsPresent(
     'someIndicatorsPresent',
-    'Some Indicators Present',
+    'Some Indicators Reported',
   ),
   multipleIndicatorsPresent(
     'multipleIndicatorsPresent',
-    'Multiple Indicators Present',
+    'Relevant Symptoms Reported',
   ),
   insufficientInformation(
     'insufficientInformation',
@@ -243,6 +243,15 @@ enum PmosScreeningOutcome {
   final String label;
 
   static PmosScreeningOutcome fromKey(String? key) {
+    if (key == 'limitedIndicatorsReported') {
+      return PmosScreeningOutcome.fewProminentIndicators;
+    }
+    if (key == 'someIndicatorsReported') {
+      return PmosScreeningOutcome.someIndicatorsPresent;
+    }
+    if (key == 'relevantSymptomsReported') {
+      return PmosScreeningOutcome.multipleIndicatorsPresent;
+    }
     for (final v in PmosScreeningOutcome.values) {
       if (v.storageKey == key) return v;
     }
@@ -1131,4 +1140,222 @@ class ResearchConsentState {
     }
     return !recordCreatedAt.toUtc().isBefore(grantedAt!.toUtc());
   }
+}
+
+enum LabEntrySource {
+  fromReport('fromReport', 'From medical report'),
+  manual('manual', 'Entered manually');
+
+  const LabEntrySource(this.storageKey, this.label);
+  final String storageKey;
+  final String label;
+
+  static LabEntrySource fromKey(String? key) {
+    for (final v in LabEntrySource.values) {
+      if (v.storageKey == key) return v;
+    }
+    return LabEntrySource.manual;
+  }
+}
+
+class PmosPhysicalAssessmentData {
+  const PmosPhysicalAssessmentData({
+    this.assessedAndrogenExcess = false,
+    this.assessedAcneAndHair = false,
+    this.assessedOvulatoryDysfunction = false,
+    this.assessedMetabolicPhysical = false,
+    this.assessmentDate,
+    this.clinicianNotes,
+  });
+
+  final bool assessedAndrogenExcess;
+  final bool assessedAcneAndHair;
+  final bool assessedOvulatoryDysfunction;
+  final bool assessedMetabolicPhysical;
+  final String? assessmentDate; // YYYY-MM-DD
+  final String? clinicianNotes;
+
+  bool get hasAnyAssessment =>
+      assessedAndrogenExcess ||
+      assessedAcneAndHair ||
+      assessedOvulatoryDysfunction ||
+      assessedMetabolicPhysical ||
+      (clinicianNotes?.trim().isNotEmpty ?? false);
+
+  PmosPhysicalAssessmentData copyWith({
+    bool? assessedAndrogenExcess,
+    bool? assessedAcneAndHair,
+    bool? assessedOvulatoryDysfunction,
+    bool? assessedMetabolicPhysical,
+    String? assessmentDate,
+    bool clearDate = false,
+    String? clinicianNotes,
+  }) {
+    return PmosPhysicalAssessmentData(
+      assessedAndrogenExcess:
+          assessedAndrogenExcess ?? this.assessedAndrogenExcess,
+      assessedAcneAndHair: assessedAcneAndHair ?? this.assessedAcneAndHair,
+      assessedOvulatoryDysfunction:
+          assessedOvulatoryDysfunction ?? this.assessedOvulatoryDysfunction,
+      assessedMetabolicPhysical:
+          assessedMetabolicPhysical ?? this.assessedMetabolicPhysical,
+      assessmentDate:
+          clearDate ? null : (assessmentDate ?? this.assessmentDate),
+      clinicianNotes: clinicianNotes ?? this.clinicianNotes,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'assessedAndrogenExcess': assessedAndrogenExcess,
+        'assessedAcneAndHair': assessedAcneAndHair,
+        'assessedOvulatoryDysfunction': assessedOvulatoryDysfunction,
+        'assessedMetabolicPhysical': assessedMetabolicPhysical,
+        'assessmentDate': assessmentDate,
+        'clinicianNotes': clinicianNotes,
+      };
+
+  String toJsonString() => jsonEncode(toJson());
+
+  factory PmosPhysicalAssessmentData.fromJsonString(String raw) {
+    if (raw.trim().isEmpty) return const PmosPhysicalAssessmentData();
+    return PmosPhysicalAssessmentData.fromJson(
+      jsonDecode(raw) as Map<String, dynamic>,
+    );
+  }
+
+  factory PmosPhysicalAssessmentData.fromJson(Map<String, dynamic> json) {
+    return PmosPhysicalAssessmentData(
+      assessedAndrogenExcess: json['assessedAndrogenExcess'] as bool? ?? false,
+      assessedAcneAndHair: json['assessedAcneAndHair'] as bool? ?? false,
+      assessedOvulatoryDysfunction:
+          json['assessedOvulatoryDysfunction'] as bool? ?? false,
+      assessedMetabolicPhysical:
+          json['assessedMetabolicPhysical'] as bool? ?? false,
+      assessmentDate: json['assessmentDate'] as String?,
+      clinicianNotes: json['clinicianNotes'] as String?,
+    );
+  }
+}
+
+class PmosLabTestRecord {
+  const PmosLabTestRecord({
+    required this.id,
+    required this.testName,
+    required this.resultValue,
+    this.unit,
+    this.referenceRange,
+    this.testDate,
+    this.laboratoryName,
+    this.entrySource = LabEntrySource.manual,
+  });
+
+  final String id;
+  final String testName;
+  final String resultValue;
+  final String? unit;
+  final String? referenceRange;
+  final String? testDate; // YYYY-MM-DD
+  final String? laboratoryName;
+  final LabEntrySource entrySource;
+
+  static const List<String> commonTestNames = [
+    'Total testosterone',
+    'Free testosterone',
+    'SHBG',
+    'Free androgen index',
+    'TSH',
+    'Prolactin',
+    '17-hydroxyprogesterone',
+    'FSH',
+    'Other test',
+  ];
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'testName': testName,
+        'resultValue': resultValue,
+        'unit': unit,
+        'referenceRange': referenceRange,
+        'testDate': testDate,
+        'laboratoryName': laboratoryName,
+        'entrySource': entrySource.storageKey,
+      };
+
+  factory PmosLabTestRecord.fromJson(Map<String, dynamic> json) {
+    return PmosLabTestRecord(
+      id: json['id'] as String? ?? '',
+      testName: json['testName'] as String? ?? 'Other test',
+      resultValue: json['resultValue'] as String? ?? '',
+      unit: json['unit'] as String?,
+      referenceRange: json['referenceRange'] as String?,
+      testDate: json['testDate'] as String?,
+      laboratoryName: json['laboratoryName'] as String?,
+      entrySource: LabEntrySource.fromKey(json['entrySource'] as String?),
+    );
+  }
+
+  static List<PmosLabTestRecord> decodeList(String raw) {
+    if (raw.trim().isEmpty) return const [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .map((e) => PmosLabTestRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  static String encodeList(List<PmosLabTestRecord> list) =>
+      jsonEncode(list.map((e) => e.toJson()).toList());
+}
+
+class PmosClinicalAssessmentModel {
+  const PmosClinicalAssessmentModel({
+    required this.id,
+    this.physical = const PmosPhysicalAssessmentData(),
+    this.labTests = const [],
+    this.ultrasoundExamDate,
+    this.ultrasoundMorphologyAssessed,
+    this.ultrasoundFindings,
+    this.ultrasoundMeasurements,
+    this.amhTestDate,
+    this.amhResultValue,
+    this.amhUnit,
+    this.amhReferenceInfo,
+  });
+
+  final String id;
+  final PmosPhysicalAssessmentData physical;
+  final List<PmosLabTestRecord> labTests;
+  final String? ultrasoundExamDate;
+  final bool? ultrasoundMorphologyAssessed;
+  final String? ultrasoundFindings;
+  final String? ultrasoundMeasurements;
+  final String? amhTestDate;
+  final String? amhResultValue;
+  final String? amhUnit;
+  final String? amhReferenceInfo;
+
+  bool get hasAnyTestsRecorded =>
+      labTests.isNotEmpty ||
+      ultrasoundMorphologyAssessed == true ||
+      (ultrasoundFindings?.trim().isNotEmpty ?? false) ||
+      (amhResultValue?.trim().isNotEmpty ?? false);
+}
+
+/// Section 14 explicit clinical status labels: distinguishes user symptoms,
+/// recorded tests, clinical evaluation, and previous diagnosis, while NEVER
+/// confirming PMOS in Flora.
+class PmosClinicalStatusSummary {
+  const PmosClinicalStatusSummary({
+    required this.symptomsReported,
+    required this.testsRecorded,
+    required this.clinicalEvaluationRecorded,
+    required this.previousDiagnosisRecorded,
+  });
+
+  final bool symptomsReported;
+  final bool testsRecorded;
+  final bool clinicalEvaluationRecorded;
+  final bool previousDiagnosisRecorded;
+
+  static const String alwaysNotEstablishedLabel =
+      'Diagnosis Not Established in Flora';
 }

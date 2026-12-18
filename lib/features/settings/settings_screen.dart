@@ -10,6 +10,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
 import '../../core/errors/flora_exceptions.dart';
 import '../../pmos/pmos_models.dart';
+import '../../pregnancy/pregnancy_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
@@ -257,13 +258,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const Text(
                 'Help contribute to PMOS-related research.\n\n'
                 'With your permission, information you provide through Flora may be used for research purposes to help improve understanding of menstrual health and PMOS-related patterns.\n\n'
-                'Your participation is completely voluntary. Your decision will not affect your access to Flora, menstrual tracking, or the Virtual PMOS Screening.\n\n'
+                'Your participation is completely voluntary. Your decision will not affect your access to Flora, menstrual tracking, or the PMOS Assessment module.\n\n'
                 'You can decline or withdraw your consent at any time.',
               ),
               const SizedBox(height: 14),
               Text(
                 '1. Purpose: PMOS-related research and statistical pattern analysis.\n'
-                '2. Data categories: Menstrual history, Virtual PMOS Screening responses/outcomes, related symptoms, and optional clinical information you choose to enter.\n'
+                '2. Data categories: Menstrual history, PMOS Assessment responses/outcomes, related symptoms, and optional clinical information or medical records you choose to enter.\n'
                 '3. Privacy & confidentiality limits: Direct identifiers (such as your name and email) are removed before any research dataset preparation. While de-identification safeguards are applied, complete anonymity cannot be guaranteed if rare combinations of health patterns exist.\n'
                 '4. Voluntary participation: Declining or withdrawing never limits any Flora feature or prediction.\n'
                 '5. Withdrawal: You can withdraw consent at any time in Settings -> Privacy.\n'
@@ -343,7 +344,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         icon: Icons.privacy_tip_outlined,
         content: const Text(
           'Turning off Research Data Consent immediately stops authorizing any new research use of your PMOS-related data and excludes your records from any future research datasets.\n\n'
-          'Your menstrual records, PMOS screening history, clinical information, and Flora account will NOT be deleted.\n\n'
+          'Your menstrual records, PMOS assessment history, clinical information, and Flora account will NOT be deleted.\n\n'
           'Note: Data already transferred or included in completed research analyses prior to withdrawal cannot always be retroactively removed.',
         ),
         actions: [
@@ -369,6 +370,137 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             content: Text(
               'Research consent withdrawn. Your local Flora records remain intact.',
             ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _handlePregnancyConsentToggle(
+    bool nextValue,
+    PregnancyConsentState current,
+  ) async {
+    if (nextValue) {
+      await _showPregnancyConsentNoticeDialog(initialScope: current.scope);
+    } else {
+      await _showWithdrawPregnancyConsentDialog();
+    }
+  }
+
+  Future<void> _showPregnancyConsentNoticeDialog({
+    ResearchConsentScope initialScope = ResearchConsentScope.futureOnly,
+    bool readOnlyReview = false,
+  }) async {
+    var includeHistorical =
+        initialScope == ResearchConsentScope.includeHistorical;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => FloraDialog(
+          title: 'Pregnancy Assessment Research Consent',
+          icon: Icons.verified_user_outlined,
+          maxWidth: 500,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Pregnancy, intercourse, contraception, and pregnancy test records are strictly separated from PMOS research consent. PMOS research consent NEVER authorizes use of Pregnancy Assessment data.\n\n'
+                'Participating in research with your Pregnancy Assessment records is completely voluntary and OFF by default. Declining or withdrawing never limits any Flora feature.',
+              ),
+              if (!readOnlyReview) ...[
+                const SizedBox(height: 12),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: includeHistorical,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                    'Also include previously collected eligible records',
+                  ),
+                  subtitle: const Text(
+                    'Leave unchecked to authorize only records created from today onward.',
+                  ),
+                  onChanged: (v) => setDialogState(
+                    () => includeHistorical = v ?? false,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: readOnlyReview
+              ? [
+                  FloraDialogAction(
+                    label: 'Close',
+                    style: FloraDialogActionStyle.primary,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                  ),
+                ]
+              : [
+                  FloraDialogAction(
+                    label: 'Cancel',
+                    style: FloraDialogActionStyle.text,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                  ),
+                  FloraDialogAction(
+                    label: 'Enable Pregnancy Research Consent',
+                    style: FloraDialogActionStyle.primary,
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                  ),
+                ],
+        ),
+      ),
+    );
+
+    if (confirmed == true && !readOnlyReview) {
+      final scope = includeHistorical
+          ? ResearchConsentScope.includeHistorical
+          : ResearchConsentScope.futureOnly;
+      await ref
+          .read(pregnancyRepositoryProvider)
+          .grantPregnancyResearchConsent(scope: scope);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Pregnancy Assessment research consent enabled.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showWithdrawPregnancyConsentDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => FloraDialog(
+        title: 'Withdraw Pregnancy Research Consent?',
+        icon: Icons.privacy_tip_outlined,
+        content: const Text(
+          'Turning this off immediately stops authorizing research use of your Pregnancy Assessment records. Your intercourse, contraception, and pregnancy test records will NOT be deleted.',
+        ),
+        actions: [
+          FloraDialogAction(
+            label: 'Cancel',
+            style: FloraDialogActionStyle.text,
+            onPressed: () => Navigator.of(ctx).pop(false),
+          ),
+          FloraDialogAction(
+            label: 'Withdraw Pregnancy Consent',
+            style: FloraDialogActionStyle.destructive,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref
+          .read(pregnancyRepositoryProvider)
+          .withdrawPregnancyResearchConsent();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Pregnancy research consent withdrawn.'),
           ),
         );
       }
@@ -420,6 +552,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           scope: ResearchConsentScope.futureOnly,
           consentVersion: AppConstants.researchConsentVersion,
         );
+    final pregnancyConsent =
+        ref.watch(pregnancyConsentStreamProvider).asData?.value ??
+            const PregnancyConsentState(
+              isConsented: false,
+              scope: ResearchConsentScope.futureOnly,
+              consentVersion: AppConstants.pregnancyResearchConsentVersion,
+            );
 
     final syncStatus = account == null
         ? SyncStatus.notConnected
@@ -761,7 +900,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Voluntary PMOS research participation is completely separate from app usage, screening access, clinical notes, and Google sign-in.',
+                  'Voluntary PMOS research participation is completely separate from app usage, assessment access, clinical notes, and Google sign-in.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -819,6 +958,89 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 16),
 
+          // Pregnancy Assessment Research Consent (strictly separate from PMOS consent)
+          FloraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Pregnancy Assessment Research Consent',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _ResearchConsentBadge(
+                      isConsented: pregnancyConsent.isConsented,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Separate from PMOS consent: PMOS research consent never authorizes pregnancy, intercourse, or contraceptive data.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Allow My Pregnancy Assessment Data to Be Used for Research',
+                  ),
+                  subtitle: Text(
+                    pregnancyConsent.isConsented
+                        ? 'Consent active (${pregnancyConsent.consentVersion})'
+                        : 'OFF by default — pregnancy & intercourse records excluded',
+                  ),
+                  value: pregnancyConsent.isConsented,
+                  onChanged: (next) =>
+                      _handlePregnancyConsentToggle(next, pregnancyConsent),
+                ),
+                if (pregnancyConsent.grantedAt != null ||
+                    pregnancyConsent.withdrawnAt != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      if (pregnancyConsent.isConsented &&
+                          pregnancyConsent.grantedAt != null)
+                        'Granted: ${pregnancyConsent.grantedAt!.toLocal()}',
+                      if (pregnancyConsent.isConsented)
+                        'Scope: ${pregnancyConsent.scope.label}',
+                      'Notice version: ${pregnancyConsent.consentVersion}',
+                      if (!pregnancyConsent.isConsented &&
+                          pregnancyConsent.withdrawnAt != null)
+                        'Withdrawn: ${pregnancyConsent.withdrawnAt!.toLocal()}',
+                    ].join('\n'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _showPregnancyConsentNoticeDialog(
+                        initialScope: pregnancyConsent.scope,
+                        readOnlyReview: pregnancyConsent.isConsented,
+                      ),
+                      icon: const Icon(Icons.policy_outlined),
+                      label: const Text('Review Pregnancy Consent Notice'),
+                    ),
+                    if (pregnancyConsent.isConsented)
+                      OutlinedButton.icon(
+                        onPressed: _showWithdrawPregnancyConsentDialog,
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
+                        label: const Text('Withdraw Pregnancy Consent'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Privacy & About Flora
           FloraCard(
             child: Column(
@@ -830,7 +1052,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Flora is local-first: all menstrual records, symptoms, moods, notes, optional PMOS screenings, and optional clinical notes are stored in an on-device SQLite database and work completely offline. No advertising or analytics SDKs are included.\n\nPMOS research participation is strictly opt-in (OFF by default) and requires separate explicit consent above. When you choose to connect Google Drive, Flora requests only the hidden appDataFolder scope and encrypts your backup locally with AES-256-GCM before upload.\n\nDisclaimer: Flora is a personal cycle tracking companion and informational PMOS screening tool—it is not a certified medical device or diagnostic service.',
+                  'Flora is local-first: all menstrual records, symptoms, moods, notes, optional PMOS assessments, and optional clinical records are stored in an on-device SQLite database and work completely offline. No advertising or analytics SDKs are included.\n\nPMOS research participation is strictly opt-in (OFF by default) and requires separate explicit consent above. When you choose to connect Google Drive, Flora requests only the hidden appDataFolder scope and encrypts your backup locally with AES-256-GCM before upload.\n\nDisclaimer: Flora is a personal cycle tracking companion and informational PMOS assessment support tool—it is not a certified medical device or diagnostic service.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),

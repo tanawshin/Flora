@@ -20,7 +20,14 @@ class BackupPayload {
     required this.predictionHistories,
     this.pmosScreenings = const [],
     this.clinicalRecords = const [],
+    this.pmosClinicalAssessments = const [],
     this.researchConsentRecords = const [],
+    this.intercourseEvents = const [],
+    this.emergencyContraceptionRecords = const [],
+    this.pregnancyTestRecords = const [],
+    this.pregnancyAssessmentSnapshots = const [],
+    this.pregnancyConsentRecords = const [],
+    this.fertilityObservations = const [],
   });
 
   final int schemaVersion;
@@ -37,7 +44,14 @@ class BackupPayload {
   final List<Map<String, dynamic>> predictionHistories;
   final List<Map<String, dynamic>> pmosScreenings;
   final List<Map<String, dynamic>> clinicalRecords;
+  final List<Map<String, dynamic>> pmosClinicalAssessments;
   final List<Map<String, dynamic>> researchConsentRecords;
+  final List<Map<String, dynamic>> intercourseEvents;
+  final List<Map<String, dynamic>> emergencyContraceptionRecords;
+  final List<Map<String, dynamic>> pregnancyTestRecords;
+  final List<Map<String, dynamic>> pregnancyAssessmentSnapshots;
+  final List<Map<String, dynamic>> pregnancyConsentRecords;
+  final List<Map<String, dynamic>> fertilityObservations;
 
   Map<String, dynamic> toJson() => {
         'schemaVersion': schemaVersion,
@@ -54,7 +68,14 @@ class BackupPayload {
         'predictionHistories': predictionHistories,
         'pmosScreenings': pmosScreenings,
         'clinicalRecords': clinicalRecords,
+        'pmosClinicalAssessments': pmosClinicalAssessments,
         'researchConsentRecords': researchConsentRecords,
+        'intercourseEvents': intercourseEvents,
+        'emergencyContraceptionRecords': emergencyContraceptionRecords,
+        'pregnancyTestRecords': pregnancyTestRecords,
+        'pregnancyAssessmentSnapshots': pregnancyAssessmentSnapshots,
+        'pregnancyConsentRecords': pregnancyConsentRecords,
+        'fertilityObservations': fertilityObservations,
       };
 
   String toJsonString() => jsonEncode(toJson());
@@ -87,7 +108,15 @@ class BackupPayload {
       predictionHistories: decodeList('predictionHistories'),
       pmosScreenings: decodeList('pmosScreenings'),
       clinicalRecords: decodeList('clinicalRecords'),
+      pmosClinicalAssessments: decodeList('pmosClinicalAssessments'),
       researchConsentRecords: decodeList('researchConsentRecords'),
+      intercourseEvents: decodeList('intercourseEvents'),
+      emergencyContraceptionRecords:
+          decodeList('emergencyContraceptionRecords'),
+      pregnancyTestRecords: decodeList('pregnancyTestRecords'),
+      pregnancyAssessmentSnapshots: decodeList('pregnancyAssessmentSnapshots'),
+      pregnancyConsentRecords: decodeList('pregnancyConsentRecords'),
+      fertilityObservations: decodeList('fertilityObservations'),
     );
   }
 
@@ -204,6 +233,26 @@ class BackupPayload {
         'deletedAt': c.deletedAt?.toUtc().toIso8601String(),
       };
 
+  static Map<String, dynamic> pmosClinicalAssessmentToMap(
+    PmosClinicalAssessment a,
+  ) =>
+      {
+        'id': a.id,
+        'physicalAssessmentsJson': a.physicalAssessmentsJson,
+        'labTestsJson': a.labTestsJson,
+        'ultrasoundExamDate': a.ultrasoundExamDate,
+        'ultrasoundMorphologyAssessed': a.ultrasoundMorphologyAssessed,
+        'ultrasoundFindings': a.ultrasoundFindings,
+        'ultrasoundMeasurements': a.ultrasoundMeasurements,
+        'amhTestDate': a.amhTestDate,
+        'amhResultValue': a.amhResultValue,
+        'amhUnit': a.amhUnit,
+        'amhReferenceInfo': a.amhReferenceInfo,
+        'createdAt': a.createdAt.toUtc().toIso8601String(),
+        'updatedAt': a.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': a.deletedAt?.toUtc().toIso8601String(),
+      };
+
   static Map<String, dynamic> researchConsentToMap(ResearchConsentRecord r) => {
         'id': r.id,
         'isConsented': r.isConsented,
@@ -213,5 +262,107 @@ class BackupPayload {
         'withdrawnAt': r.withdrawnAt?.toUtc().toIso8601String(),
         'createdAt': r.createdAt.toUtc().toIso8601String(),
         'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> intercourseEventToMap(IntercourseEvent e) => {
+        'id': e.id,
+        'occurredDate': e.occurredDate,
+        'approximateTime': e.approximateTime,
+        'activityType': e.activityType,
+        'ejaculationStatus': e.ejaculationStatus,
+        'contraceptionUsed': e.contraceptionUsed,
+        'contraceptiveCategory': e.contraceptiveCategory,
+        'contraceptiveMethod': e.contraceptiveMethod,
+        'contraceptiveDetailsJson': e.contraceptiveDetailsJson,
+        'usedCorrectly': e.usedCorrectly,
+        'contraceptiveFailureReported': e.contraceptiveFailureReported,
+        'notes': e.notes,
+        'createdAt': e.createdAt.toUtc().toIso8601String(),
+        'updatedAt': e.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': e.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> emergencyContraceptionToMap(
+    EmergencyContraceptionRecord r,
+  ) =>
+      {
+        'id': r.id,
+        'intercourseEventId': r.intercourseEventId,
+        'method': r.method,
+        'takenDate': r.takenDate,
+        'approximateTime': r.approximateTime,
+        'hoursElapsedSinceIntercourse': r.hoursElapsedSinceIntercourse,
+        'vomitedAfterTaking': r.vomitedAfterTaking,
+        'additionalUnprotectedIntercourseAfter':
+            r.additionalUnprotectedIntercourseAfter,
+        'notes': r.notes,
+        'createdAt': r.createdAt.toUtc().toIso8601String(),
+        'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': r.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> pregnancyTestToMap(PregnancyTestRecord r) => {
+        'id': r.id,
+        'testDate': r.testDate,
+        'testType': r.testType,
+        'result': r.result,
+        'performedAccordingToInstructions': r.performedAccordingToInstructions,
+        'notes': r.notes,
+        'createdAt': r.createdAt.toUtc().toIso8601String(),
+        'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': r.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> pregnancySnapshotToMap(
+    PregnancyAssessmentSnapshot s,
+  ) =>
+      {
+        'id': s.id,
+        'assessedAt': s.assessedAt.toUtc().toIso8601String(),
+        'latestRelevantExposureDate': s.latestRelevantExposureDate,
+        'exposureClassification': s.exposureClassification,
+        'contraceptiveReliability': s.contraceptiveReliability,
+        'cycleTimingConfidence': s.cycleTimingConfidence,
+        'ecTimeSensitive': s.ecTimeSensitive,
+        'recommendedTestingDate': s.recommendedTestingDate,
+        'earliestTestingDate': s.earliestTestingDate,
+        'testingStatus': s.testingStatus,
+        'summaryJson': s.summaryJson,
+        'createdAt': s.createdAt.toUtc().toIso8601String(),
+        'updatedAt': s.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': s.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> pregnancyConsentToMap(
+    PregnancyConsentRecord r,
+  ) =>
+      {
+        'id': r.id,
+        'isConsented': r.isConsented,
+        'scope': r.scope,
+        'consentVersion': r.consentVersion,
+        'grantedAt': r.grantedAt?.toUtc().toIso8601String(),
+        'withdrawnAt': r.withdrawnAt?.toUtc().toIso8601String(),
+        'createdAt': r.createdAt.toUtc().toIso8601String(),
+        'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+      };
+
+  static Map<String, dynamic> fertilityObservationToMap(
+    FertilityObservation o,
+  ) =>
+      {
+        'id': o.id,
+        'date': o.date,
+        'bbtValue': o.bbtValue,
+        'bbtUnit': o.bbtUnit,
+        'bbtMeasurementTime': o.bbtMeasurementTime,
+        'cervicalMucus': o.cervicalMucus,
+        'cervicalMucusCustom': o.cervicalMucusCustom,
+        'ovulationTestResult': o.ovulationTestResult,
+        'ovulationSymptomsJson': o.ovulationSymptomsJson,
+        'notes': o.notes,
+        'createdAt': o.createdAt.toUtc().toIso8601String(),
+        'updatedAt': o.updatedAt.toUtc().toIso8601String(),
+        'deletedAt': o.deletedAt?.toUtc().toIso8601String(),
       };
 }
