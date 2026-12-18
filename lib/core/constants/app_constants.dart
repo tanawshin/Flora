@@ -2,7 +2,7 @@
 abstract final class AppConstants {
   static const String appName = 'Flora';
   static const String tagline = 'Grow with your rhythm.';
-  static const String appVersion = '1.4.0';
+  static const String appVersion = '1.5.0';
   static const int backupSchemaVersion = 2;
   static const String predictionAlgorithmVersion = 'wma-v1.0';
 

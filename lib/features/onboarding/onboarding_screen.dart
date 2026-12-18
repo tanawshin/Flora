@@ -528,10 +528,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Imported Period Ranges (${_rangeDrafts.length})',
-                        style: Theme.of(context).textTheme.titleMedium,
+                      Expanded(
+                        child: Text(
+                          'Imported Period Ranges (${_rangeDrafts.length})',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       FilledButton.tonalIcon(
                         onPressed: _addDateRangeDialog,
                         icon: const Icon(Icons.add),

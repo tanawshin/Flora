@@ -15,9 +15,11 @@ import 'package:flora/data/repositories/prediction_repository.dart';
 import 'package:flora/data/repositories/profile_repository.dart';
 import 'package:flora/features/calendar/calendar_screen.dart';
 import 'package:flora/features/cycle_insights/cycle_insights_screen.dart';
+import 'package:flora/features/dashboard/dashboard_screen.dart';
 import 'package:flora/features/period_tracking/log_period_screen.dart';
 import 'package:flora/features/symptom_tracking/symptom_mood_screen.dart';
 import 'package:flora/shared/providers/app_providers.dart';
+import 'package:flora/shared/widgets/flora_bottom_nav_bar.dart';
 
 void main() {
   setUpAll(() {
@@ -331,9 +333,9 @@ void main() {
     );
     expect(annotated.value.statusBarIconBrightness, Brightness.dark);
 
-    // Compact Android bottom NavigationBar height (54)
-    final navBarSize = tester.getSize(find.byType(NavigationBar));
-    expect(navBarSize.height, 54);
+    // Compact Android FloraBottomNavBar height (62)
+    final navBarSize = tester.getSize(find.byType(FloraBottomNavBar));
+    expect(navBarSize.height, FloraBottomNavBar.barHeight);
 
     // Initial Cycle Length History limits plotted points and provides Expand toggle
     await tester.scrollUntilVisible(find.text('Cycle Length History'), 200);
@@ -573,6 +575,110 @@ void main() {
       find.textContaining('Flora v${AppConstants.appVersion}'),
       findsOneWidget,
     );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'FloraBottomNavBar uses #E3D1FF in light mode, animates cleanly, respects gesture insets, and never overlaps body content',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetPadding();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    final predRepo = PredictionRepository(db);
+    final periodRepo = PeriodRepository(db, profileRepo, predRepo);
+
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    final now = DateTime.now();
+    await periodRepo.logDateRange(
+      startDate: DateTime(now.year, now.month, now.day - 30),
+      endDate: DateTime(now.year, now.month, now.day - 26),
+    );
+    await periodRepo.logDateRange(
+      startDate: DateTime(now.year, now.month, now.day - 2),
+      endDate: DateTime(now.year, now.month, now.day),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/home'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Light mode nav bar background is permanently Warm Lavender (#E3D1FF)
+    final navBarBox = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(FloraBottomNavBar),
+        matching: find.byType(DecoratedBox),
+      ).first,
+    );
+    final decoration = navBarBox.decoration as BoxDecoration;
+    expect(decoration.color, FloraColors.warmLavender);
+
+    // Total nav bar height includes interactive row (62) + bottom gesture inset (24) = 86
+    final navRect = tester.getRect(find.byType(FloraBottomNavBar));
+    expect(navRect.height, FloraBottomNavBar.barHeight + 24);
+    expect(navRect.bottom, 740);
+
+    // Home body viewport strictly ends above navRect.top (no overlap)
+    final dashRect = tester.getRect(find.byType(DashboardScreen));
+    expect(dashRect.bottom, lessThanOrEqualTo(navRect.top));
+
+    // Sliding pill moves when tapping across destinations
+    final initialPill = tester.widget<AnimatedPositioned>(
+      find.descendant(
+        of: find.byType(FloraBottomNavBar),
+        matching: find.byType(AnimatedPositioned),
+      ),
+    );
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    final movedPill = tester.widget<AnimatedPositioned>(
+      find.descendant(
+        of: find.byType(FloraBottomNavBar),
+        matching: find.byType(AnimatedPositioned),
+      ),
+    );
+    expect(movedPill.left, greaterThan(initialPill.left!));
+
+    // Bottom-most cards on Home remain fully scrollable & clickable above the nav bar
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final homeScroll = find.descendant(
+      of: find.byType(DashboardScreen),
+      matching: find.byType(Scrollable),
+    );
+    await tester.drag(homeScroll, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    final addNoteRect = tester.getRect(find.text('Add Note'));
+    expect(addNoteRect.bottom, lessThanOrEqualTo(navRect.top));
+    final seeInsightsRect = tester.getRect(find.text('See Insights'));
+    expect(seeInsightsRect.bottom, lessThanOrEqualTo(navRect.top));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

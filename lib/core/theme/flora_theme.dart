@@ -20,7 +20,7 @@ abstract final class FloraTheme {
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
       statusBarBrightness: Brightness.light,
-      systemNavigationBarColor: FloraColors.warmWhite,
+      systemNavigationBarColor: FloraColors.warmLavender,
       systemNavigationBarIconBrightness: Brightness.dark,
     );
   }
@@ -196,15 +196,18 @@ abstract final class FloraTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 54,
+        height: 62,
         labelPadding: const EdgeInsets.only(top: 1),
-        backgroundColor: FloraColors.warmWhite,
-        indicatorColor: FloraColors.lightLavender,
+        backgroundColor: FloraColors.warmLavender,
+        indicatorColor: FloraColors.deepViolet,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: FloraColors.deepViolet, size: 20);
+            return const IconThemeData(color: FloraColors.warmWhite, size: 20);
           }
-          return const IconThemeData(color: FloraColors.secondaryText, size: 20);
+          return IconThemeData(
+            color: FloraColors.darkText.withValues(alpha: 0.64),
+            size: 20,
+          );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -212,14 +215,14 @@ abstract final class FloraTheme {
               color: FloraColors.deepViolet,
               fontWeight: FontWeight.w700,
               fontSize: 10.5,
-              letterSpacing: -0.25,
+              letterSpacing: -0.2,
             );
           }
-          return const TextStyle(
-            color: FloraColors.secondaryText,
+          return TextStyle(
+            color: FloraColors.darkText.withValues(alpha: 0.64),
             fontWeight: FontWeight.w500,
             fontSize: 10.5,
-            letterSpacing: -0.25,
+            letterSpacing: -0.2,
           );
         }),
       ),
@@ -333,7 +336,7 @@ abstract final class FloraTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 54,
+        height: 62,
         labelPadding: const EdgeInsets.only(top: 1),
         backgroundColor: FloraColors.eveningSurface,
         indicatorColor: FloraColors.deepViolet,

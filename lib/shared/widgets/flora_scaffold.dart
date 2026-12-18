@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
 import 'flora_botanical_art.dart';
+import 'flora_bottom_nav_bar.dart';
 
 /// Responsive shell providing bottom NavigationBar on compact viewports (Android)
 /// and a NavigationRail on wider viewports (Windows Desktop / tablets).
@@ -15,33 +16,33 @@ class FloraScaffold extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const List<_NavDestination> _destinations = [
-    _NavDestination(
+  static const List<FloraNavDestination> _destinations = [
+    FloraNavDestination(
       label: 'Home',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
     ),
-    _NavDestination(
+    FloraNavDestination(
       label: 'Calendar',
       icon: Icons.calendar_month_outlined,
       selectedIcon: Icons.calendar_month_rounded,
     ),
-    _NavDestination(
+    FloraNavDestination(
       label: 'Log',
       icon: Icons.water_drop_outlined,
       selectedIcon: Icons.water_drop_rounded,
     ),
-    _NavDestination(
+    FloraNavDestination(
       label: 'Track',
       icon: Icons.spa_outlined,
       selectedIcon: Icons.spa_rounded,
     ),
-    _NavDestination(
+    FloraNavDestination(
       label: 'Insights',
       icon: Icons.auto_graph_outlined,
       selectedIcon: Icons.auto_graph_rounded,
     ),
-    _NavDestination(
+    FloraNavDestination(
       label: 'Settings',
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings_rounded,
@@ -130,38 +131,13 @@ class FloraScaffold extends StatelessWidget {
     }
 
     return Scaffold(
+      extendBody: false,
       body: navigationShell,
-      bottomNavigationBar: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: const TextScaler.linear(1.0),
-        ),
-        child: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onSelect,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: _destinations
-              .map(
-                (d) => NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
-                  label: d.label,
-                ),
-              )
-              .toList(),
-        ),
+      bottomNavigationBar: FloraBottomNavBar(
+        destinations: _destinations,
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: _onSelect,
       ),
     );
   }
-}
-
-class _NavDestination {
-  const _NavDestination({
-    required this.label,
-    required this.icon,
-    required this.selectedIcon,
-  });
-
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
 }

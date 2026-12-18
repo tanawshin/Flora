@@ -187,9 +187,11 @@ class DashboardScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Cycle History Summary',
-                  style: Theme.of(context).textTheme.titleMedium,
+                Expanded(
+                  child: Text(
+                    'Cycle History Summary',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 TextButton(
                   onPressed: () => context.go('/insights'),
@@ -387,50 +389,56 @@ class DashboardScreen extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: FloraColors.warmWhite.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      cycleDay != null
-                          ? 'Cycle Day $cycleDay'
-                          : 'Next Predicted Period',
-                      style: const TextStyle(
-                        color: FloraColors.warmWhite,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: FloraColors.warmWhite.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        cycleDay != null
+                            ? 'Cycle Day $cycleDay'
+                            : 'Next Predicted Period',
+                        style: const TextStyle(
+                          color: FloraColors.warmWhite,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: FloraColors.blush.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      prediction.isPreliminary
-                          ? 'Early Estimate (${prediction.confidenceLevel.label})'
-                          : '${prediction.confidenceLevel.label} Confidence',
-                      style: const TextStyle(
-                        color: FloraColors.warmWhite,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: FloraColors.blush.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        prediction.isPreliminary
+                            ? 'Early Estimate (${prediction.confidenceLevel.label})'
+                            : '${prediction.confidenceLevel.label} Confidence',
+                        style: const TextStyle(
+                          color: FloraColors.warmWhite,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               Text(
