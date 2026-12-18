@@ -332,12 +332,14 @@ class DashboardScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (cycleDay != null)
-                  Chip(
-                    label: Text(
-                      phase != null
-                          ? 'Cycle Day $cycleDay • ${phase.title}'
-                          : 'Cycle Day $cycleDay',
-                    ),
+                  _CycleDayHighlight(
+                    cycleDay: cycleDay,
+                    subtitle: phase?.title,
+                  )
+                else
+                  Text(
+                    'Cycle day unavailable — log a current period to track daily cycle progress.',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 const SizedBox(height: 10),
                 Text(
@@ -392,49 +394,63 @@ class DashboardScreen extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 12,
+                  runSpacing: 10,
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (cycleDay != null)
+                      _CycleDayHighlight(cycleDay: cycleDay)
+                    else
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: FloraColors.warmWhite.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: const Text(
+                          'Cycle Day unavailable',
+                          style: TextStyle(
+                            color: FloraColors.warmWhite,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: 11,
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: FloraColors.warmWhite.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(20),
+                        color: FloraColors.blush.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Text(
-                        cycleDay != null
-                            ? 'Cycle Day $cycleDay'
-                            : 'Next Predicted Period',
-                        style: const TextStyle(
-                          color: FloraColors.warmWhite,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: FloraColors.blush.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        prediction.isPreliminary
-                            ? 'Early Estimate (${prediction.confidenceLevel.label})'
-                            : '${prediction.confidenceLevel.label} Confidence',
-                        style: const TextStyle(
-                          color: FloraColors.warmWhite,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.auto_awesome_outlined,
+                            color: FloraColors.paleLilac,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              prediction.isPreliminary
+                                  ? 'Early Estimate (${prediction.confidenceLevel.label})'
+                                  : '${prediction.confidenceLevel.label} Confidence',
+                              style: const TextStyle(
+                                color: FloraColors.warmWhite,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -494,6 +510,74 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CycleDayHighlight extends StatelessWidget {
+  const _CycleDayHighlight({
+    required this.cycleDay,
+    this.subtitle,
+  });
+
+  final int cycleDay;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: FloraColors.deepViolet,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: FloraColors.lightLavender.withValues(alpha: 0.55),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: FloraColors.deepViolet.withValues(alpha: 0.28),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.local_florist_rounded,
+            color: FloraColors.softPink,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Cycle Day $cycleDay',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  height: 1.15,
+                ),
+              ),
+              if (subtitle != null && subtitle!.isNotEmpty)
+                Text(
+                  subtitle!,
+                  style: const TextStyle(
+                    color: FloraColors.paleLilac,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11.5,
+                    height: 1.2,
+                  ),
+                ),
             ],
           ),
         ],

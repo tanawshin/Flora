@@ -168,6 +168,8 @@ void main() {
 
     expect(find.text('Settings & Privacy'), findsOneWidget);
     expect(find.text('Google Account'), findsOneWidget);
+    expect(find.text('Not connected'), findsOneWidget);
+    expect(find.text('Sign in with Google'), findsOneWidget);
     final settingsScrollable = find.descendant(
       of: find.byType(ListView).last,
       matching: find.byType(Scrollable),
@@ -184,12 +186,6 @@ void main() {
       scrollable: settingsScrollable,
     );
     expect(find.text('Period Reminders'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Google Drive Sync'),
-      200,
-      scrollable: settingsScrollable,
-    );
-    expect(find.text('Google Drive Sync'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));
@@ -679,6 +675,113 @@ void main() {
     expect(addNoteRect.bottom, lessThanOrEqualTo(navRect.top));
     final seeInsightsRect = tester.getRect(find.text('See Insights'));
     expect(seeInsightsRect.bottom, lessThanOrEqualTo(navRect.top));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => db.close());
+  });
+
+  testWidgets(
+      'Selected symptom/mood contrast, Calendar alignment, unified Google Account, and highlighted Cycle Day',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final db = AppDatabase.inMemory();
+    final secure = InMemorySecureStorageService();
+    final profileRepo = ProfileRepository(db);
+    final predRepo = PredictionRepository(db);
+    final periodRepo = PeriodRepository(db, profileRepo, predRepo);
+
+    await profileRepo.updateProfile(
+      displayName: 'Maya',
+      themePreference: ThemePreference.light,
+      onboardingCompleted: true,
+    );
+
+    final now = DateTime.now();
+    await periodRepo.logDateRange(
+      startDate: DateTime(now.year, now.month, now.day - 30),
+      endDate: DateTime(now.year, now.month, now.day - 26),
+    );
+    await periodRepo.logDateRange(
+      startDate: DateTime(now.year, now.month, now.day - 2),
+      endDate: DateTime(now.year, now.month, now.day),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          secureStorageProvider.overrideWithValue(secure),
+        ],
+        child: const FloraApp(initialRouteOverride: '/home'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Highlighted Cycle Day dynamically calculated from latest period (today - 2 => Day 3)
+    expect(find.text('Cycle Day 3'), findsOneWidget);
+    final cycleDayWidget = tester.widget<Text>(find.text('Cycle Day 3'));
+    expect(cycleDayWidget.style?.color, Colors.white);
+    expect(find.textContaining('Early Estimate'), findsOneWidget);
+
+    // Track screen: selected symptom & mood chips have white text & icons in light mode
+    await tester.tap(find.text('Track'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final crampsLabel = tester.widget<Text>(find.text('Cramps'));
+    expect(crampsLabel.style?.color, Colors.white);
+    final headacheLabel = tester.widget<Text>(find.text('Headache'));
+    expect(headacheLabel.style?.color, FloraColors.darkText);
+
+    final trackScroll = find
+        .descendant(
+          of: find.byType(SymptomMoodScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Calm'),
+      150,
+      scrollable: trackScroll,
+    );
+    final calmLabel = tester.widget<Text>(find.text('Calm'));
+    expect(calmLabel.style?.color, Colors.white);
+    final calmChip = tester.widget<FilterChip>(
+      find.ancestor(
+        of: find.text('Calm'),
+        matching: find.byType(FilterChip),
+      ),
+    );
+    expect((calmChip.avatar! as Icon).color, Colors.white);
+
+    // Calendar: all 7 columns in the first week align to the exact same vertical center
+    await tester.tap(find.text('Calendar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final weekCells = find.descendant(
+      of: find.byType(Table),
+      matching: find.byType(SizedBox),
+    );
+    expect(weekCells, findsWidgets);
+    final day15Center = tester.getCenter(find.text('15').first);
+    final day16Center = tester.getCenter(find.text('16').first);
+    expect((day15Center.dy - day16Center.dy).abs(), lessThanOrEqualTo(0.5));
+
+    // Settings: strictly ONE unified Google Account section & button
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Google Account'), findsOneWidget);
+    expect(find.text('Sign in with Google'), findsOneWidget);
+    expect(find.text('Google Drive Sync'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

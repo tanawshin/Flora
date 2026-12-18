@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -127,88 +128,47 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       formatButtonVisible: false,
                       titleCentered: true,
                     ),
-                    daysOfWeekHeight: 24,
-                    rowHeight: 48,
-                    daysOfWeekStyle: DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? FloraColors.eveningSecondaryText
-                            : FloraColors.secondaryText,
-                      ),
-                      weekendStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? FloraColors.eveningSecondaryText
-                            : FloraColors.secondaryText,
-                      ),
-                    ),
+                    daysOfWeekHeight: 30,
+                    rowHeight: 54,
                     calendarBuilders: CalendarBuilders(
-                      defaultBuilder: (ctx, day, focusedDay) {
-                        final iso = FloraDateUtils.toIsoDate(day);
-                        final rec = actualDates[iso] ?? spottingDates[iso];
-                        return _buildDayCell(
-                          ctx,
-                          day: day,
-                          isToday: false,
-                          isSelected: false,
-                          isOutside: false,
-                          isActual: actualDates.containsKey(iso),
-                          isPredicted: predictedDates.contains(iso),
-                          isSpotting: spottingDates.containsKey(iso),
-                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
-                          hasIndicator: symptomDates.contains(iso) ||
-                              moodDates.contains(iso),
-                        );
-                      },
-                      outsideBuilder: (ctx, day, focusedDay) {
-                        final iso = FloraDateUtils.toIsoDate(day);
-                        final rec = actualDates[iso] ?? spottingDates[iso];
-                        return _buildDayCell(
-                          ctx,
-                          day: day,
-                          isToday: false,
-                          isSelected: false,
-                          isOutside: true,
-                          isActual: actualDates.containsKey(iso),
-                          isPredicted: predictedDates.contains(iso),
-                          isSpotting: spottingDates.containsKey(iso),
-                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
-                          hasIndicator: symptomDates.contains(iso) ||
-                              moodDates.contains(iso),
-                        );
-                      },
-                      todayBuilder: (ctx, day, focusedDay) {
-                        final iso = FloraDateUtils.toIsoDate(day);
-                        final rec = actualDates[iso] ?? spottingDates[iso];
-                        return _buildDayCell(
-                          ctx,
-                          day: day,
-                          isToday: true,
-                          isSelected: false,
-                          isOutside: false,
-                          isActual: actualDates.containsKey(iso),
-                          isPredicted: predictedDates.contains(iso),
-                          isSpotting: spottingDates.containsKey(iso),
-                          bloodColor: BloodColor.fromKey(rec?.bloodColor),
-                          hasIndicator: symptomDates.contains(iso) ||
-                              moodDates.contains(iso),
-                        );
-                      },
-                      selectedBuilder: (ctx, day, focusedDay) {
-                        final iso = FloraDateUtils.toIsoDate(day);
-                        final rec = actualDates[iso] ?? spottingDates[iso];
-                        return _buildDayCell(
-                          ctx,
-                          day: day,
-                          isToday: FloraDateUtils.isSameDay(
-                            day,
-                            FloraDateUtils.today(),
+                      dowBuilder: (ctx, day) {
+                        final isDark =
+                            Theme.of(ctx).brightness == Brightness.dark;
+                        final label = DateFormat.E().format(day);
+                        return Center(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.15,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? FloraColors.eveningSecondaryText
+                                  : FloraColors.secondaryText,
+                            ),
                           ),
-                          isSelected: true,
-                          isOutside: false,
+                        );
+                      },
+                      prioritizedBuilder: (ctx, day, focusedDay) {
+                        final iso = FloraDateUtils.toIsoDate(day);
+                        final rec = actualDates[iso] ?? spottingDates[iso];
+                        final isOutside = day.month != focusedDay.month;
+                        final isToday = FloraDateUtils.isSameDay(
+                          day,
+                          FloraDateUtils.today(),
+                        );
+                        final isSelected = FloraDateUtils.isSameDay(
+                          day,
+                          _selectedDay,
+                        );
+                        return _buildDayCell(
+                          ctx,
+                          day: day,
+                          isToday: isToday,
+                          isSelected: isSelected,
+                          isOutside: isOutside,
                           isActual: actualDates.containsKey(iso),
                           isPredicted: predictedDates.contains(iso),
                           isSpotting: spottingDates.containsKey(iso),
@@ -539,40 +499,43 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }
 
     final showBottomDots = hasIndicator || bloodColor != null;
-    final dotColor = (isActual || isSelected)
-        ? FloraColors.warmWhite
-        : FloraColors.periwinkle;
+    const dotColor = FloraColors.periwinkle;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-      decoration: BoxDecoration(
-        color: fillColor,
-        borderRadius: BorderRadius.circular(13),
-        border: isToday && !isSelected
-            ? Border.all(
-                color: isDark
-                    ? FloraColors.lavender.withValues(alpha: 0.65)
-                    : FloraColors.royalPurple.withValues(alpha: 0.55),
-                width: 1.3,
-              )
-            : (isSelected && isToday
-                ? Border.all(
-                    color: FloraColors.lavender.withValues(alpha: 0.85),
-                    width: 1.5,
-                  )
-                : null),
-      ),
+    return SizedBox.expand(
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Padding(
-            padding: EdgeInsets.only(bottom: showBottomDots ? 4 : 0),
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: fillColor,
+              shape: BoxShape.circle,
+              border: isToday && !isSelected
+                  ? Border.all(
+                      color: isActual
+                          ? FloraColors.lavender
+                          : (isDark
+                              ? FloraColors.lavender.withValues(alpha: 0.78)
+                              : FloraColors.royalPurple.withValues(alpha: 0.75)),
+                      width: 1.6,
+                    )
+                  : (isSelected && isToday
+                      ? Border.all(
+                          color: FloraColors.softPink,
+                          width: 1.8,
+                        )
+                      : null),
+            ),
             child: Text(
               '${day.day}',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: textColor,
                 fontSize: 13.5,
                 height: 1.0,
+                fontFeatures: const [FontFeature.tabularFigures()],
                 fontWeight: (isActual || isSelected || isToday)
                     ? FontWeight.w700
                     : FontWeight.w500,
@@ -581,7 +544,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
           if (showBottomDots)
             Positioned(
-              bottom: 4,
+              bottom: 1.5,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -593,7 +556,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         color: FloraColors.bloodColorSwatch(bloodColor),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: FloraColors.warmWhite.withValues(alpha: 0.85),
+                          color: FloraColors.warmWhite.withValues(alpha: 0.9),
                           width: 0.7,
                         ),
                       ),

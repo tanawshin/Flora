@@ -23,6 +23,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _syncing = false;
+  String? _syncFeedback;
+  bool _syncFeedbackIsError = false;
 
   Future<String?> _askPassphraseDialog({required String title}) async {
     final controller = TextEditingController();
@@ -136,20 +138,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (passphrase == null) return;
 
-    setState(() => _syncing = true);
+    setState(() {
+      _syncing = true;
+      _syncFeedback = null;
+      _syncFeedbackIsError = false;
+    });
     try {
       await ref.read(driveSyncServiceProvider).syncNow(
             recoveryPassphrase: passphrase.isEmpty ? null : passphrase,
           );
       if (mounted) {
+        const msg = 'Backup synced with Google Drive.';
+        setState(() {
+          _syncFeedback = msg;
+          _syncFeedbackIsError = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Encrypted backup synced with Google Drive.'),
-          ),
+          const SnackBar(content: Text(msg)),
         );
       }
     } on FloraException catch (e) {
       if (mounted) {
+        setState(() {
+          _syncFeedback = e.message;
+          _syncFeedbackIsError = true;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.message)),
         );
@@ -316,7 +329,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Google Account Sign-In
+          // Unified Google Account & Drive Sync
           FloraCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,13 +343,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Chip(
-                      label: Text(account != null ? 'Signed in' : 'Not signed in'),
-                    ),
+                    Chip(label: Text(syncStatus.label)),
                   ],
                 ),
                 const SizedBox(height: 8),
-                if (account != null)
+                if (account != null) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
@@ -351,13 +362,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     title: Text(account.displayName ?? 'Google Account'),
                     subtitle: Text(account.email),
-                  )
-                else
+                  ),
                   Text(
-                    'Sign in with your Google account to link your identity and enable private Google Drive backups.',
+                    'Google Drive Backup: flora_backup.enc (appDataFolder)',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                const SizedBox(height: 10),
+                ] else
+                  Text(
+                    'Sign in with your Google account to link your identity and back up flora_backup.enc in your private Google Drive appDataFolder.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                if (syncMeta?.lastSuccessfulSync != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Last successful sync: ${syncMeta!.lastSuccessfulSync!.toLocal()}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (_syncFeedback != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _syncFeedbackIsError
+                          ? FloraColors.blush
+                          : FloraColors.lightLavender.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: _syncFeedbackIsError
+                            ? FloraColors.dustyRose
+                            : FloraColors.lavender,
+                      ),
+                    ),
+                    child: Text(
+                      _syncFeedback!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: FloraColors.darkText,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
@@ -372,12 +422,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         icon: const Icon(Icons.account_circle_outlined),
                         label: const Text('Sign in with Google'),
                       )
-                    else
+                    else ...[
+                      FilledButton.icon(
+                        onPressed: _syncing ? null : _syncNow,
+                        icon: const Icon(Icons.sync_rounded),
+                        label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
+                      ),
                       OutlinedButton.icon(
                         onPressed: () => signOutGoogleAccount(context, ref),
                         icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Sign out'),
+                        label: const Text('Disconnect'),
                       ),
+                    ],
                     OutlinedButton.icon(
                       onPressed: () => showGoogleOAuthSetupDialog(context, ref),
                       icon: const Icon(Icons.vpn_key_outlined),
@@ -462,76 +518,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                   icon: const Icon(Icons.notifications_active_outlined),
                   label: const Text('Send Test Reminder'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Google Drive Cloud Sync
-          FloraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Google Drive Sync',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Chip(label: Text(syncStatus.label)),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  account != null
-                      ? 'Signed in as ${account.email}'
-                      : 'Optional: sign in to back up flora_backup.enc in your private Drive appDataFolder.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                if (syncMeta?.lastSuccessfulSync != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'Last successful sync: ${syncMeta!.lastSuccessfulSync!.toLocal()}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    if (account == null)
-                      FilledButton.icon(
-                        onPressed: () => signInWithGoogleAccount(
-                          context,
-                          ref,
-                          updateDisplayNameIfEmpty: true,
-                        ),
-                        icon: const Icon(Icons.login_rounded),
-                        label: const Text('Sign in with Google'),
-                      )
-                    else ...[
-                      FilledButton.icon(
-                        onPressed: _syncing ? null : _syncNow,
-                        icon: const Icon(Icons.sync_rounded),
-                        label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => signOutGoogleAccount(context, ref),
-                        icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Sign out'),
-                      ),
-                    ],
-                    OutlinedButton.icon(
-                      onPressed: () => showGoogleOAuthSetupDialog(context, ref),
-                      icon: const Icon(Icons.vpn_key_outlined),
-                      label: const Text('OAuth Setup'),
-                    ),
-                  ],
                 ),
               ],
             ),

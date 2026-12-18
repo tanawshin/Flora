@@ -124,9 +124,26 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
                   runSpacing: 8,
                   children: SymptomType.values.map((s) {
                     final selected = _selectedSymptoms.contains(s);
+                    final isDark =
+                        Theme.of(context).brightness == Brightness.dark;
                     return FilterChip(
-                      label: Text(s.label),
+                      label: Text(
+                        s.label,
+                        style: TextStyle(
+                          color: selected
+                              ? Colors.white
+                              : (isDark
+                                  ? FloraColors.eveningText
+                                  : FloraColors.darkText),
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w500,
+                        ),
+                      ),
                       selected: selected,
+                      selectedColor: isDark
+                          ? FloraColors.royalPurple
+                          : FloraColors.deepViolet,
+                      checkmarkColor: Colors.white,
                       onSelected: (isSelected) => setState(() {
                         if (isSelected) {
                           _selectedSymptoms.add(s);
@@ -238,10 +255,35 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
                   runSpacing: 8,
                   children: MoodType.values.map((m) {
                     final selected = _selectedMoods.contains(m);
+                    final isDark =
+                        Theme.of(context).brightness == Brightness.dark;
                     return FilterChip(
-                      avatar: Icon(_moodFloralIcon(m), size: 16),
-                      label: Text(m.label),
+                      avatar: Icon(
+                        _moodFloralIcon(m),
+                        size: 16,
+                        color: selected
+                            ? Colors.white
+                            : (isDark
+                                ? FloraColors.lavender
+                                : FloraColors.deepViolet),
+                      ),
+                      label: Text(
+                        m.label,
+                        style: TextStyle(
+                          color: selected
+                              ? Colors.white
+                              : (isDark
+                                  ? FloraColors.eveningText
+                                  : FloraColors.darkText),
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w500,
+                        ),
+                      ),
                       selected: selected,
+                      selectedColor: isDark
+                          ? FloraColors.royalPurple
+                          : FloraColors.deepViolet,
+                      checkmarkColor: Colors.white,
                       onSelected: (isSelected) => setState(() {
                         if (isSelected) {
                           _selectedMoods.add(m);

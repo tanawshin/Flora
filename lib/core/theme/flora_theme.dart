@@ -162,14 +162,37 @@ abstract final class FloraTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: FloraColors.warmWhite,
-        selectedColor: FloraColors.deepViolet,
-        checkmarkColor: FloraColors.warmWhite,
-        labelStyle: const TextStyle(color: FloraColors.darkText),
-        secondaryLabelStyle: const TextStyle(color: FloraColors.warmWhite),
+        color: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return FloraColors.deepViolet;
+          }
+          return FloraColors.warmWhite;
+        }),
+        checkmarkColor: Colors.white,
+        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            );
+          }
+          return const TextStyle(
+            color: FloraColors.darkText,
+            fontWeight: FontWeight.w500,
+          );
+        }),
+        secondaryLabelStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: FloraColors.deepViolet);
+          }
+          return const BorderSide(color: FloraColors.lightLavender);
+        }),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: FloraColors.lightLavender),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -333,6 +356,40 @@ abstract final class FloraTheme {
             color: FloraColors.lavender,
             width: 1.8,
           ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        color: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return FloraColors.royalPurple;
+          }
+          return FloraColors.eveningSurface;
+        }),
+        checkmarkColor: Colors.white,
+        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            );
+          }
+          return const TextStyle(
+            color: FloraColors.eveningText,
+            fontWeight: FontWeight.w500,
+          );
+        }),
+        secondaryLabelStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: FloraColors.lavender);
+          }
+          return const BorderSide(color: FloraColors.eveningBorder);
+        }),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

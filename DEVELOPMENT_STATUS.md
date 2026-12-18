@@ -27,8 +27,8 @@ Last Updated: 2026-12-16
   - Plain JSON history export and import without manual encryption/decryption (`exportPlaintextJson`, `importHistoryJson` in `lib/data/services/drive_sync_service.dart`, `lib/features/settings/settings_screen.dart`).
   - Interactive Google Account sign-in + OAuth JSON / Client ID setup dialog (`lib/data/services/auth_service.dart`, `lib/shared/widgets/google_sign_in_dialogs.dart`) alongside optional AES-256-GCM Google Drive `appDataFolder` sync.
   - Daily local reminder notifications scheduled 3, 2, and 1 days before predicted periods (`lib/data/services/notification_service.dart`).
-- **Phase 8 — Automated Tests & Releases (`flora_v1.5`):**
-  - Comprehensive unit, repository, migration, sync, reminder, navigation, widget, and timezone tests (`test/period_tracking_test.dart`, `test/prediction_engine_test.dart`, `test/sync_encryption_timezone_test.dart`, `test/widget_test.dart`) — 32/32 passing.
+- **Phase 8 — Automated Tests & Releases (`flora_v1.6`):**
+  - Comprehensive unit, repository, migration, sync, reminder, navigation, widget, and timezone tests (`test/period_tracking_test.dart`, `test/prediction_engine_test.dart`, `test/sync_encryption_timezone_test.dart`, `test/widget_test.dart`) — 33/33 passing.
   - `flutter analyze` — 0 issues.
   - **Android Release APK:** Built and verified at `build/app/outputs/flutter-apk/app-release.apk` (63.0 MB).
   - **Windows Release Executable:** Built and verified at `build/windows/x64/runner/Release/flora.exe`.
