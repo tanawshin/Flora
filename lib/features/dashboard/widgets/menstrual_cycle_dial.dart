@@ -391,21 +391,7 @@ class _MenstrualCycleDialState extends State<MenstrualCycleDial> {
                                               : FloraColors.deepViolet,
                                         ),
                                   ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    'CURRENT PHASE',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall
-                                        ?.copyWith(
-                                          fontSize: 8.5,
-                                          letterSpacing: 0.7,
-                                          color: isDark
-                                              ? FloraColors.eveningSecondaryText
-                                              : FloraColors.secondaryText,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: 6),
                                   Text(
                                     currentSegment.label.toUpperCase(),
                                     textAlign: TextAlign.center,

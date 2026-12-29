@@ -1,4 +1,4 @@
-# Flora (`v3.0.0`)
+# Flora (`v3.1.0`)
 
 **Grow with your rhythm.**
 

@@ -1269,13 +1269,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(consentSwitch).value, isFalse);
 
-    // Verify About Flora shows updated version 3.0.0 and exact required description
+    // Verify About Flora shows updated version 3.1.0 and exact required description
     await tester.scrollUntilVisible(
-      find.textContaining('Flora v3.0.0'),
+      find.textContaining('Flora v3.1.0'),
       200,
       scrollable: settingsScroll,
     );
-    await tester.ensureVisible(find.textContaining('Flora v3.0.0'));
+    await tester.ensureVisible(find.textContaining('Flora v3.1.0'));
     await tester.pumpAndSettle();
     expect(find.text('About Flora'), findsOneWidget);
     expect(find.text('About Flora & Your Privacy'), findsOneWidget);
@@ -1286,7 +1286,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Privacy & About Flora'), findsNothing);
-    expect(find.textContaining('Flora v3.0.0'), findsOneWidget);
+    expect(find.textContaining('Flora v3.1.0'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

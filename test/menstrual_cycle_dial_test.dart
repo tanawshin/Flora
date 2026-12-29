@@ -175,6 +175,7 @@ void main() {
     expect(find.text('TODAY — DAY 9'), findsOneWidget);
     expect(find.text('DAY'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
+    expect(find.text('CURRENT PHASE'), findsNothing);
     expect(find.text('FOLLICULAR PHASE'), findsOneWidget);
     expect(find.text('Ovulation · Days 17–19'), findsOneWidget);
 
