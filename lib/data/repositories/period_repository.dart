@@ -105,6 +105,9 @@ class PeriodRepository {
     bool keepSeparateOnGap = false,
   }) async {
     final normalizedDate = FloraDateUtils.dateOnly(date);
+    if (FloraDateUtils.isFutureDate(normalizedDate)) {
+      throw const FutureDateNotAllowedException();
+    }
     final dateStr = FloraDateUtils.toIsoDate(normalizedDate);
     final trimmedNotes = notes?.trim().isEmpty == true ? null : notes?.trim();
 
@@ -472,6 +475,11 @@ class PeriodRepository {
         ? null
         : FloraDateUtils.dateOnly(endDate);
 
+    if (FloraDateUtils.isFutureDate(start) ||
+        (end != null && FloraDateUtils.isFutureDate(end))) {
+      throw const FutureDateNotAllowedException();
+    }
+
     if (end != null && FloraDateUtils.daysBetween(start, end) < 0) {
       throw const InvalidDateRangeException(
         'End date cannot be earlier than start date.',
@@ -711,6 +719,11 @@ class PeriodRepository {
     final end = (isOngoing || endDate == null)
         ? null
         : FloraDateUtils.dateOnly(endDate);
+
+    if (FloraDateUtils.isFutureDate(start) ||
+        (end != null && FloraDateUtils.isFutureDate(end))) {
+      throw const FutureDateNotAllowedException();
+    }
 
     if (end != null && FloraDateUtils.daysBetween(start, end) < 0) {
       throw const InvalidDateRangeException(

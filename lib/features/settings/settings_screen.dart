@@ -11,6 +11,7 @@ import '../../core/constants/flora_colors.dart';
 import '../../core/errors/flora_exceptions.dart';
 import '../../pmos/pmos_models.dart';
 import '../../pregnancy/pregnancy_models.dart';
+import '../../research/research_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
@@ -223,6 +224,84 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('History exported: $savedUri')),
       );
+    }
+  }
+
+  Future<void> _handlePeriodResearchConsentToggle(
+    bool nextValue,
+    CategoryConsentState current,
+  ) async {
+    if (nextValue) {
+      var includeHistorical = current.includeHistorical;
+      var includeNotes = current.includeNotes;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setModalState) => FloraDialog(
+            title: 'Period / Menstrual Tracking Research Consent',
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Voluntarily contribute de-identified menstrual tracking records (period dates, flow, cycle lengths, symptoms, moods, and prediction summaries) to Flora\'s Supabase research database.\n\n'
+                  'This consent is independent of PMOS and Pregnancy Control consent, and completely separate from Google Drive backups.',
+                ),
+                const SizedBox(height: 10),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: includeHistorical,
+                  onChanged: (v) =>
+                      setModalState(() => includeHistorical = v ?? false),
+                  title: const Text('Include historical period records'),
+                  subtitle: const Text(
+                    'Leave unchecked to contribute future records only.',
+                  ),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: includeNotes,
+                  onChanged: (v) =>
+                      setModalState(() => includeNotes = v ?? false),
+                  title: const Text('Include daily notes'),
+                  subtitle: const Text(
+                    'Optional — notes are excluded unless checked.',
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              FloraDialogAction(
+                label: 'Cancel',
+                style: FloraDialogActionStyle.text,
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+              FloraDialogAction(
+                label: 'Enable Period Research Consent',
+                style: FloraDialogActionStyle.primary,
+                onPressed: () => Navigator.of(ctx).pop(true),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (confirmed == true) {
+        await ref
+            .read(researchContributionServiceProvider)
+            .grantCategoryConsent(
+              category: ResearchCategory.period,
+              accessToken: null,
+              includeHistorical: includeHistorical,
+              includeNotes: includeNotes,
+            );
+      }
+    } else {
+      await ref
+          .read(researchContributionServiceProvider)
+          .withdrawCategoryConsent(
+            category: ResearchCategory.period,
+            accessToken: null,
+          );
     }
   }
 
@@ -1041,18 +1120,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Privacy & About Flora
+          // Period / Menstrual Tracking Research Consent (independent of PMOS & Pregnancy)
+          Builder(
+            builder: (ctx) {
+              final allConsents =
+                  ref.watch(allCategoryConsentsProvider).asData?.value ??
+                      const {};
+              final periodConsent = allConsents[ResearchCategory.period] ??
+                  const CategoryConsentState(category: ResearchCategory.period);
+              return FloraCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Period / Menstrual Tracking Research Consent',
+                      style: Theme.of(ctx).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Independently controls whether approved menstrual tracking records may be contributed to Flora\'s Supabase research database. Separate from PMOS, Pregnancy Control, and Google Drive backups.',
+                      style: Theme.of(ctx).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Allow My Period Tracking Data to Be Used for Research',
+                      ),
+                      subtitle: Text(
+                        periodConsent.isGranted
+                            ? 'Consent active (${periodConsent.consentVersion}) • ${periodConsent.includeHistorical ? 'Future + historical' : 'Future records only'}'
+                            : 'OFF by default — no period data is sent to Supabase',
+                      ),
+                      value: periodConsent.isGranted,
+                      onChanged: (next) => _handlePeriodResearchConsentToggle(
+                        next,
+                        periodConsent,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+
+          // About Flora
           FloraCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Privacy & About Flora',
+                  'About Flora',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Flora is local-first: all menstrual records, symptoms, moods, notes, optional PMOS assessments, and optional clinical records are stored in an on-device SQLite database and work completely offline. No advertising or analytics SDKs are included.\n\nPMOS research participation is strictly opt-in (OFF by default) and requires separate explicit consent above. When you choose to connect Google Drive, Flora requests only the hidden appDataFolder scope and encrypts your backup locally with AES-256-GCM before upload.\n\nDisclaimer: Flora is a personal cycle tracking companion and informational PMOS assessment support tool—it is not a certified medical device or diagnostic service.',
+                  'About Flora & Your Privacy',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Flora is an independently developed reproductive health tracking application. I am an independent app developer currently conducting research related to PMOS. If you wish, you can support my research by voluntarily contributing relevant health data through Flora. Participation is entirely optional and requires your explicit consent.\n\n'
+                  'All menstrual records, symptoms, moods, notes, PMOS assessments and clinical records are stored locally in an on-device SQLite database. Flora works offline and includes no advertising or analytics SDKs.\n\n'
+                  'Google Drive backups are optional. Flora requests only the hidden appDataFolder scope and encrypts backups locally using AES-256-GCM before uploading.\n\n'
+                  'Disclaimer: Flora is a personal cycle-tracking companion and informational PMOS assessment tool, not a certified medical device or diagnostic service. It does not replace professional medical advice.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),

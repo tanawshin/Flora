@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/errors/flora_exceptions.dart';
 import '../../core/utils/date_utils.dart';
 import '../database/app_database.dart';
 import 'profile_repository.dart';
@@ -49,6 +50,9 @@ class TrackingRepository {
     int severity = 3,
     String? notes,
   }) async {
+    if (FloraDateUtils.isFutureDate(date)) {
+      throw const FutureDateNotAllowedException();
+    }
     final types = symptomTypes.toSet();
     if (types.isEmpty) return;
 
@@ -149,6 +153,9 @@ class TrackingRepository {
     int intensity = 3,
     String? notes,
   }) async {
+    if (FloraDateUtils.isFutureDate(date)) {
+      throw const FutureDateNotAllowedException();
+    }
     final selected = moods.toSet();
     if (selected.isEmpty) return;
 
@@ -211,6 +218,9 @@ class TrackingRepository {
     required String content,
     String? existingId,
   }) async {
+    if (FloraDateUtils.isFutureDate(date)) {
+      throw const FutureDateNotAllowedException();
+    }
     final trimmed = content.trim();
     if (trimmed.isEmpty) return;
 

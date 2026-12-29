@@ -19,10 +19,15 @@ import '../../data/services/drive_sync_service.dart';
 import '../../data/services/notification_service.dart';
 import '../../fertility/fertility_estimator.dart';
 import '../../fertility/fertility_models.dart';
+import '../../insights/personalized_insights_engine.dart';
 import '../../pmos/pmos_models.dart';
 import '../../pregnancy/pregnancy_assessment_service.dart';
 import '../../pregnancy/pregnancy_models.dart';
 import '../../prediction/prediction_models.dart';
+import '../../research/research_consent_store.dart';
+import '../../research/research_contribution_service.dart';
+import '../../research/research_gateway_client.dart';
+import '../../research/research_models.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -278,4 +283,49 @@ final currentFertilityEstimateProvider = Provider<FertilityEstimate>((ref) {
     observations: observations,
     preferredCycleLength: profile?.preferredCycleLength,
   );
+});
+
+final personalizedInsightsProvider =
+    Provider<PersonalizedInsightsReport>((ref) {
+  final periods =
+      ref.watch(periodsWithDaysProvider).asData?.value ?? const <PeriodWithDays>[];
+  final symptoms = ref.watch(allSymptomsProvider).asData?.value ?? const [];
+  final moods = ref.watch(allMoodsProvider).asData?.value ?? const [];
+
+  return PersonalizedInsightsEngine.analyze(
+    periods: periods,
+    symptoms: symptoms,
+    moods: moods,
+  );
+});
+
+// Centralized Supabase research consent store & contribution service
+final researchConsentStoreProvider = Provider<ResearchConsentStore>((ref) {
+  final store = ResearchConsentStore(ref.watch(secureStorageProvider));
+  ref.onDispose(store.dispose);
+  return store;
+});
+
+final researchGatewayClientProvider = Provider<ResearchGatewayClient>((ref) {
+  return SupabaseResearchGatewayClient(
+    supabaseUrl: AppConstants.supabaseUrl,
+    supabaseAnonKey: AppConstants.supabaseAnonKey,
+  );
+});
+
+final researchContributionServiceProvider =
+    Provider<ResearchContributionService>((ref) {
+  return ResearchContributionService(
+    consentStore: ref.watch(researchConsentStoreProvider),
+    gateway: ref.watch(researchGatewayClientProvider),
+    periodRepo: ref.watch(periodRepositoryProvider),
+    trackingRepo: ref.watch(trackingRepositoryProvider),
+    pmosRepo: ref.watch(pmosRepositoryProvider),
+    pregnancyRepo: ref.watch(pregnancyRepositoryProvider),
+  );
+});
+
+final allCategoryConsentsProvider =
+    StreamProvider<Map<ResearchCategory, CategoryConsentState>>((ref) {
+  return ref.watch(researchConsentStoreProvider).watchAllConsents();
 });

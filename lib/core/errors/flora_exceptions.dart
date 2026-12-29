@@ -54,6 +54,15 @@ class InvalidDateRangeException extends FloraException {
   const InvalidDateRangeException(super.message);
 }
 
+/// Thrown when a user attempts to log or edit reproductive health records
+/// for a future calendar date.
+class FutureDateNotAllowedException extends FloraException {
+  const FutureDateNotAllowedException([
+    super.message =
+        'You can only record information for today or previous dates.',
+  ]);
+}
+
 class AuthException extends FloraException {
   const AuthException(
     super.message, {

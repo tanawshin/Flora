@@ -2,12 +2,22 @@
 abstract final class AppConstants {
   static const String appName = 'Flora';
   static const String tagline = 'Grow with your rhythm.';
-  static const String appVersion = '2.5.1';
+  static const String appVersion = '3.0.0';
   static const int backupSchemaVersion = 6;
   static const String predictionAlgorithmVersion = 'wma-v1.0';
+  static const String periodResearchConsentVersion = 'period-consent-v1.0';
   static const String researchConsentVersion = 'pmos-consent-v1.0';
   static const String pregnancyResearchConsentVersion =
       'pregnancy-consent-v1.0';
+
+  // Optional Supabase Research Database configuration (anon key only;
+  // NEVER embed a service-role key in Flutter).
+  static const String supabaseUrl = String.fromEnvironment(
+    'FLORA_SUPABASE_URL',
+  );
+  static const String supabaseAnonKey = String.fromEnvironment(
+    'FLORA_SUPABASE_ANON_KEY',
+  );
 
   // Google Drive synchronization constants
   static const String driveAppDataScope =
@@ -158,6 +168,19 @@ enum SymptomType {
   final String storageKey;
   final String label;
 
+  /// Core symptoms shown in the Calendar Quick Logging sheet.
+  static const List<SymptomType> quickLogOptions = [
+    cramps,
+    headache,
+    bloating,
+    acne,
+    breastTenderness,
+    backPain,
+    fatigue,
+    nausea,
+    other,
+  ];
+
   static SymptomType fromKey(String key) {
     return SymptomType.values.firstWhere(
       (e) => e.storageKey == key,
@@ -168,11 +191,15 @@ enum SymptomType {
 
 enum MoodType {
   happy('happy', 'Happy'),
+  good('good', 'Good'),
+  neutral('neutral', 'Neutral'),
   calm('calm', 'Calm'),
   energetic('energetic', 'Energetic'),
   sad('sad', 'Sad'),
   anxious('anxious', 'Anxious'),
   irritated('irritated', 'Irritated'),
+  stressed('stressed', 'Stressed'),
+  lowEnergy('lowEnergy', 'Low energy'),
   sensitive('sensitive', 'Sensitive'),
   tired('tired', 'Tired'),
   other('other', 'Other');
@@ -180,6 +207,22 @@ enum MoodType {
   const MoodType(this.storageKey, this.label);
   final String storageKey;
   final String label;
+
+  /// Core moods shown in the Calendar Quick Logging sheet.
+  static const List<MoodType> quickLogOptions = [
+    happy,
+    good,
+    neutral,
+    sad,
+    anxious,
+    irritated,
+    stressed,
+    lowEnergy,
+  ];
+
+  /// Label displayed in quick-logging interfaces.
+  String get quickLogLabel =>
+      this == MoodType.irritated ? 'Irritable' : label;
 
   static MoodType fromKey(String key) {
     return MoodType.values.firstWhere(

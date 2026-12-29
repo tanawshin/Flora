@@ -95,11 +95,15 @@ class _SymptomMoodScreenState extends ConsumerState<SymptomMoodScreen> {
   IconData _moodFloralIcon(MoodType mood) {
     return switch (mood) {
       MoodType.happy => Icons.wb_sunny_outlined,
+      MoodType.good => Icons.sentiment_satisfied_outlined,
+      MoodType.neutral => Icons.sentiment_neutral_outlined,
       MoodType.calm => Icons.spa_outlined,
       MoodType.energetic => Icons.bolt_outlined,
       MoodType.sad => Icons.water_drop_outlined,
       MoodType.anxious => Icons.air_outlined,
       MoodType.irritated => Icons.flash_on_outlined,
+      MoodType.stressed => Icons.waves_outlined,
+      MoodType.lowEnergy => Icons.battery_2_bar_outlined,
       MoodType.sensitive => Icons.favorite_border_rounded,
       MoodType.tired => Icons.nights_stay_outlined,
       MoodType.other => Icons.local_florist_outlined,

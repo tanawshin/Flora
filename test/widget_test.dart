@@ -16,6 +16,7 @@ import 'package:flora/data/repositories/profile_repository.dart';
 import 'package:flora/features/calendar/calendar_screen.dart';
 import 'package:flora/features/cycle_insights/cycle_insights_screen.dart';
 import 'package:flora/features/dashboard/dashboard_screen.dart';
+import 'package:flora/features/dashboard/widgets/menstrual_cycle_dial.dart';
 import 'package:flora/features/fertility/ovulation_fertility_screen.dart';
 import 'package:flora/features/fertility/widgets/fertility_widgets.dart';
 import 'package:flora/features/period_tracking/log_period_screen.dart';
@@ -768,10 +769,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // Highlighted Cycle Day dynamically calculated from latest period (today - 2 => Day 3)
-    expect(find.text('Cycle Day 3'), findsOneWidget);
-    final cycleDayWidget = tester.widget<Text>(find.text('Cycle Day 3'));
-    expect(cycleDayWidget.style?.color, Colors.white);
+    // Menstrual Cycle Dial dynamically calculated from latest period (today - 2 => Day 3)
+    expect(find.byType(MenstrualCycleDial), findsOneWidget);
+    expect(find.text('TODAY — DAY 3'), findsOneWidget);
+    expect(find.text('DAY'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
     expect(find.textContaining('Early Estimate'), findsOneWidget);
 
     // Track screen: selected symptom & mood chips have white text & icons in light mode
@@ -1267,15 +1269,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(consentSwitch).value, isFalse);
 
-    // Verify About Flora shows updated version 2.5.1
+    // Verify About Flora shows updated version 3.0.0 and exact required description
     await tester.scrollUntilVisible(
-      find.textContaining('Flora v2.5.1'),
+      find.textContaining('Flora v3.0.0'),
       200,
       scrollable: settingsScroll,
     );
-    await tester.ensureVisible(find.textContaining('Flora v2.5.1'));
+    await tester.ensureVisible(find.textContaining('Flora v3.0.0'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Flora v2.5.1'), findsOneWidget);
+    expect(find.text('About Flora'), findsOneWidget);
+    expect(find.text('About Flora & Your Privacy'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Flora is an independently developed reproductive health tracking application.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Privacy & About Flora'), findsNothing);
+    expect(find.textContaining('Flora v3.0.0'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));
@@ -1548,6 +1559,17 @@ void main() {
     await tester.pumpAndSettle();
 
     // Reproductive Health heading & Ovulation & Fertility entry appear on Home
+    final homeScroll = find
+        .descendant(
+          of: find.byType(DashboardScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Ovulation & Fertility'),
+      200,
+      scrollable: homeScroll,
+    );
     expect(find.text('Reproductive Health'), findsOneWidget);
     expect(find.text('Ovulation & Fertility'), findsOneWidget);
     await tester.ensureVisible(find.text('Ovulation & Fertility'));
@@ -1766,8 +1788,18 @@ void main() {
     // Verify equal dimensions & muted backgrounds in Dark Mode too
     await profileRepo.updateProfile(themePreference: ThemePreference.dark);
     await tester.pumpAndSettle();
-    final pmosDark = avatarForCard('PMOS Assessment');
     final pregDark = avatarForCard('Pregnancy Assessment');
+    await tester.scrollUntilVisible(
+      find.text('PMOS Assessment'),
+      -200,
+      scrollable: homeScroll,
+    );
+    final pmosDark = avatarForCard('PMOS Assessment');
+    await tester.scrollUntilVisible(
+      find.text('Ovulation & Fertility'),
+      -200,
+      scrollable: homeScroll,
+    );
     final fertDark = avatarForCard('Ovulation & Fertility');
     expect(pmosDark.backgroundColor, PmosColors.darkUnselectedState);
     expect(pmosDark.foregroundColor, PmosColors.darkPrimaryAccent);

@@ -16,6 +16,13 @@ abstract final class FloraDateUtils {
     return DateTime(now.year, now.month, now.day);
   }
 
+  /// Returns true if [date] is strictly after today's local calendar date.
+  static bool isFutureDate(DateTime date, {DateTime? now}) {
+    final reference = dateOnly(now ?? today());
+    final candidate = dateOnly(date);
+    return daysBetween(reference, candidate) > 0;
+  }
+
   /// Formats a date as ISO-8601 calendar date `YYYY-MM-DD`.
   static String toIsoDate(DateTime date) {
     final y = date.year.toString().padLeft(4, '0');

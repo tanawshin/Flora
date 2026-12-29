@@ -15,6 +15,7 @@ import '../../shared/widgets/blood_color_picker.dart';
 import '../../shared/widgets/flora_card.dart';
 import '../../shared/widgets/legacy_material_bridge.dart';
 import '../symptom_tracking/symptom_mood_screen.dart';
+import 'widgets/calendar_quick_log_sheet.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -179,10 +180,24 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     selectedDayPredicate: (day) =>
                         FloraDateUtils.isSameDay(day, _selectedDay),
                     onDaySelected: (selected, focused) {
+                      final normalized = FloraDateUtils.dateOnly(selected);
                       setState(() {
-                        _selectedDay = FloraDateUtils.dateOnly(selected);
+                        _selectedDay = normalized;
                         _focusedDay = focused;
                       });
+                      if (FloraDateUtils.isFutureDate(normalized)) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'You can only record information for today or previous dates.',
+                              ),
+                            ),
+                          );
+                      } else {
+                        showCalendarQuickLogSheet(context, date: normalized);
+                      }
                     },
                     onPageChanged: (focused) => _focusedDay = focused,
                     headerStyle: const HeaderStyle(
@@ -357,23 +372,36 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       spacing: 8,
                       children: [
                         OutlinedButton(
-                          onPressed: () => context.go('/log', extra: {
-                            'date': _selectedDay,
-                            'mode': EntryMethod.individual,
-                          }),
+                          onPressed: FloraDateUtils.isFutureDate(_selectedDay)
+                              ? null
+                              : () => context.go('/log', extra: {
+                                    'date': _selectedDay,
+                                    'mode': EntryMethod.individual,
+                                  }),
                           child: const Text('Log Day'),
                         ),
                         FilledButton.tonal(
-                          onPressed: () => context.go('/log', extra: {
-                            'date': _selectedDay,
-                            'mode': EntryMethod.dateRange,
-                          }),
+                          onPressed: FloraDateUtils.isFutureDate(_selectedDay)
+                              ? null
+                              : () => context.go('/log', extra: {
+                                    'date': _selectedDay,
+                                    'mode': EntryMethod.dateRange,
+                                  }),
                           child: const Text('Date Range'),
                         ),
                       ],
                     ),
                   ],
                 ),
+                if (FloraDateUtils.isFutureDate(_selectedDay)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'You can only record information for today or previous dates.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (selectedActual != null) ...[
                   ListTile(

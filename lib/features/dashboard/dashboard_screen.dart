@@ -2,10 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/flora_colors.dart';
 import '../../core/utils/date_utils.dart';
+import '../../data/database/app_database.dart';
 import '../../data/models/period_with_days.dart';
+import '../../fertility/fertility_models.dart';
 import '../../fertility/fertility_theme_config.dart';
+import '../../insights/personalized_insights_engine.dart';
 import '../../pmos/pmos_theme_config.dart';
 import '../../prediction/prediction_engine.dart';
 import '../../prediction/prediction_models.dart';
@@ -14,6 +18,7 @@ import '../../shared/providers/app_providers.dart';
 import '../../shared/widgets/flora_botanical_art.dart';
 import '../../shared/widgets/flora_card.dart';
 import '../../shared/widgets/flora_dialogs.dart';
+import 'widgets/menstrual_cycle_dial.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -22,6 +27,203 @@ class DashboardScreen extends ConsumerWidget {
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
+  }
+
+  Widget _buildFertilityAndSymptomsOverview(
+    BuildContext context, {
+    required FertilityEstimate fertility,
+    required List<DailySymptom> recentSymptoms,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasEstimate = !fertility.insufficientData &&
+        fertility.estimatedOvulationDate != null &&
+        fertility.fertileWindowStart != null &&
+        fertility.fertileWindowEnd != null;
+
+    return FloraCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Ovulation & Fertility Snapshot',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? FertilityColors.darkHighlightBackground
+                      : FertilityColors.lightHighlightBackground,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  hasEstimate ? 'Estimated' : 'Insufficient data',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: isDark
+                            ? FertilityColors.darkActiveSelection
+                            : FertilityColors.lightActiveSelection,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (hasEstimate) ...[
+            Text(
+              'Est. Ovulation: ${FloraDateUtils.formatMedium(fertility.estimatedOvulationDate!)}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Est. Fertile Window: ${FloraDateUtils.formatRange(fertility.fertileWindowStart!, fertility.fertileWindowEnd)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ] else
+            Text(
+              'Log period history to estimate ovulation and fertile windows. Estimates are never confirmed biological events.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Recently Recorded Symptoms',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              Text(
+                'Confirmed',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: isDark
+                          ? FloraColors.lightLavender
+                          : FloraColors.royalPurple,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (recentSymptoms.isEmpty)
+            Text(
+              'No symptoms recorded yet. Tap any calendar date to log in seconds.',
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: recentSymptoms.map((s) {
+                final type = SymptomType.fromKey(s.symptomType);
+                final dt = FloraDateUtils.tryParseIsoDate(s.date);
+                final dateLabel =
+                    dt != null ? ' • ${FloraDateUtils.formatShort(dt)}' : '';
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? FloraColors.eveningSurface
+                        : FloraColors.warmWhite,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isDark
+                          ? FloraColors.eveningBorder
+                          : FloraColors.lightLavender,
+                    ),
+                  ),
+                  child: Text(
+                    '${type.label}$dateLabel',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                );
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildYourCycleInsightsSection(
+    BuildContext context, {
+    required PersonalizedInsightsReport report,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                'Your Cycle Insights',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.go('/insights'),
+              child: const Text('View all'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (!report.hasSufficientData)
+          FloraCard(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Keep logging your periods, symptoms, and moods. Flora generates personalised patterns once enough recorded cycles or observations are available.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          )
+        else
+          ...report.insights.take(3).map(
+                (insight) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: FloraCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          insight.observation,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${insight.timeframe} • ${insight.pattern}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (insight.explanation != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            insight.explanation!,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ],
+    );
   }
 
   Future<void> _showQuickNoteDialog(BuildContext context, WidgetRef ref) async {
@@ -72,6 +274,9 @@ class DashboardScreen extends ConsumerWidget {
     final periods =
         ref.watch(periodsWithDaysProvider).asData?.value ?? const <PeriodWithDays>[];
     final prediction = ref.watch(currentPredictionProvider);
+    final fertility = ref.watch(currentFertilityEstimateProvider);
+    final allSymptoms = ref.watch(allSymptomsProvider).asData?.value ?? const [];
+    final insightsReport = ref.watch(personalizedInsightsProvider);
 
     final now = DateTime.now();
     final today = FloraDateUtils.today();
@@ -128,6 +333,7 @@ class DashboardScreen extends ConsumerWidget {
               context,
               periods: periods,
               prediction: prediction,
+              fertility: fertility,
               cycleDay: cycleState.cycleDay,
               phase: cycleState.phase,
               today: today,
@@ -314,6 +520,17 @@ class DashboardScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 20),
+            _buildFertilityAndSymptomsOverview(
+              context,
+              fertility: fertility,
+              recentSymptoms: allSymptoms.take(4).toList(),
+            ),
+            const SizedBox(height: 20),
+            _buildYourCycleInsightsSection(
+              context,
+              report: insightsReport,
+            ),
             const SizedBox(height: 22),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -401,6 +618,7 @@ class DashboardScreen extends ConsumerWidget {
     BuildContext context, {
     required List<PeriodWithDays> periods,
     required PredictionResult prediction,
+    required FertilityEstimate fertility,
     required int? cycleDay,
     required CyclePhase? phase,
     required DateTime today,
@@ -509,140 +727,113 @@ class DashboardScreen extends ConsumerWidget {
       _ => '${daysRemaining.abs()} days past estimate',
     };
 
+    final dialData = CycleDialCalculator.build(
+      periods: periods,
+      prediction: prediction,
+      fertility: fertility,
+      cycleDay: cycleDay,
+      phase: phase,
+    );
+
     return FloraCard(
-      gradient: isDark ? null : FloraColors.deepFloralGradient,
-      borderColor: FloraColors.royalPurple,
-      child: Stack(
+      gradient: isDark ? null : FloraColors.heroGradient,
+      borderColor: isDark
+          ? FloraColors.eveningBorder
+          : FloraColors.lavender.withValues(alpha: 0.7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Positioned(
-            right: -10,
-            bottom: -16,
-            child: FloraFloralWatermark(opacity: 0.14, size: 150),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 10,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (cycleDay != null)
-                      _CycleDayHighlight(cycleDay: cycleDay)
-                    else
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: FloraColors.warmWhite.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: const Text(
-                          'Cycle Day unavailable',
-                          style: TextStyle(
-                            color: FloraColors.warmWhite,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12.5,
+                    Text(
+                      countdownText,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: isDark
+                                ? FloraColors.eveningText
+                                : FloraColors.deepViolet,
+                            fontWeight: FontWeight.w800,
                           ),
-                        ),
-                      ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: FloraColors.blush.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.auto_awesome_outlined,
-                            color: FloraColors.paleLilac,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              prediction.isPreliminary
-                                  ? 'Early Estimate (${prediction.confidenceLevel.label})'
-                                  : '${prediction.confidenceLevel.label} Confidence',
-                              style: const TextStyle(
-                                color: FloraColors.warmWhite,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Next period: ${FloraDateUtils.formatLong(nextDate)}',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                countdownText,
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: FloraColors.warmWhite,
-                      fontSize: 28,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Next period: ${FloraDateUtils.formatLong(nextDate)}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: FloraColors.paleLilac,
-                    ),
-              ),
-              if (prediction.earliestEstimatedDate != null &&
-                  prediction.latestEstimatedDate != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Estimated window: ${FloraDateUtils.formatShort(prediction.earliestEstimatedDate!)} – ${FloraDateUtils.formatShort(prediction.latestEstimatedDate!)}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: FloraColors.lightLavender,
-                      ),
-                ),
-              ],
-              if (phase != null) ...[
-                const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
-                    color: FloraColors.warmWhite.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(16),
+                    color: isDark
+                        ? FloraColors.eveningSurface
+                        : FloraColors.warmWhite.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: isDark
+                          ? FloraColors.eveningBorder
+                          : FloraColors.lightLavender,
+                    ),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.local_florist_rounded,
-                        color: FloraColors.softPink,
-                        size: 20,
+                      Icon(
+                        Icons.auto_awesome_outlined,
+                        color: isDark
+                            ? FloraColors.lightLavender
+                            : FloraColors.royalPurple,
+                        size: 13,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '${phase.title} • ${phase.subtitle}',
-                          style: const TextStyle(
-                            color: FloraColors.warmWhite,
-                            fontSize: 12.5,
-                          ),
-                        ),
+                      const SizedBox(width: 4),
+                      Text(
+                        prediction.isPreliminary
+                            ? 'Early Estimate (${prediction.confidenceLevel.label})'
+                            : '${prediction.confidenceLevel.label} Confidence',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
                     ],
                   ),
                 ),
               ],
-            ],
+            ),
           ),
+          const SizedBox(height: 16),
+          if (dialData != null)
+            MenstrualCycleDial(data: dialData)
+          else
+            Text(
+              'Cycle dial unavailable — log a current period to view daily cycle progress.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          if (prediction.earliestEstimatedDate != null &&
+              prediction.latestEstimatedDate != null) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: Text(
+                'Estimated window: ${FloraDateUtils.formatShort(prediction.earliestEstimatedDate!)} – ${FloraDateUtils.formatShort(prediction.latestEstimatedDate!)}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: isDark
+                          ? FloraColors.eveningSecondaryText
+                          : FloraColors.secondaryText,
+                    ),
+              ),
+            ),
+          ],
         ],
       ),
     );

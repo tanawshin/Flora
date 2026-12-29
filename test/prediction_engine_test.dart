@@ -164,7 +164,7 @@ void main() {
         expect(latest.validCycleCount, 3);
         expect(latest.predictedNextPeriodDate, DateTime(2026, 4, 27));
 
-        // Edit historical period p1
+        // Edit historical period p1 to a later date (34 day cycle)
         await periodRepo.updatePeriod(
           periodId: p1,
           startDate: DateTime(2026, 1, 3),

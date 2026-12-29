@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/errors/flora_exceptions.dart';
 import '../../core/utils/date_utils.dart';
 import '../../fertility/fertility_models.dart';
 import '../database/app_database.dart';
@@ -72,6 +73,9 @@ class FertilityRepository {
     String? notes,
   }) async {
     final normalizedDate = FloraDateUtils.dateOnly(date);
+    if (FloraDateUtils.isFutureDate(normalizedDate)) {
+      throw const FutureDateNotAllowedException();
+    }
     final isoDate = FloraDateUtils.toIsoDate(normalizedDate);
     final now = DateTime.now().toUtc();
 
